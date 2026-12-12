@@ -122,6 +122,11 @@ did not reproduce; F21, F28 and F36 were not run), 0 ALREADY FIXED. One more was
    `expected_plan_sha256` and `operation_id`. An `approve(...)` record with approver identity, policy version and
    expiry is declined for now: the daemon runs as the same user as the caller and cannot establish who approved. A
    signed "approved by" field would read as authorisation it cannot back.
+   *Note (P-O14, 12 December 2026).* A `profile` setting, `standard` or `strict`, now makes both choices reachable together.
+   `strict` turns on `require_plan_digest` in the daemon and, through the additive `health.profile`, makes the Python and
+   TypeScript clients default `on_incomplete` to `"stop"`; an explicit argument wins and a daemon without the member is
+   `standard`. No default was changed: `standard` stays what items 3 and 4 describe. The decision to make `strict` the
+   default is the owner's (O14); the change is one line, `DEFAULT_PROFILE` in `crates/withsay-core/src/config.rs`.
 5. **The delivery event is designed, not built, in this round.** What the host did with a decision would be a new
    signed statement. The sighting path already carries a delivery marker (`unlearn.rs`, `DELIVERED_KEY`), and a new
    statement touches closed enums in `withsay-core` and the receipt spec. WP12 audits parent ids and writes the
@@ -919,3 +924,31 @@ of `synthetic.jsonl` and the lineage bundles hold unchanged.
    mutex. It is not in `capabilities`: an older daemon omits it and a client that does not read it is unaffected.
    There was no failing test on the old code for this item; the field was absent by construction. It says nothing
    about whether the wait matters under a workload, and nothing about other processes.
+
+## Appendix. Restart gate after the fix
+
+`crates/withsay-cli/tests/restart_gate.rs` found two defects in `unlearn.rs`, both reproduced by an ignored test. Command
+for each run: `SEQUENCES=1000 SEED=1 STEPS=3 THREADS=4`, one machine, one run each; this is not a result for another
+machine or for a release.
+
+1. **A restore signed its file receipt twice.** A resume after a kill between the ledger write and the vault write
+   met a manifest that still said `applied` and signed a second `restored_identical` receipt. `unlearn_restore` now
+   calls `keep_prior(meta.mark)` on its receipt set, the mechanism apply and report already use, so a receipt of the
+   same claim and observation signed before the kill is found and used. `a_restore_cut_before_the_vault_write_does_not_sign_the_file_receipt_again`
+   failed without the line and runs by default with it. A restore repeated with an identical outcome after the last
+   report reuses that receipt in the same way.
+2. **A report lost from the ledger while the vault holds it.** Not changed. Every op writes the ledger before the
+   vault (report: `tx.finish` then `write_manifest`), so a kill cannot leave the vault ahead of the ledger; the state
+   needs a ledger put back from an older copy. Writing the vault first would create the reverse state after a kill,
+   a manifest that records a result with no receipt. The test stays ignored, with that as its reason.
+
+| Run | Sequences | Failed | Daemons killed | Disk states injected |
+|---|---|---|---|---|
+| Before the fix, as recorded in the limitations page | 1,000 | 90 | not recorded here | not recorded here |
+| After the fix, kills and disk states | 1,000 | 72 | 1,573 | 164 |
+| After the fix, `FAULTS=0` (kills alone) | 1,000 | 0 | 1,496 | 0 |
+
+The 72 that remain split into 41 sequences that end with a withheld file not put back, 19 with no applied receipt for
+a store and 12 with no restored receipt for a store. Every one of the 72 includes a disk state that puts the ledger
+behind the vault. None fails with kills alone, and none fails with only the vault put behind the ledger. The fault
+model was not narrowed to reach these numbers.
