@@ -3,7 +3,7 @@ title: A RAG or context pipeline
 description: Withhold a source document, its chunks, a declared summary and a tagged chunk from a pgvector store, save and restore the vectors, and verify on the retrieval route.
 ---
 
-A retrieval pipeline keeps a source document, chunks of it with embeddings, summaries made from it, and a model call that reads what the retriever returns. This guide withholds one source from all of those. It is built on [`examples/unlearn-rag-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/unlearn-rag-python), which runs a pgvector connector over an in-file fake on `sqlite3`. Read [Withholding a subject](/concepts/unlearn) first.
+A retrieval pipeline keeps a source document, chunks of it with embeddings, summaries made from it, and a model call that reads what the retriever returns. This guide withholds one source from all of those. It is built on [`examples/unlearn-rag-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-rag-python), which runs a pgvector connector over an in-file fake on `sqlite3`. Read [Withholding a subject](/concepts/unlearn) first.
 
 > Withsay changes no model. A withholding acts on the channels listed below and on nothing else.
 

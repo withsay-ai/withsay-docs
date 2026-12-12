@@ -11,8 +11,8 @@ The crate is not published on crates.io, and there are no release binaries yet. 
 ## Build and install
 
 ```sh
-git clone https://github.com/rushabh31/withsay.ai
-cd withsay.ai
+git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
+cd withsay
 cargo install --path crates/withsay-cli
 ```
 

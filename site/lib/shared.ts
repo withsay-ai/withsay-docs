@@ -1,7 +1,7 @@
 import { createGetUrl } from 'fumadocs-core/source';
 
 export const appName = 'withsay';
-export const repo = 'https://github.com/rushabh31/withsay.ai';
+export const repo = 'https://github.com/withsay-ai/withsay';
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 // The docs are served under <site>/docs; the website is one level up.
 export const siteUrl = basePath.replace(/\/docs$/, '') + '/';

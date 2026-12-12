@@ -1,0 +1,42 @@
+name: Workspace checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: withsay-ai/withsay
+          ref: main
+          path: workspace
+          submodules: true
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Test this revision in the core workspace
+        run: |
+          mv workspace/docs "$RUNNER_TEMP/pinned-docs"
+          mv candidate workspace/docs
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: "11.5.2"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - working-directory: workspace/docs/site
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run check:recordings
+          pnpm run test:demo
+          DOCS_BASE_PATH=/docs pnpm build
+          pnpm run check:budget

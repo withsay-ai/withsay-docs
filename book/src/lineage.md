@@ -62,4 +62,4 @@ The bundle holds the document in both forms, the exact log line of every signed 
 
 See [Limitations](limitations.md). In short: it draws one ledger, as recorded. It does not show what a model retains, what a store or file holds now, or anything that left no record.
 
-The documentation site has the full reference, the viewer embedded, and recorded examples: [`lineage-python`](../../../examples/lineage-python/) and [`support-rag-python`](../../../examples/support-rag-python/). The design is in `docs/design/lineage.md`.
+The documentation site has the full reference, the viewer embedded, and recorded examples: [`lineage-python`](https://github.com/withsay-ai/withsay-examples/tree/main/lineage-python) and [`support-rag-python`](https://github.com/withsay-ai/withsay-examples/tree/main/support-rag-python). The design is in `docs/design/lineage.md`.

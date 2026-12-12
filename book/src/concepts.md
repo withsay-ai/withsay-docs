@@ -89,7 +89,7 @@ The probe prints one line:
 
 ## Tier 0: the run's own tool calls
 
-In agent frameworks the world is the agent's own tools, and a claim is checked against the tool calls of its run (tier 0). The site's [Verdicts](https://github.com/rushabh31/withsay.ai/blob/main/docs/site/content/docs/concepts/verdicts.mdx) page has the full rules; the parts that changed on 2026-12-12 are these.
+In agent frameworks the world is the agent's own tools, and a claim is checked against the tool calls of its run (tier 0). The site's [Verdicts](https://github.com/withsay-ai/withsay-docs/blob/main/site/content/docs/concepts/verdicts.mdx) page has the full rules; the parts that changed on 2026-12-12 are these.
 
 **Which call names the claim.** A call names a claim's id when one string or number leaf of its arguments or result, taken alone, equals the id (`exact`), or contains it with a non-alphanumeric character or the leaf's edge on both sides, or equals it when only letters and digits are compared, so `A17` stands for `A-17` (`bounded`). `A-17` is not found in `A-170`, `17` is not found in `1700`, and `A` and `17` in two fields are not `A-17`. A call that the older, looser test would have matched gives UNVERIFIABLE with `reason_code: "target_mismatch"`.
 

@@ -57,7 +57,7 @@ The Rust readback reads Ed25519 log keys only. A log whose key is another type i
 ## What it does not establish
 
 - That the endpoint is the public log. The key is the one you gave; nothing here derives it.
-- That a live log serves these shapes. The read endpoints follow a public description of the Rekor v1 REST API, and the submission follows the Rekor v2 description in the [receipt spec](https://github.com/rushabh31/withsay.ai/blob/main/spec/receipt-v1.0-rc1.md) (section 11.1), which has no lookup. A log that serves both is assumed. None of this was checked against a live log.
+- That a live log serves these shapes. The read endpoints follow a public description of the Rekor v1 REST API, and the submission follows the Rekor v2 description in the [receipt spec](https://github.com/withsay-ai/withsay/blob/main/spec/receipt-v1.0-rc1.md) (section 11.1), which has no lookup. A log that serves both is assumed. None of this was checked against a live log.
 - Consistency between the tree head and the entry's tree when their sizes differ.
 - The time in the entry: `integratedTime` is the log's own claim.
 - That anyone besides this machine has read the entry.

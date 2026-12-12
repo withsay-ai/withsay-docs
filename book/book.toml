@@ -5,4 +5,4 @@ language = "en"
 src = "src"
 
 [output.html]
-git-repository-url = "https://github.com/rushabh31/withsay.ai"
+git-repository-url = "https://github.com/withsay-ai/withsay-docs"

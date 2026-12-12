@@ -44,7 +44,7 @@ plan = U.plan(client, subject, [mem0_connector, store_guard], paths=["memory/*.m
 applied = U.apply(client, plan, [mem0_connector, store_guard])
 ```
 
-[`examples/unlearn-agent-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/unlearn-agent-python) plans this store, a Mem0 store and a notes file in one plan, on in-file fakes: `WITHSAY_BIN=$PWD/../../target/debug/withsay uv run --locked main.py`. After apply, both stores refuse a write of the subject, and restore puts both back.
+[`examples/unlearn-agent-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-agent-python) plans this store, a Mem0 store and a notes file in one plan, on in-file fakes: `WITHSAY_BIN=$PWD/../../target/debug/withsay uv run --locked main.py`. After apply, both stores refuse a write of the subject, and restore puts both back.
 
 <Callout title="Not reachable here">
 
@@ -60,4 +60,4 @@ Every behaviour above was shown on in-memory doubles; not run against the live p
 
 ## Example
 
-[`examples/langgraph-store-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/langgraph-store-python) runs on an in-file fake `BaseStore`.
+[`examples/langgraph-store-python`](https://github.com/withsay-ai/withsay-examples/tree/main/langgraph-store-python) runs on an in-file fake `BaseStore`.

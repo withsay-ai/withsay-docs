@@ -69,7 +69,7 @@ const applied = await U.apply(client, plan, [sales]);
 
 `reprobe` runs your own `memory.search` and never claims a route is complete. A verify built only from it reads `incomplete`; a route you searched exhaustively can be marked complete by you, and that flag is your statement, not Withsay's.
 
-[`examples/unlearn-mem0-typescript`](https://github.com/rushabh31/withsay.ai/tree/main/examples/unlearn-mem0-typescript) (`npm ci`, then `WITHSAY_BIN=$PWD/../../target/debug/withsay npm start`) and [`examples/unlearn-agent-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/unlearn-agent-python) run on an in-file fake of `Memory`; nothing in either ran against the real `mem0ai` package.
+[`examples/unlearn-mem0-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-mem0-typescript) (`npm ci`, then `WITHSAY_BIN=$PWD/../../target/debug/withsay npm start`) and [`examples/unlearn-agent-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-agent-python) run on an in-file fake of `Memory`; nothing in either ran against the real `mem0ai` package.
 
 <Callout title="Not reachable here">
 
@@ -86,4 +86,4 @@ Undo with several corrections, the digest, restore with metadata edited during a
 
 ## Examples
 
-[`examples/mem0-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/mem0-python) and [`examples/mem0-typescript`](https://github.com/rushabh31/withsay.ai/tree/main/examples/mem0-typescript) run the strike, refusal and undo on an in-file fake of `Memory`. `examples/mem0-python/real_mem0.py` runs the same against the real `mem0ai` package; it needs the network and an OpenAI key, and is not run in CI.
+[`examples/mem0-python`](https://github.com/withsay-ai/withsay-examples/tree/main/mem0-python) and [`examples/mem0-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/mem0-typescript) run the strike, refusal and undo on an in-file fake of `Memory`. `examples/mem0-python/real_mem0.py` runs the same against the real `mem0ai` package; it needs the network and an OpenAI key, and is not run in CI.

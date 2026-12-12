@@ -113,7 +113,7 @@ agent = Agent(name="account", instructions=with_errata(BASE), tools=[read_file, 
 result = await run_verified(agent, prompt, session=session, client=client)   # output guardrail and send-back loop
 ```
 
-[`examples/unlearn-openai-agents-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/unlearn-openai-agents-python) leaves `withhold_context` off, so a CRM lookup the plan was not given hands the subject to the model, and the guardrail is where it is caught. It also lists an exported run log as found and not reached. Run it with `WITHSAY_BIN=/path/to/withsay uv run main.py`.
+[`examples/unlearn-openai-agents-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-openai-agents-python) leaves `withhold_context` off, so a CRM lookup the plan was not given hands the subject to the model, and the guardrail is where it is caught. It also lists an exported run log as found and not reached. Run it with `WITHSAY_BIN=/path/to/withsay uv run main.py`.
 
 <Callout title="Not reachable here">
 
@@ -127,4 +127,4 @@ result = await run_verified(agent, prompt, session=session, client=client)   # o
 
 ## Examples
 
-[`examples/openai-agents-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/openai-agents-python) and [`examples/openai-agents-typescript`](https://github.com/rushabh31/withsay.ai/tree/main/examples/openai-agents-typescript) run with the SDK's own `ScriptedModel`: no API key, no network.
+[`examples/openai-agents-python`](https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-python) and [`examples/openai-agents-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-typescript) run with the SDK's own `ScriptedModel`: no API key, no network.

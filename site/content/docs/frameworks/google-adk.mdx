@@ -65,7 +65,7 @@ plugin = WithsayPlugin(client=client, withhold_context=True)
 runner = InMemoryRunner(app=App(name=APP, root_agent=agent, plugins=[plugin]))
 ```
 
-[`examples/unlearn-adk-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/unlearn-adk-python) runs ADK, the tools and the plugin with a scripted model: `WITHSAY_BIN=/path/to/withsay uv run main.py`. It shows the notice in the request, the request rewritten before every model call, and an exported event log listed as found and not reached.
+[`examples/unlearn-adk-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-adk-python) runs ADK, the tools and the plugin with a scripted model: `WITHSAY_BIN=/path/to/withsay uv run main.py`. It shows the notice in the request, the request rewritten before every model call, and an exported event log listed as found and not reached.
 
 <Callout title="Not reachable here">
 
@@ -78,4 +78,4 @@ runner = InMemoryRunner(app=App(name=APP, root_agent=agent, plugins=[plugin]))
 
 ## Example
 
-[`examples/adk-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/adk-python) runs ADK, the tools, the plugin and the daemon with a scripted `BaseLlm`: no API key, no network.
+[`examples/adk-python`](https://github.com/withsay-ai/withsay-examples/tree/main/adk-python) runs ADK, the tools, the plugin and the daemon with a scripted `BaseLlm`: no API key, no network.

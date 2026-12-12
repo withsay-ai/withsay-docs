@@ -3,9 +3,11 @@ title: Contributing
 description: Where the code lives, how to build and test it, and where the contribution guide is.
 ---
 
-withsay is developed in the open at [github.com/rushabh31/withsay.ai](https://github.com/rushabh31/withsay.ai). Issues and pull requests are welcome. Read [`CONTRIBUTING.md`](https://github.com/rushabh31/withsay.ai/blob/main/CONTRIBUTING.md) before you open a pull request, and see [`LICENSE`](https://github.com/rushabh31/withsay.ai/blob/main/LICENSE) for the licence.
+withsay is developed in the open at [github.com/withsay-ai/withsay](https://github.com/withsay-ai/withsay). Issues and pull requests are welcome. Read [`CONTRIBUTING.md`](https://github.com/withsay-ai/withsay/blob/main/CONTRIBUTING.md) before you open a pull request, and see [`LICENSE`](https://github.com/withsay-ai/withsay/blob/main/LICENSE) for the licence.
 
 ## Where things are
+
+The [repository guide](https://github.com/withsay-ai/withsay/blob/main/REPOSITORIES.md) explains how to change the pinned docs, examples and benchmark tools.
 
 | Path | What it holds |
 | --- | --- |
@@ -14,12 +16,14 @@ withsay is developed in the open at [github.com/rushabh31/withsay.ai](https://gi
 | `spec/` | The receipt format and the adapter conformance suite |
 | `plugins/` | The Claude Code hooks file and the OpenCode shim |
 | `examples/` | One offline example per framework and memory store |
-| `website/` | The withsay.ai website |
+| `docs/website/` | The withsay.ai website |
 | `docs/site/` | This documentation site |
 
 ## Build and test
 
 ```sh
+git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
+cd withsay
 cargo build -p withsay-cli
 cargo test
 ```

@@ -50,7 +50,7 @@ export default async function Page(props: PageProps<'/examples/[example]'>) {
         check_line: r.check_line,
       })),
   );
-  const dir = `${repo}/tree/main/examples/${rec.example}`;
+  const dir = `${repo}-examples/tree/main/${rec.example}`;
   const nav = rec.lineage ? [...toc.slice(0, 3), { title: 'Lineage', url: '#lineage' }, toc[3]] : toc;
 
   return (

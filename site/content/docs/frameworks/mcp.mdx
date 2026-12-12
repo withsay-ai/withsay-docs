@@ -65,7 +65,7 @@ Withsay changes no model; a withholding acts on the channels you give it and on 
   "args": ["mcp", "--root", "/abs/project", "--withhold", "--", "python3", "server.py"]}}}
 ```
 
-The server behind the proxy is not touched. [`examples/unlearn-mcp-otel-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/unlearn-mcp-otel-python) runs a fake orders server whose tools return a record that holds the subject, with and without `--withhold`: `WITHSAY_BIN=/path/to/withsay uv run main.py`. The client in it is scripted, and it says so.
+The server behind the proxy is not touched. [`examples/unlearn-mcp-otel-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-mcp-otel-python) runs a fake orders server whose tools return a record that holds the subject, with and without `--withhold`: `WITHSAY_BIN=/path/to/withsay uv run main.py`. The client in it is scripted, and it says so.
 
 <Callout title="Not reachable here">
 
@@ -78,4 +78,4 @@ The server behind the proxy is not touched. [`examples/unlearn-mcp-otel-python`]
 
 ## Example
 
-[`examples/mcp`](https://github.com/rushabh31/withsay.ai/tree/main/examples/mcp) runs the proxy in front of a fake orders server, driven by a scripted MCP client, in standard-library Python.
+[`examples/mcp`](https://github.com/withsay-ai/withsay-examples/tree/main/mcp) runs the proxy in front of a fake orders server, driven by a scripted MCP client, in standard-library Python.

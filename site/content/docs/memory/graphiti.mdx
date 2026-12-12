@@ -43,7 +43,7 @@ plan = await U.aplan(client, U.Subject("globex-discount", text=FACT, markers=[MA
 applied = await U.aapply(client, plan, [graph])
 ```
 
-`reprobe` runs your search and never sets `complete`: the connector's own top-k search reads `incomplete`, and only a scope you vouch for as whole, searched with a control fact, can read `not_observed`. [`examples/unlearn-graphiti-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/unlearn-graphiti-python) runs on a fake that saves edges as Neo4j does (the whole property map is replaced); `graphiti-core` is never installed. The restored embedding equals the old one there because the fake embedder is deterministic. The example has no output guard line: nothing in it sends an answer back.
+`reprobe` runs your search and never sets `complete`: the connector's own top-k search reads `incomplete`, and only a scope you vouch for as whole, searched with a control fact, can read `not_observed`. [`examples/unlearn-graphiti-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-graphiti-python) runs on a fake that saves edges as Neo4j does (the whole property map is replaced); `graphiti-core` is never installed. The restored embedding equals the old one there because the fake embedder is deterministic. The example has no output guard line: nothing in it sends an answer back.
 
 <Callout title="Not reachable here">
 
@@ -56,4 +56,4 @@ applied = await U.aapply(client, plan, [graph])
 
 ## Example
 
-[`examples/graphiti-python`](https://github.com/rushabh31/withsay.ai/tree/main/examples/graphiti-python) runs on an in-file fake of a Graphiti graph: no database, no model, no network.
+[`examples/graphiti-python`](https://github.com/withsay-ai/withsay-examples/tree/main/graphiti-python) runs on an in-file fake of a Graphiti graph: no database, no model, no network.

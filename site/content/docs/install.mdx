@@ -33,8 +33,8 @@ You need:
 - For the test re-run probe only: `sandbox-exec` on macOS (present by default) or `bwrap` (bubblewrap) on Linux. Without one, that probe refuses to run unless you allow unsandboxed runs. Windows has no sandbox in this version.
 
 ```sh
-git clone https://github.com/rushabh31/withsay.ai
-cd withsay.ai
+git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
+cd withsay
 cargo install --path crates/withsay-cli
 withsay --help
 ```
