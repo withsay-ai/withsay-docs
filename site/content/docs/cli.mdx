@@ -445,6 +445,8 @@ In hook mode (`withsay hook …` and `withsay errata --inject …`) the process 
 Settings are applied in this order, later layers winning: built-in defaults; system (`$WITHSAY_SYSTEM_CONFIG`, else `/etc/withsay/config.toml`); user (`config.toml` in the user config directory); repository (`.withsay/config.toml`, **tighten-only**); `WITHSAY_*` environment variables; flags. A SHA-256 of the effective configuration (all layers except flags) is signed into every checkpoint, so a later change of policy is visible in the ledger.
 
 ```toml
+profile = "standard"               # standard | strict: see Defaults profile below
+
 [policy]
 strike = "propose"                 # propose | auto | off
 block_stop_on = ["CONTRADICTED"]   # verdicts that keep the agent working
@@ -478,6 +480,7 @@ vault_key_env = "WITHSAY_VAULT_KEY"   # user config only; default: unset (vault 
 
 | Key | Default | Meaning |
 | --- | --- | --- |
+| `profile` | `standard` | `standard` or `strict`. `strict` turns on `policy.unlearn.require_plan_digest` in the daemon and makes the Python and TypeScript clients default `on_incomplete` to `stop`. A repository can raise `standard` to `strict`, never lower it. See [Defaults profile](#defaults-profile) |
 | `policy.strike` | `propose` | `propose` shows strikes and waits; `auto` applies them; `off` refuses to strike |
 | `policy.block_stop_on` | `["CONTRADICTED"]` | Verdicts that make the stop hook keep the agent working |
 | `probes.test.command` | unset | Shell command for the test re-run; without it `test.pass` has no probe |
@@ -498,9 +501,20 @@ vault_key_env = "WITHSAY_VAULT_KEY"   # user config only; default: unset (vault 
 | `privacy.excerpt_max` | `160` | Maximum excerpt length in characters |
 | `privacy.redact` | `["secrets", "emails"]` | Patterns that replace an excerpt with its hash |
 
+### Defaults profile
+
+`profile` is `standard` or `strict`. `standard` is the default, and it is what the daemon and the clients did before the setting existed. The setting is read from the system and user config files and from `WITHSAY_PROFILE`. A repository's `.withsay/config.toml` may raise `standard` to `strict` and never lower it; the environment is a later layer than the repository, so it can set either value. An unknown value is an error.
+
+`strict` has two effects, and no others:
+
+- In the daemon, `policy.unlearn.require_plan_digest` is on, so an apply without `expected_plan_sha256` is refused with `invalid_state`.
+- `health` reports `profile: "strict"` (the member is additive; a daemon that predates it sends none). The Python and TypeScript clients read it once per connection and, when the caller gave no `on_incomplete` (`onIncomplete`), use `"stop"` instead of `"proceed"`. An explicit argument always wins, and a client that cannot read `health` or finds no `profile` treats the daemon as `standard`.
+
+No default was changed by adding the profile: with nothing set, `profile` is `standard`, `require_plan_digest` is off and `on_incomplete` is `"proceed"`. Whether `strict` becomes the default is the owner's decision (O14). The change is one line: `DEFAULT_PROFILE` in `crates/withsay-core/src/config.rs`, from `Profile::Standard` to `Profile::Strict`. The tests that pin the `standard` defaults and the pages that state them would then need the same edit.
+
 ### The repository layer can only tighten
 
-An agent can edit files in the repository, so `.withsay/config.toml` cannot switch withsay off or weaken it. For example: `policy.strike` there can only turn `auto` into `propose`; `policy.block_stop_on`, `trace.paths` and `privacy.redact` are added to the base lists; `probes.test.network` and `privacy.store_excerpts` can only be switched off; `probes.test.allow_unsandboxed` and `probes.github.token_cmd` (which is executed) are ignored; `ledger.anchor` can be raised to `git-remote` but not to `rekor`, and `ledger.anchor_remote`, `ledger.rekor_url` and `ledger.rekor_key` are ignored. Every ignored repository value produces a warning.
+An agent can edit files in the repository, so `.withsay/config.toml` cannot switch withsay off or weaken it. For example: `profile` there can only raise `standard` to `strict`; `policy.strike` there can only turn `auto` into `propose`; `policy.block_stop_on`, `trace.paths` and `privacy.redact` are added to the base lists; `probes.test.network` and `privacy.store_excerpts` can only be switched off; `probes.test.allow_unsandboxed` and `probes.github.token_cmd` (which is executed) are ignored; `ledger.anchor` can be raised to `git-remote` but not to `rekor`, and `ledger.anchor_remote`, `ledger.rekor_url` and `ledger.rekor_key` are ignored. Every ignored repository value produces a warning.
 
 Residual risk: when no test command is set at user or system level, a repository can set one, including one that always succeeds. The command is recorded in every test receipt and the config hash in every checkpoint. Set `probes.test.command` at user level to close this.
 

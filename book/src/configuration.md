@@ -18,6 +18,8 @@ A SHA-256 of the effective configuration (all layers except flags) is signed int
 ## Every key
 
 ```toml
+profile = "standard"               # standard | strict: see Defaults profile below
+
 [policy]
 strike = "propose"                 # propose | auto | off                       [v0.3]
 block_stop_on = ["CONTRADICTED"]   # verdicts that keep the agent working
@@ -55,6 +57,7 @@ vault_key_env = "WITHSAY_VAULT_KEY"   # user config only; default: unset (vault 
 
 | Key | Default | Meaning |
 | --- | --- | --- |
+| `profile` | `standard` | `standard` or `strict`. `strict` turns on `policy.unlearn.require_plan_digest` in the daemon and makes the Python and TypeScript clients default `on_incomplete` to `stop`. See [Defaults profile](#defaults-profile) |
 | `policy.strike` | `propose` | `propose` shows strikes and waits; `auto` applies them; `off` refuses to strike |
 | `policy.block_stop_on` | `["CONTRADICTED"]` | Verdicts that make the stop hook keep the agent working |
 | `policy.withheld` | `block` | What the output guard does when an answer repeats content a withholding names: `block` sends it back, `report` records it only, `off` does nothing |
@@ -77,12 +80,24 @@ vault_key_env = "WITHSAY_VAULT_KEY"   # user config only; default: unset (vault 
 | `privacy.redact` | `["secrets", "emails"]` | Patterns that replace an excerpt with its hash |
 | `unlearn.vault_key_env` | unset | The name of an environment variable holding 64 hex characters. When set, vault records are sealed with XChaCha20-Poly1305. Read from the user config only |
 
+## Defaults profile
+
+`profile` is `standard` or `strict`. `standard` is the default, and it is what the daemon and the clients did before the setting existed. The setting is read from the system and user config files and from `WITHSAY_PROFILE`. A repository's `.withsay/config.toml` may raise `standard` to `strict` and never lower it; the environment is a later layer than the repository, so it can set either value. An unknown value is an error.
+
+`strict` has two effects, and no others:
+
+- In the daemon, `policy.unlearn.require_plan_digest` is on, so an apply without `expected_plan_sha256` is refused with `invalid_state`.
+- `health` reports `profile: "strict"` (the member is additive; a daemon that predates it sends none). The Python and TypeScript clients read it once per connection and, when the caller gave no `on_incomplete` (`onIncomplete`), use `"stop"` instead of `"proceed"`. An explicit argument always wins, and a client that cannot read `health` or finds no `profile` treats the daemon as `standard`.
+
+No default was changed by adding the profile: with nothing set, `profile` is `standard`, `require_plan_digest` is off and `on_incomplete` is `"proceed"`. Whether `strict` becomes the default is the owner's decision (O14). The change is one line: `DEFAULT_PROFILE` in `crates/withsay-core/src/config.rs`, from `Profile::Standard` to `Profile::Strict`. The tests that pin the `standard` defaults and the pages that state them would then need the same edit.
+
 ## The repository layer can tighten, never loosen
 
 An agent can edit files in the repository, so `.withsay/config.toml` cannot switch Withsay.ai off or weaken it. "Base" below is the value after the system and user layers. Every ignored repository value produces a warning.
 
 | Key | Effect of a repository value |
 | --- | --- |
+| `profile` | Applied only towards `strict` (`standard` < `strict`); otherwise ignored |
 | `policy.strike` | Applied only to change `auto` into `propose`; otherwise ignored |
 | `policy.block_stop_on` | Added to the base list; nothing is removed |
 | `policy.withheld` | Applied only towards `block` (`off` < `report` < `block`); otherwise ignored |

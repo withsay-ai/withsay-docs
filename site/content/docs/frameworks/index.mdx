@@ -43,7 +43,7 @@ Python names shown; TypeScript uses camelCase in an options object.
 | `max_retries` | `2` | How many times one turn can be sent back. |
 | `on_exhausted` | `"allow"` | After the last retry: `"allow"` releases the answer, `"raise"` raises `WithsayContradicted`. Not supported by the Claude Agent SDK adapter. |
 | `strict` | `False` | Re-raise daemon errors instead of failing open. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`. |
-| `on_incomplete` (`onIncomplete`) | `"proceed"` | `"stop"` holds an answer, or refuses a write, when the check of it was cut or did not run in full, and raises `WithsayIncomplete`. See [When a check was cut](#when-a-check-was-cut). Not an option of the MCP proxy or of OpenTelemetry ingest. |
+| `on_incomplete` (`onIncomplete`) | `"proceed"`; `"stop"` under the `strict` profile | `"stop"` holds an answer, or refuses a write, when the check of it was cut or did not run in full, and raises `WithsayIncomplete`. See [When a check was cut](#when-a-check-was-cut). Not an option of the MCP proxy or of OpenTelemetry ingest. |
 | `errata_scope` | `"session"` | `"session"` injects this session's errata; `"all"` injects every active erratum of the ledger. |
 | `tools` | none | Tool effects, `{"get_order": "read", "refund_order": "write"}`. See [Coverage](/concepts/coverage#tool-effects). |
 
@@ -59,7 +59,7 @@ An adapter never turns a daemon failure into a blocked answer. If the daemon can
 - `WitnessResult` carries `guard_error`, `guard_truncated` and `guard_warnings`, and `unresolved`: a short list of reasons, empty when the guard ran in full. It also carries `uncovered_text` (see [Coverage](/concepts/coverage#text-outside-the-report)), which adds nothing to `unresolved`. Older daemons send none of these members, and they read as absent.
 - `Verdict` carries `evidence`, `identity` and `reason_code` (see [Verdicts](/concepts/verdicts#evidence-levels)).
 
-By default a cut check changes nothing: the answer is released, and the write goes through. With `on_incomplete="stop"` (`onIncomplete: 'stop'`) an answer whose `unresolved` is not empty is held, and a guarded write whose check was cut, failed or could not run is refused with `WithsayIncomplete` (code `incomplete_check`, attribute `why`). Per adapter:
+By default a cut check changes nothing: the answer is released, and the write goes through. The Python and TypeScript clients read `health.profile` once per connection; when the daemon reports `strict` and the caller gave no `on_incomplete`, the default is `"stop"`, and an explicit argument always wins (see [Defaults profile](/cli#defaults-profile)). No default was changed: a daemon without the member is `standard`, and making `strict` the default is the owner's decision (O14). With `on_incomplete="stop"` (`onIncomplete: 'stop'`) an answer whose `unresolved` is not empty is held, and a guarded write whose check was cut, failed or could not run is refused with `WithsayIncomplete` (code `incomplete_check`, attribute `why`). Per adapter:
 
 | Adapter | Under `"stop"` |
 | --- | --- |

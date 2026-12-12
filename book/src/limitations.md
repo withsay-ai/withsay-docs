@@ -132,7 +132,7 @@ An engineering review of 12 December 2026 raised 36 findings; the response is `d
 - **Rekor against a local fake only.** Submission to the real log has not been done.
 - **No extractor precision or recall figure.** No labelled set of claims from real projects has been scored.
 - **Version labels are unaligned.** The workspace, the two clients, the daemon protocol, the receipt specification and the lineage document each carry their own number. Aligning them is an owner decision.
-- **`on_incomplete="stop"` and `require_plan_digest` default to off.** Making either a default in a later release is an owner decision.
+- **`on_incomplete="stop"` and `require_plan_digest` default to off.** `profile = "strict"` (or `WITHSAY_PROFILE=strict`) turns on `require_plan_digest` in the daemon and makes the Python and TypeScript clients default `on_incomplete` to `"stop"` through `health.profile`; see [Configuration](configuration.md#defaults-profile). No default was changed; making `strict` the default is the owner's decision (O14), and it is one line, `DEFAULT_PROFILE` in `crates/withsay-core/src/config.rs`.
 - **The daemon binds a plan digest and checks no approver.** An `approval` sent with an apply is the caller's declaration, recorded as declared by the caller and not authenticated; it is not an authorisation.
 - **A delivery report is the host's word.** `delivery_report` records what the host says it did with a reply. Withsay.ai did not observe it, the daemon cannot tell who the host is, and the `reporter` is a declaration too.
 - **Graphiti and pgvector** have not had the undo, restore and `on_incomplete` changes of the Mem0 and LangGraph Store connectors (not merged in this tree).

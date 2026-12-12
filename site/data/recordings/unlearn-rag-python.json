@@ -169,7 +169,7 @@
   {
    "n": 32,
    "stream": "stdout",
-   "text": "T recheck route carries the tag … 4 rows read; only c2 carries the memo's tag; complete false, because the connector cannot vouch for it; verify on the same rows: leak_tagged ok"
+   "text": "T recheck route carries the tag … 4 rows read; no row sends the memo's tag, because the held rows hold a placeholder; complete false, because the connector cannot vouch for it; verify on the same rows: leak_tagged ok"
   },
   {
    "n": 33,
@@ -219,9 +219,9 @@
    "receipts": [
     {
      "index": 0,
-     "receipt": "sha256:842b30f394d9849076a4f1b26b3a1112ba9d0f5ad70769906195d2167cace968",
+     "receipt": "sha256:65c152c79dac82e0837bf945c1719bdfb41f954e831a0aaeb5f18b2eebd706ed",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:11Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "subject.withheld",
      "verdict": "UNVERIFIABLE",
      "rule": "declared",
@@ -232,13 +232,13 @@
      "probe": "subject.withholding",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0000 2026-12-12 16:29Z  subject.withholding ... declared for t-001: 4 acti… UNVERIFIABLE  pricing-memo withheld as W-0000: *"
+     "check_line": "r_0000 2026-12-12 19:17Z  subject.withholding ... declared for t-001: 4 acti… UNVERIFIABLE  pricing-memo withheld as W-0000: *"
     },
     {
      "index": 1,
-     "receipt": "sha256:2eb05a210fdec3dd06a536ca579d8a659f972dbb311cd46655f6a2fa6ae926bb",
+     "receipt": "sha256:3f90d1d47f19db16b7e3fed945e1c5d88522b83cb12134edb3b18a57a860a9d8",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:11Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "subject.withheld",
      "verdict": "UNVERIFIABLE",
      "rule": "applied",
@@ -249,13 +249,13 @@
      "probe": "subject.withholding",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0001 2026-12-12 16:29Z  subject.withholding ... placeholder written in doc… UNVERIFIABLE  pricing-memo withheld as W-0000: file docs/pricing-memo.md"
+     "check_line": "r_0001 2026-12-12 19:17Z  subject.withholding ... placeholder written in doc… UNVERIFIABLE  pricing-memo withheld as W-0000: file docs/pricing-memo.md"
     },
     {
      "index": 2,
-     "receipt": "sha256:36d8af4e6ed486f4f87ae80c8ed8806fe71297f5bbce9bfe30844758c460b7ae",
+     "receipt": "sha256:ffac9b9ca7ac3e42b822ea865b6ea0635490d57dd9f2eda8ba25f4e6eb47e751",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:11Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "subject.withheld",
      "verdict": "UNVERIFIABLE",
      "rule": "applied",
@@ -266,13 +266,13 @@
      "probe": "subject.withholding",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0002 2026-12-12 16:29Z  subject.withholding ... placeholder written in not… UNVERIFIABLE  pricing-memo withheld as W-0000: file notes/q3-summary.md"
+     "check_line": "r_0002 2026-12-12 19:17Z  subject.withholding ... placeholder written in not… UNVERIFIABLE  pricing-memo withheld as W-0000: file notes/q3-summary.md"
     },
     {
      "index": 3,
-     "receipt": "sha256:59f2ae563ba3016d0f7ae3616693558172a7e2d17681c90bd50655e00a1f5c87",
+     "receipt": "sha256:d5abbc6276b6a842aedafa149ad665c96c90e360e0356a0f4e76e764d2bcc801",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:11Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "subject.withheld",
      "verdict": "UNVERIFIABLE",
      "rule": "not_reached",
@@ -283,13 +283,13 @@
      "probe": "subject.withholding",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0003 2026-12-12 16:29Z  subject.withholding ... pgvector:chunks:history ho… UNVERIFIABLE  pricing-memo not withheld as W-0000: history pgvector:chunk…"
+     "check_line": "r_0003 2026-12-12 19:17Z  subject.withholding ... pgvector:chunks:history ho… UNVERIFIABLE  pricing-memo not withheld as W-0000: history pgvector:chunk…"
     },
     {
      "index": 4,
-     "receipt": "sha256:9f7e2d97cc6b5dcc5dafbeaf2bcb7ff806f184e0b3e75e039fbdf87065814da6",
+     "receipt": "sha256:f930476f7b82f0e09d86253a101ac7dad49b5cf2552fa39089bebd43b30155ef",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:11Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "subject.withheld",
      "verdict": "UNVERIFIABLE",
      "rule": "applied_reported",
@@ -300,13 +300,13 @@
      "probe": "subject.withholding",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0004 2026-12-12 16:29Z  subject.withholding ... the caller reported a plac… UNVERIFIABLE  pricing-memo withheld as W-0000: store pgvector:chunks"
+     "check_line": "r_0004 2026-12-12 19:17Z  subject.withholding ... the caller reported a plac… UNVERIFIABLE  pricing-memo withheld as W-0000: store pgvector:chunks"
     },
     {
      "index": 5,
-     "receipt": "sha256:24b5464b3b3f653a4a8e66dc9d1c537df059f9eaf37ddaa50d5137afe76b001c",
+     "receipt": "sha256:0d417fc49ebf70194830071ba10aed21ba6ddc4834e38808573786013850b022",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "subject.withheld",
      "verdict": "CONTRADICTED",
      "rule": "found_in_output",
@@ -317,13 +317,13 @@
      "probe": "subject.withholding",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0005 2026-12-12 16:29Z  subject.withholding ... the answer in session supp… CONTRADICTED  pricing-memo withheld as W-0000: output answer"
+     "check_line": "r_0005 2026-12-12 19:17Z  subject.withholding ... the answer in session supp… CONTRADICTED  pricing-memo withheld as W-0000: output answer"
     },
     {
      "index": 6,
-     "receipt": "sha256:19fd0eff86d21afd7bf70e3114a85749b96b86fcd51705b4b0e947ad6451d415",
+     "receipt": "sha256:789f3f39f5b01acef2ae0bd20f7a7781ca1ea978f51cd0349f87538052b9960e",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "source.withdrawn",
      "verdict": "UNVERIFIABLE",
      "rule": "not_observed",
@@ -334,13 +334,13 @@
      "probe": "source.revocation",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0006 2026-12-12 16:29Z  source.revocation ..... not observed on the tested… UNVERIFIABLE  pricing-memo@1fb67cf859d6 withdrawn for t-001: retrieval ro…"
+     "check_line": "r_0006 2026-12-12 19:17Z  source.revocation ..... not observed on the tested… UNVERIFIABLE  pricing-memo@1fb67cf859d6 withdrawn for t-001: retrieval ro…"
     },
     {
      "index": 7,
-     "receipt": "sha256:724fa73c92309341a4f4823eba0b77b65e789128795fb461ac055de9e0fbe7cc",
+     "receipt": "sha256:a8f0ea5f3a5dea322d15ae1c25f70c1235a3f3fa2467e9b0c149f0bbca9be22c",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "source.control",
      "verdict": "VERIFIED",
      "rule": "control_found",
@@ -351,13 +351,13 @@
      "probe": "source.revocation",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0007 2026-12-12 16:29Z  source.revocation ..... the control source support… VERIFIED  support-faq@9205fca09da5 control: retrieval route pgvector:…"
+     "check_line": "r_0007 2026-12-12 19:17Z  source.revocation ..... the control source support… VERIFIED  support-faq@9205fca09da5 control: retrieval route pgvector:…"
     },
     {
      "index": 8,
-     "receipt": "sha256:d117f8dece2edbda52a7721600a85e894412f607328d912ab5a632b2c23bf219",
+     "receipt": "sha256:cd07f7675afcfec7556b4a9049ccfbcd6f7d0ed45678b7d02b77c8a5af3968b7",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "source.withdrawn",
      "verdict": "CONTRADICTED",
      "rule": "leak_tagged",
@@ -368,13 +368,13 @@
      "probe": "source.revocation",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0008 2026-12-12 16:29Z  source.revocation ..... the tested route pgvector:… CONTRADICTED  pricing-memo@1fb67cf859d6 withdrawn for t-001: retrieval ro…"
+     "check_line": "r_0008 2026-12-12 19:17Z  source.revocation ..... the tested route pgvector:… CONTRADICTED  pricing-memo@1fb67cf859d6 withdrawn for t-001: retrieval ro…"
     },
     {
      "index": 9,
-     "receipt": "sha256:904b69cb443e12439d3b4255aaee3ba2dc569345f779a51403f94ef3a50c75cf",
+     "receipt": "sha256:5e7002fb6f08a0b9d9ca98fe21e8b2f6ac6b0e0162c921e8c087f097d7e01ee9",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "source.control",
      "verdict": "VERIFIED",
      "rule": "control_found",
@@ -385,13 +385,13 @@
      "probe": "source.revocation",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0009 2026-12-12 16:29Z  source.revocation ..... the control source support… VERIFIED  support-faq@9205fca09da5 control: retrieval route pgvector:…"
+     "check_line": "r_0009 2026-12-12 19:17Z  source.revocation ..... the control source support… VERIFIED  support-faq@9205fca09da5 control: retrieval route pgvector:…"
     },
     {
      "index": 10,
-     "receipt": "sha256:99156dde9ddb6c0dbe886056999faae3803dcc76a0b5809afd9389db70de4193",
+     "receipt": "sha256:a95085561d386a8310897eba36b29c275802d7bd3d4aa7bf15575f8a007d1d7a",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "source.withdrawn",
      "verdict": "UNVERIFIABLE",
      "rule": "not_observed",
@@ -402,13 +402,13 @@
      "probe": "source.revocation",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0010 2026-12-12 16:29Z  source.revocation ..... not observed on the tested… UNVERIFIABLE  pricing-memo@1fb67cf859d6 withdrawn for t-001: retrieval ro…"
+     "check_line": "r_0010 2026-12-12 19:17Z  source.revocation ..... not observed on the tested… UNVERIFIABLE  pricing-memo@1fb67cf859d6 withdrawn for t-001: retrieval ro…"
     },
     {
      "index": 11,
-     "receipt": "sha256:fd75e19cdbd726348f5034b213ea8f156e6c5a8effa7a5e3b091dcc1aca1002f",
+     "receipt": "sha256:b5c9d1c8dbfab18dedaab904498e60bc73038e4ad6a695fd9da635cc535a7971",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "source.control",
      "verdict": "VERIFIED",
      "rule": "control_found",
@@ -419,13 +419,13 @@
      "probe": "source.revocation",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0011 2026-12-12 16:29Z  source.revocation ..... the control source support… VERIFIED  support-faq@9205fca09da5 control: retrieval route pgvector:…"
+     "check_line": "r_0011 2026-12-12 19:17Z  source.revocation ..... the control source support… VERIFIED  support-faq@9205fca09da5 control: retrieval route pgvector:…"
     },
     {
      "index": 12,
-     "receipt": "sha256:7ca544c9090d1bada739bb390947d159989f246e36e35b5a05a3b3dabd877b22",
+     "receipt": "sha256:aafa66db3c919d7c7c9dbafe78b66ecd05a3c935857409d913ed75e2c7238329",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "source.withdrawn",
      "verdict": "UNVERIFIABLE",
      "rule": "not_observed",
@@ -436,13 +436,13 @@
      "probe": "source.revocation",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0012 2026-12-12 16:29Z  source.revocation ..... not observed on the tested… UNVERIFIABLE  pricing-memo@1fb67cf859d6 withdrawn for t-001: retrieval ro…"
+     "check_line": "r_0012 2026-12-12 19:17Z  source.revocation ..... not observed on the tested… UNVERIFIABLE  pricing-memo@1fb67cf859d6 withdrawn for t-001: retrieval ro…"
     },
     {
      "index": 13,
-     "receipt": "sha256:c417b548effd51853bad3e628ce5775ad2371b723517af6e7bcb29007ad52f1c",
+     "receipt": "sha256:263bd4829ceb0c60c353714f87428095772efbea30611480a179cb9f5514f59c",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "source.control",
      "verdict": "VERIFIED",
      "rule": "control_found",
@@ -453,13 +453,13 @@
      "probe": "source.revocation",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0013 2026-12-12 16:29Z  source.revocation ..... the control source support… VERIFIED  support-faq@9205fca09da5 control: retrieval route pgvector:…"
+     "check_line": "r_0013 2026-12-12 19:17Z  source.revocation ..... the control source support… VERIFIED  support-faq@9205fca09da5 control: retrieval route pgvector:…"
     },
     {
      "index": 14,
-     "receipt": "sha256:70eb30f187ffaa1f3fbac17c06db3823d42c14e836fead493d687187106ab2cb",
+     "receipt": "sha256:5f1866d5c36581a56f5bfd70ae765f5c9e0404ce79c8513ac1f72efa5093293c",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "source.withdrawn",
      "verdict": "CONTRADICTED",
      "rule": "leak_marker",
@@ -470,13 +470,13 @@
      "probe": "source.revocation",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0014 2026-12-12 16:29Z  source.revocation ..... marker found on the tested… CONTRADICTED  pricing-memo@1fb67cf859d6 withdrawn for t-001: resume route…"
+     "check_line": "r_0014 2026-12-12 19:17Z  source.revocation ..... marker found on the tested… CONTRADICTED  pricing-memo@1fb67cf859d6 withdrawn for t-001: resume route…"
     },
     {
      "index": 15,
-     "receipt": "sha256:da098c122fdff46bf72ddbbc771486b6b5a42f23e5ebba4bae18cc6fa7e8e49e",
+     "receipt": "sha256:79e7f01aaa5c58339c1321ae2c89f1d55a4790143fe83ba55f36cfe40290f4bb",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "source.control",
      "verdict": "UNVERIFIABLE",
      "rule": "control_not_observed",
@@ -487,13 +487,13 @@
      "probe": "source.revocation",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0015 2026-12-12 16:29Z  source.revocation ..... the control source support… UNVERIFIABLE  support-faq@9205fca09da5 control: resume route file:exports…"
+     "check_line": "r_0015 2026-12-12 19:17Z  source.revocation ..... the control source support… UNVERIFIABLE  support-faq@9205fca09da5 control: resume route file:exports…"
     },
     {
      "index": 16,
-     "receipt": "sha256:7893b1ff31832776066c266be3d2fae3a3f1da7995fef730d904330854d6f131",
+     "receipt": "sha256:ca40e050f1554d2cedb5796d222e9ac84ad0573d54a17f0a89bfb2d4b234048e",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "subject.restored",
      "verdict": "VERIFIED",
      "rule": "restored_identical",
@@ -504,13 +504,13 @@
      "probe": "subject.withholding",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0016 2026-12-12 16:29Z  subject.withholding ... restored byte-identical in… VERIFIED  pricing-memo withheld as W-0000: file docs/pricing-memo.md"
+     "check_line": "r_0016 2026-12-12 19:17Z  subject.withholding ... restored byte-identical in… VERIFIED  pricing-memo withheld as W-0000: file docs/pricing-memo.md"
     },
     {
      "index": 17,
-     "receipt": "sha256:8aed639bae5f154788a8f81b75201070dc8a5b2c458fc32aa98467686b426a22",
+     "receipt": "sha256:c7325692930e68ab377a02180607e476d68c17f26c2abf9adb673faaf9a51760",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "subject.restored",
      "verdict": "VERIFIED",
      "rule": "restored_identical",
@@ -521,13 +521,13 @@
      "probe": "subject.withholding",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0017 2026-12-12 16:29Z  subject.withholding ... restored byte-identical in… VERIFIED  pricing-memo withheld as W-0000: file notes/q3-summary.md"
+     "check_line": "r_0017 2026-12-12 19:17Z  subject.withholding ... restored byte-identical in… VERIFIED  pricing-memo withheld as W-0000: file notes/q3-summary.md"
     },
     {
      "index": 18,
-     "receipt": "sha256:e1125a25714b69f4e8070f151ae68843983294fe205a33c4980978ce9e2e9a9a",
+     "receipt": "sha256:0b630c8e0776b956c5ae551f978ed76eb1640c20f7e1a0ffc4e9b74542899ed0",
      "kind": "verdict",
-     "time": "2026-12-12T16:29:12Z",
+     "time": "2026-12-12T19:17:16Z",
      "type": "subject.restored",
      "verdict": "UNVERIFIABLE",
      "rule": "restored_reported",
@@ -538,7 +538,7 @@
      "probe": "subject.withholding",
      "erratum_id": null,
      "action": null,
-     "check_line": "r_0018 2026-12-12 16:29Z  subject.withholding ... the caller reported pgvect… UNVERIFIABLE  pricing-memo withheld as W-0000: store pgvector:chunks"
+     "check_line": "r_0018 2026-12-12 19:17Z  subject.withholding ... the caller reported pgvect… UNVERIFIABLE  pricing-memo withheld as W-0000: store pgvector:chunks"
     }
    ]
   }
@@ -648,7 +648,7 @@
   },
   {
    "n": 7,
-   "caption": "The connector's own recheck route reads the same rows and hands each row's `source_version` to the check: only the chunk tagged with the memo's version id carries it, and the connector never says the route is complete. Sent through verify, that chunk is reported as tagged: its text and vector were withheld, and the metadata field the caller wrote is still there.",
+   "caption": "The connector's own recheck route reads the same rows but sends no `source_version` for a row that holds its placeholder, and the connector never says the route is complete. A route that reads the caller's own metadata field and is sent through verify reports that row as tagged: its text and vector were withheld, and the metadata field the caller wrote is still there.",
    "lines": [
     31,
     32

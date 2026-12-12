@@ -53,7 +53,7 @@ The plan lists every session whose transcript holds a marker, with the advice to
 
 Files written through `write_file` or `edit_file` to a Deep Agents `StateBackend` are agent state, not disk, so they are not a `file` channel. Pass the shared store through a connector instead.
 
-A check that was cut is a separate case: the guard stopped at a bound or the daemon could not answer in full, so the answer was not compared with every marker. By default it is released. With `on_incomplete="stop"` the middleware sends it back, as it does a match, and after `max_retries` raises `WithsayIncomplete`, whatever `on_exhausted` says. Each sub-agent that runs its own middleware needs its own setting. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`.
+A check that was cut is a separate case: the guard stopped at a bound or the daemon could not answer in full, so the answer was not compared with every marker. By default it is released, unless the daemon's `strict` profile makes `"stop"` the default ([Defaults profile](/cli#defaults-profile)). With `on_incomplete="stop"` the middleware sends it back, as it does a match, and after `max_retries` raises `WithsayIncomplete`, whatever `on_exhausted` says. Each sub-agent that runs its own middleware needs its own setting. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`.
 
 ## What the example checks
 

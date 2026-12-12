@@ -57,7 +57,7 @@ An item is left as it is, and reported `changed`, when its text no longer hashes
 
 *Amended 2026-12-12.* A guarded write calls the daemon twice: `reasserts` for the errata, and `unlearn_scan` for withheld content. By default a daemon error is logged once and the write goes through. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`.
 
-With `on_incomplete="stop"` (`onIncomplete: 'stop'` in TypeScript), Mem0's `add` and LangGraph Store's `put` raise `WithsayIncomplete` before writing when the check of the text did not run in full and found nothing: a daemon error, a daemon without `unlearn_scan`, a scan cut at a bound, or any guard warning. A text that does repeat an erratum or withheld content still raises `WithsayStruck`. The default is `"proceed"`.
+With `on_incomplete="stop"` (`onIncomplete: 'stop'` in TypeScript), Mem0's `add` and LangGraph Store's `put` raise `WithsayIncomplete` before writing when the check of the text did not run in full and found nothing: a daemon error, a daemon without `unlearn_scan`, a scan cut at a bound, or any guard warning. A text that does repeat an erratum or withheld content still raises `WithsayStruck`. The default is `"proceed"`, or `"stop"` when the daemon reports the `strict` profile and no argument is given; an explicit argument always wins ([Defaults profile](/cli#defaults-profile)).
 
 ## What the connectors were run against
 
