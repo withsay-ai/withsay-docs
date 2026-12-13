@@ -6,3 +6,5 @@ __pycache__/
 .withsay/
 /book/book/
 /source/
+CLAUDE.local.md
+.claude/settings.local.json
