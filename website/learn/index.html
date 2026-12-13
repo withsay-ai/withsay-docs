@@ -248,6 +248,7 @@ pre.code .opt.new{border-left-color:var(--ink)}
 /* questions at the end of a lesson */
 .quiz{display:grid;gap:8px}
 .quiz button{width:100%;justify-content:space-between;text-align:left;font:500 .98rem/1.35 var(--sans);letter-spacing:0;text-transform:none;padding:12px 14px;background:var(--paper)}
+.quiz button:not(:disabled):hover{background:var(--ink);color:var(--paper)}
 .quiz button .t{position:relative}
 .quiz button .t::after{content:"";position:absolute;left:-2px;right:-2px;top:.6em;height:.1em;min-height:2px;background:var(--verm);transform:scaleX(0);transform-origin:left}
 .quiz button.no .t::after{transform:scaleX(1)}
@@ -1040,7 +1041,7 @@ cat notes/pricing.md</pre>
       bind: actOn},
     {label: "Restore", html: () => `
       <h3>Back to the same bytes.</h3>
-      <p>Restore read the originals from the vault and compared them byte for byte: <span class="stamp sm v">Verified</span>. The note reads as it did before you started.</p>
+      <p>Restore read the originals from the vault, and each file came back <span class="stamp sm v">Verified</span> byte for byte. The note reads as it did before you started.</p>
       <p><code>withsay verify</code> then checks the signed ledger offline. Every step you took is in it, without the discount’s text.</p>
       <div class="do"><button type="button" class="p" data-act>Check yourself</button></div>`,
       bind: (s, a) => s.querySelector("[data-act]").addEventListener("click", () => a.next())},
@@ -1096,7 +1097,7 @@ applied = apply(c, p, [mem0, graph])`,
                "   sent back: " + SENT_BACK,
                "D answer sent back … the first answer repeated the clause; the second prompt carries the reply ok",
                "R write-back refused … refused by mem0 (W-0000) and langgraph (W-0000); nothing was written ok"]},
-     check: {h: "Verify asks for attention, not a pass.", p: "Every route came back with no copy and a control fact. The status is still <code>needs_attention</code>: two channels it found but can’t reach hold the clause, and the guard saw it four times. An export the plan was never given still held it too.",
+     check: {h: "Verify asks for attention, not a pass.", p: "Every route in the plan came back with no copy and a control fact. The status is still <code>needs_attention</code>: two channels it found but can’t reach hold the clause, and the guard saw it four times. An export the plan was never given still held it too.",
        lines: ["   status needs_attention: needs attention: a channel that held the subject was not reached; the guard saw the subject again since the last complete check; at least one route was not tested or could not be checked",
                "   why: 2 channels found and not reached",
                "   why: 4 guard sightings since the last complete check",
