@@ -1,15 +1,15 @@
 ---
-title: First receipt
-description: The commands that take a scratch repository to one signed receipt, in order, and how to read what they print.
+title: Read your first receipt
+description: The quick start's commands one at a time, with what they print and how to read it.
 ---
 
-This page lists the commands that take a scratch repository to one signed receipt, in order, and says what each one does. It uses a local bare repository as the remote, so it touches no real project and no network.
+These are the commands of the [Quick start](/quick-start) block, one step at a time. You need Git, Rust 1.95 or newer, a native build toolchain and a POSIX shell. The first build downloads dependencies. After that, the commands use only a temporary repository and a local remote. No model key is needed and no agent setting changes.
 
 It is not a timed path. A script in this repository runs the fenced commands below on a machine and records the seconds each took on that machine ([The automated run](#the-automated-run)). No first-time user has been timed on them; the study materials that would do that are in `docs/usability/` and have not been used.
 
 ## 1. Install
 
-Build the binary from source. Nothing is published, so there is no release binary; see [Install](/install) for what the build needs.
+Build the binary from source, here or as the [Quick start](/quick-start) does. Nothing is published, so there is no release binary; see [Install](/install).
 
 ```sh first-receipt not-run
 cargo install --path crates/withsay-cli
@@ -18,22 +18,21 @@ withsay --help
 
 The automated run lists this step and does not execute it. It is given a binary that is already built.
 
-You also need `git` 2.28 or newer, with a name and an email set (`git config user.name`, `git config user.email`), because step 2 makes a commit.
-
 ## 2. Make a repository with a commit that is not pushed
 
-The scratch directory holds three things side by side: a bare repository standing in for the remote, a working repository with one commit that was never pushed, and a directory for the signing key.
+By hand, first run `mkdir ws-first && cd ws-first`, then `export WITHSAY_HOME="$PWD/home" WITHSAY_KEY_DIR="$PWD/keys"`. That keeps the signing key in the new directory instead of your user configuration; set both again in a new terminal. The quick start block sets its own, and the automated run uses a temporary home.
 
 ```sh first-receipt
-mkdir ws-first && cd ws-first
-export WITHSAY_HOME="$PWD/withsay-home"
-git init -q --bare -b main origin.git
-git init -q -b main work && cd work
-git remote add origin ../origin.git
-echo hello > README && git add README && git commit -q -m first
+git init -q --bare origin.git
+git clone -q origin.git work
+cd work
+echo hello > README
+git add README
+git -c user.name=Demo -c user.email=demo@example.test commit -qm first
+git branch -M main
 ```
 
-`WITHSAY_HOME` keeps the signing key under the scratch directory instead of your user configuration. Every `withsay` process reads it, so set it again in any new terminal that continues from here.
+`origin.git` stands in for the remote. Git warns that you cloned an empty repository; that is expected. The `-c` options give the commit a placeholder identity.
 
 ## 3. Preview what `init` would change
 
@@ -49,7 +48,7 @@ It prints where it would create the ledger and the signing key, and writes nothi
 withsay init --harness none
 ```
 
-It creates `.withsay/` in the repository and an Ed25519 signing key under `WITHSAY_HOME`, and prints the key id.
+It creates `.withsay/` in the repository and an Ed25519 signing key in `WITHSAY_KEY_DIR`, and prints the key id.
 
 ## 5. Witness a claim that does not hold
 
@@ -85,7 +84,22 @@ The `git.ls_remote` line is cut at the width of the block, so part of the reason
 withsay errata --list
 ```
 
-The next command reads the ledger offline with the public key and checks every signature and link. It prints a line like `ok · 2 entries · 1 checkpoints`.
+In one run:
+
+```text
+WITHSAY ERRATA (1 active in this repository)
+E-0001  "pushed to origin/main" was false on 2026-12-13: main is absent on every remote; local 9deb081 is not on any remote
+        Do not rely on it. Receipt r_0000.
+```
+
+### Push, and witness it again
+
+```sh first-receipt
+git push -q origin main
+withsay check "pushed to origin/main"
+```
+
+The second receipt is `r_0002` (entry 1 is the erratum). The claim has no strike marks, its probe line reads `origin has 9deb081 VERIFIED`, the exit code is 0, and the erratum is taken back. `verify` then reads the ledger offline with the public key and checks every signature and link. It prints `ok · 4 entries · 2 checkpoints`.
 
 ```sh first-receipt
 withsay verify
@@ -99,7 +113,7 @@ withsay verify
 withsay lineage E-0001 --out lineage.html
 ```
 
-Open `lineage.html` in a browser. It draws the claim, the verdict, the erratum and the places the ledger has no record of, each marked as not recorded. At this point in the walk-through nothing was struck, so the page says the erratum is active and no strike is recorded. An empty space on the page is not evidence that something is absent elsewhere. See [Lineage](/concepts/lineage).
+Open `lineage.html` in a browser. It draws the claim, the verdict, the erratum and the places the ledger has no record of, each marked as not recorded. In this walk-through the push came first and nothing was struck, so the page says the correction was taken back and marks a store strike as not recorded. An empty space on the page is not evidence that something is absent elsewhere. See [Lineage](/concepts/lineage).
 
 ## 8. Take out what `init` wrote
 
