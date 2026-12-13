@@ -139,8 +139,7 @@ print(decision.text)           # "We could not confirm the requested change."
 
 ## Limits
 
-- `run_verified` and the guardrail cannot stop a tool before it runs. `run_protected` refuses one thing: a contracted write to a target no intent names.
-- No write-back refusal for memory: that is the [memory connectors](/memory).
+- No write-back refusal: `run_verified` and the guardrail cannot stop a tool before it runs. `run_protected` refuses one thing: a contracted write to a target no intent names.
 - Streaming (`Runner.run_streamed`, `stream: true`) and agents with a structured `output_type` are not supported.
 - Output guardrails run only on the final agent of a handoff chain.
 

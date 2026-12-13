@@ -6,7 +6,7 @@ description: Withdraw, check and restore selected application records in Mem0, G
 Withdraw, check and restore selected application records. A connector works inside the store scope you name. It does two jobs:
 
 - **Strike false claims.** An agent's memory keeps a false claim alive long after the run that made it. The connector finds the items that repeat an active [erratum](/concepts/errata), strikes them in place, refuses to write the claim back, and restores the item once the erratum is withdrawn.
-- **Withhold a subject.** With [`withsay unlearn`](/concepts/unlearn), the connector replaces or deletes the matching records, refuses a guarded write of the subject while the withholding is active, checks the store again, and restores.
+- **Withhold a subject.** In a [withholding](/concepts/unlearn) applied through the client library, the connector replaces or deletes the matching records, refuses a guarded write of the subject while the withholding is active, checks the store again, and restores.
 
 ## What is covered and what is not
 
@@ -63,7 +63,7 @@ Common pitfalls:
 
 ## Writes that carry a source version
 
-*Added 2026-12-12; unreleased.* While a withholding is active, `LangGraphStoreConnector.put` (the value's `source_version` key), the pgvector connector's `insert` (the `source_version` key of the metadata) and Mem0's guarded `add` (`metadata`, Python and TypeScript) send that version to the daemon, and raise `WithsayStruck` when it is a tag of the withholding. The text is not needed: an empty text with a withheld version is refused too. Graphiti's writes are not checked for tags, and `check(text)` on pgvector is given no version.
+*Added 2026-12-12; unreleased.* While a withholding is active, `LangGraphStoreConnector.put` (the value's `source_version` key), the pgvector connector's `insert` (the `source_version` key of the metadata) and Mem0's guarded `add` (`metadata`, Python and TypeScript) send that version to the daemon, and raise `WithsayStruck` when it is a tag of the withholding. The text is not needed: an empty text with a withheld version is refused too. Graphiti's writes are not checked for tags.
 
 - The match is exact and literal, and covers the whole ledger root. No scope is compared. Two withholdings on one tag are two separate holds: releasing one leaves the other.
 - The daemon must report the `version_guard` capability. Against an older daemon the version is not sent. The text is checked as before, and the write goes through unless `on_incomplete="stop"`, which raises `WithsayIncomplete("the daemon cannot check source versions")`.
