@@ -233,7 +233,7 @@ When a tool raises, the SDK's default handler replaces the error with a fixed st
 - No write-back refusal: `run_verified` and the guardrail cannot stop a tool before it runs. `run_protected` refuses one thing: a contracted write to a target no intent names.
 - Streaming (`Runner.run_streamed`, `stream: true`) and agents with a structured `output_type` are not supported.
 - Output guardrails run only on the final agent of a handoff chain.
-- From the next release, a sub-agent used as a tool is checked at the lead's final answer, not at its own. Its return is recorded as pending: it is not proof of the work.
+- From the next release, a sub-agent used as a tool is checked at the lead's final answer, not at its own. Its return is recorded as pending: it is not proof of the work. The nested calls are not in the lead's trace, so the trace is partial: the daemon reports a claim about them `UNVERIFIABLE` and does not send the answer back, also with `on_incomplete="stop"`.
 
 ## Withholding a subject
 
