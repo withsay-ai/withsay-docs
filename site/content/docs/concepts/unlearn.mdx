@@ -88,7 +88,7 @@ draft P-3f9a2c41 (changes nothing; apply with: withsay unlearn apply P-3f9a2c41 
 
 **4. Restore.** `withsay unlearn restore W-0042` puts a file placeholder back where it still stands and keeps every other edit (receipt `restored_span`, `UNVERIFIABLE`). A store item is put back only if it still holds exactly what apply wrote. An edited placeholder is left alone as `not_restored: changed since it was withheld`; `--force` takes one that still starts as written. `restored byte-identical` is recorded only when the whole file read back matches what it was. `--release-only` stops the guard and notice and changes no channel. If the ledger lost the declaration, `restore W-0042 --from-vault --yes` puts files back from the vault, signs nothing and checks no other hold.
 
-`show` prints a withholding's manifest, `list` prints all, and `withsay unlearn lineage W-0042` (or `withsay lineage W-0042`) draws it from the ledger, with a missing receipt drawn as unverifiable. Flags and exit codes are in the [CLI reference](/cli).
+`show` prints a withholding's manifest, `list` prints all, and `withsay unlearn lineage W-0042` (or `withsay lineage W-0042`) draws it from the ledger, with a missing receipt drawn as unverifiable. Flags and exit codes are in [Choose a command by task](/cli).
 
 ## Overlapping holds
 

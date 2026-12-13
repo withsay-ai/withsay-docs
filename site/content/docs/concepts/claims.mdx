@@ -75,6 +75,6 @@ The tool itself returns `recorded <n> claims; they are checked against the tool 
 
 The verb decides the claim's class. Write verbs (`refund`, `send`, `create`, `update`, `delete`, `push`, `book`, …) need a write call; read verbs (`get`, `read`, `search`, `fetch`, `review`, …) need a read call. Verbs such as `write`, `draft`, `summarise`, `analyse`, `plan` or `verify` describe work that can truthfully happen in the reply with no tool call, so they are never contradicted: they come out UNVERIFIABLE (`uncovered`).
 
-You can also send structured claims directly with `Client.witness(claims=[…])`, as in the [Quick start](/quick-start#the-framework-flow).
+You can also send structured claims directly with `Client.witness(claims=[…])`, as in [See a false claim become true](/quick-start#the-framework-flow).
 
 Next: [which answer may I show?](/concepts/verdicts)

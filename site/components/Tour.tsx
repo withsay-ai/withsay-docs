@@ -451,7 +451,7 @@ export function Tour() {
           </li>
           <li>
             <b>
-              <Link href="/quick-start">Quick start</Link>
+              <Link href="/quick-start">See a false claim become true</Link>
             </b>
             <span>install it and check your first claim.</span>
           </li>
