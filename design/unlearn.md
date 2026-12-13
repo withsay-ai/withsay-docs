@@ -650,7 +650,8 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   `observed.declared: "by the operator; not observed"` (rule `reconciled_declared` in the apply phase, `restore_declared` in the restore phase). The read-back text is hashed and
   never stored. Reply: `{"id", "status", "actions": [{"n", "state", "decision", "receipt"}], "pending": […],
   "unresolved": […], "receipts"}`. The same results for an action already settled the same way return
-  `replayed: true` and sign nothing. An `n` that is not unknown and was not settled this way is `bad_request`.
+  `replayed: true` (a top-level member, set only when this call signed nothing) and sign nothing. `receipts` has the
+  shape it has in the other ops; an action sent back to pending has `receipt: null`. An `n` that is not unknown and was not settled this way is `bad_request`.
   `decision` in that reply is `"settled"`, `"pending"` (sent back to be dispatched again), `"unknown"` (stays) or
   `"declared"`.
 - `unlearn_apply` with a known `operation_id` (a replay) returns the stored result with `status`, `pending` and
@@ -709,10 +710,10 @@ One claim type per rule stays:
   §21.3). Only the salted hashes already in the index are used.
 - A covered action is not offered to a connector and no file is put back. Its manifest state stays `Applied`; the
   reply lists it as `{"n", "state": "still_withheld", "by": ["W-0002", …]}`; one receipt per channel, new rule
-  **`still_withheld`**. The vault copy is kept. `dry_run` reports `would_stay_withheld`.
+  **`still_withheld`**. The vault copy is kept. `dry_run` reports the action state `would_stay_withheld`, without `by`.
 - When every action of the hold is restored or still withheld, the hold's own guard is released (the existing
   `released` receipt, once). Restoring the same hold again later is allowed, restores what is no longer covered, and
-  signs no second `released`.
+  signs no second `released`. A hold that released its guard and later has every action restored answers `restored`.
   Status of that restore, with `still_withheld` listed in both cases: `partly_restored` when it put at least one
   action back, `released` when it put none back (the guard is released and every placeholder stays, which is what
   `--release-only` leaves). `--release-only` itself is unchanged and answers `released`.

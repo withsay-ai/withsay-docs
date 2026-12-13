@@ -1882,7 +1882,8 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
   receipt, or `receipts` has no entry for it), **`receipt_mismatch`** (the entry's `session` or `operation` is not this run's; the claim is not
   compared, because the verdict names its receipt by hash and `decide` holds no claim hash: `claim_sha256` in the
   entry is information), **`stale_evidence`** (its `trace_sha256` is not `result.trace_sha256`, or
-  `recorded_at` is before `started_at`). Each one holds; `text` is the fallback. `Decision` gains
+  `recorded_at` is before `started_at`). Each one holds; `text` is the fallback. These reasons are about the run:
+  item states do not move, and every reason that applies is listed. `Decision` gains
   `evidence: str` and `trace: Mapping | None` (restricted diagnostics, never shown).
 - `run_protected` passes `decide` the label it sends to `witness` (with `session=None`, the label it generates for the
   run). `Decision` gains `session: str | None` and `started_at: str | None`. `reconcile_evidence` and `resolve_pending`
@@ -1897,7 +1898,7 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
   "evidence"}}, "missing": [hash]}`.
 - `run_protected(..., evidence="observational")` / `runProtected({evidence})`: with `"receipt_required"` a daemon
   without the capability is a hold `capability_missing` before the model runs; `context.operation` is the first 32
-  hex of sha256 over the sorted intent digests; after the gate it calls `receipt_get` and passes the result to
+  hex of sha256 over the sorted intent digests joined with no separator; after the gate it calls `receipt_get` and passes the result to
   `decide`.
 - `reconcile_evidence(client, decision, *, intents, contracts, render, fallback=FALLBACK) -> Decision`: sends the
   kept trace again with the same operation and decides again. It never calls a tool or the model.
