@@ -1970,8 +1970,13 @@ async def ack_delivery(client, decision, *, sink: str, delivered_sha256: str, ou
 `configureSessions`). With `max_bytes`, the map sums `TraceRecorder.bytes` across recorders; over budget it evicts
 the least recently used recorder that is not in flight; when only in-flight ones remain it drops the oldest calls
 of the largest and marks it partial. A run marks its recorder in flight for its duration. Adapters take
-`scope: str | None = None`; the map key is `scope + "\x1f" + session` when it is set. The evicted-label filter
-becomes two filters rotated every 50,000 evictions. Defaults keep today's behaviour.
+`scope: str | None = None`; the map key is `scope + "\x1f" + session` when it is set. The evicted-label filter is
+never emptied and grows from 2^20 to 2^22 bits (512 KiB per process): under 1% of new labels start partial up to
+200,000 evictions, about 14% at 1,000,000. An evicted label always starts partial, as today. Defaults keep today's
+behaviour.
+
+An adapter obtains a label's recorder with the map's `setdefault` under its lock, so two threads get the same
+recorder.
 
 `TraceRecorder.bytes` is new; today the running total is private.
 
@@ -2013,6 +2018,8 @@ red, by design); release signing and registry jobs (stay off).
   `compare_and_set` is only as good as the caller's: a writer that goes around it is not excluded.
 - `delivery_acked` records what the host reports. It does not show that a person received the text.
 - `MemoryOperations` is in one process and forgets on restart.
+- A process that evicts millions of sessions marks a growing share of new labels partial (the safe direction); restart
+  it or raise `max_sessions`.
 - The digest of an intent with `params` is not promised to be equal in Python and TypeScript: the two write some
   numbers differently (`1.0` and `1`).
 - A `timeout` error is not a statement that the request did nothing.
@@ -2028,6 +2035,3 @@ Each needs a decision before the code that depends on it. Until then no name or 
 3. The Mem0 and Graphiti connectors have no `SUPPORT` today. Which connectors carry `writers`, and its value for
    pgvector and for `single_writer=True`, is not given.
 4. The verdict and claim type of `delivery_acked` are not given.
-5. §21.4 says the defaults keep today's behaviour, and two rotated filters do not: §20.4 never empties its filter, so
-   there an evicted label always starts partial. After a rotation drops it, it would start with full coverage. Whether
-   the rotation applies without `max_bytes` needs a decision.
