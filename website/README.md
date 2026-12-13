@@ -1,7 +1,18 @@
 # withsay.ai website
 
-- `index.html`: the site. One self-contained file with six hash-routed views (home, try it, examples, how it works, study, a receipt). It was built from `docs/source/website-mockup.html`; items 23 and 24 below record the open-source and plain-language rewrite, which dropped the pricing view. The in-page specimen notes stay.
+- `index.html`: the homepage. One self-contained page built from the December 2026 website and marketing playbook (sections 05 to 15). It opens on a simulated order cancellation (Failed, Pending, Cancelled) and continues with how it works, the local Git lab (`#start`), the framework picker (`#frameworks`), one memory example, the method-only Withsay Bench section (`#bench`), four questions and a short About.
+- `previous/index.html`: the site before December 13, 2026, unchanged apart from a banner, `noindex`, a canonical link to `/` and its relative links pointing one folder up. The homepage sends the old deep links `#study`, `#receipt`, `#examples` and `#product` there, so inbound links keep working. `#demo` now lands on the new demo; the previous walkthrough is still at `/docs/demo/`.
+- `share.png`: the 1200 x 630 social preview from the playbook's share image brief.
 - `brand.html`: the brand style guide, copied from `docs/source/brand-style-guide.html` with one bug fix (item 12 below).
+
+## The December 2026 homepage
+
+- Copy is the playbook's public copy. Its production notes stayed internal. Two lines are not playbook copy: the closing heading reuses the positioning line "Check the action before you send the confirmation", and the section heading "Before you adopt it." introduces the four questions.
+- Bench uses the method-only block. The results block (0 of 80, 10 of 10, 50 of 80) is held until the manifest, case rows, scorecard and reproduction instructions are published beside it.
+- `/protected-delivery/` and `/memory-withdrawal/` are not published. Their links go to the existing docs routes, as the playbook says.
+- The Git lab follows `docs/site/content/docs/first-receipt.mdx` with a temporary bare remote. It was run against core a22b4a5 on December 13, 2026: CONTRADICTED with exit 2, VERIFIED with exit 0, then `ok · 4 entries · 2 checkpoints` from `withsay verify`.
+- No analytics. The page loads Libre Franklin and Sometype Mono from Google Fonts, like the previous site.
+- Without JavaScript the demo shows a static three-row comparison in place of the buttons. Theme follows the system; the footer's Auto / Light / Dark control keeps the `withsay-theme` choice from the previous site.
 
 ## View locally
 
@@ -9,11 +20,11 @@ Open `website/index.html` in a browser, or serve the folder:
 
     python3 -m http.server -d website
 
-Then open http://localhost:8000/. The in-browser hash check needs a secure context (`file://` or `localhost`).
+Then open http://localhost:8000/. The previous site's in-browser hash check needs a secure context (`file://` or `localhost`).
 
-The Auto / Light / Dark control at the right of the header switches the theme and remembers the choice (item 13 below).
+The Auto / Light / Dark control in the footer switches the theme and remembers the choice.
 
-## Changes from the mockup
+## Previous site: changes from the mockup
 
 1. (Superseded by item 23.) The header "Book a claim audit" button is now secondary, not primary. Rule: "One primary button per view". With it primary, Home and Try it each had two.
 2. Primary button hover text uses `var(--paper)`, not `#fff`. Rule: five colours only. Bug: `#fff` on dark-theme blue was 2.3:1.
