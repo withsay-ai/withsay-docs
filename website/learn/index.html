@@ -209,15 +209,14 @@ pre.code .opt.new{border-left-color:var(--ink)}
 .check input:checked{background-color:var(--ink)}
 .check code{font-size:.82rem}
 .err{background:#15171A;color:#E8E8E2;border:2px solid var(--ink);font:400 .76rem/1.7 var(--mono);padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
-.err .vm{color:#FF7C64}.err .d{color:#A3A8AF}
+.err b{font-weight:700}.err .d{color:#A3A8AF}
 .okline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pick{display:grid;border-top:1px solid var(--rule)}
 .pick label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--rule);cursor:pointer}
 .pick input{appearance:none;-webkit-appearance:none;margin:0;width:18px;height:18px;border:2px solid var(--ink);background:var(--sheet);padding:3px;background-clip:content-box;cursor:pointer}
 .pick input:checked{background-color:var(--ink)}
 .pick .nm{font:500 .98rem/1.3 var(--sans)}
-.pick .sn{font:400 .72rem/1.3 var(--mono);color:var(--mute);letter-spacing:.04em;text-transform:uppercase;text-align:right}
-.pick .sn.seen{color:var(--ink)}
+.pick .sn{text-align:right;min-width:5.5em}
 .pick label:hover .nm{text-decoration:underline;text-underline-offset:3px}
 .run{background:var(--sheet);border:2px solid var(--ink)}
 .run .hd{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:2px solid var(--ink);font:700 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
@@ -891,7 +890,7 @@ decision = await run_protected(
         s.querySelector("[data-act]").addEventListener("click", () => {
           const out = panel.querySelector("[data-out]");
           if (!(contract.id_arg && contract.done)) {
-            out.innerHTML = `<div class="err"><span class="d">Raised before the model runs</span>\n<span class="vm">ValueError</span>: write contract of 'cancel_order' needs id_arg and done</div>`;
+            out.innerHTML = `<div class="err"><span class="d">Raised before the model runs</span>\n<b>ValueError</b>: write contract of 'cancel_order' needs id_arg and done</div>`;
             replay(out.firstChild, "in-slip");
             say.textContent = "ValueError: write contract of cancel_order needs id_arg and done. Raised before the model runs.";
             return;
@@ -906,19 +905,19 @@ decision = await run_protected(
       <h3>Change what the tool returned.</h3>
       <p>The agent’s draft never changes. Watch what reaches the customer.</p>
       <fieldset class="pick"><legend class="sr">Tool result</legend>
-        ${Object.entries(RUNS).map(([k, r]) => `<label><input type="radio" name="res" value="${k}"${k === pickKey ? " checked" : ""}><span class="nm">${esc(r.nm)}</span><span class="sn${seen.has(k) ? " seen" : ""}" data-sn="${k}">${seen.has(k) ? "Seen" : ""}</span></label>`).join("")}
+        ${Object.entries(RUNS).map(([k, r]) => `<label><input type="radio" name="res" value="${k}"${k === pickKey ? " checked" : ""}><span class="nm">${esc(r.nm)}</span><span class="sn" data-sn="${k}">${seen.has(k) ? `<span class="stamp sm ${r.d}">${r.status}</span>` : ""}</span></label>`).join("")}
       </fieldset>
       <p class="hint" data-count></p>
       <div class="do"><button type="button" class="p" data-act>Next: what you show</button></div>`,
       bind: (s, a) => {
-        const count = () => { s.querySelector("[data-count]").textContent = seen.size + " of 5 results tried. Only one delivers."; };
+        const count = () => { s.querySelector("[data-count]").textContent = seen.size + " of 5 tried. Only one result lets the draft through."; };
         const pick = k => {
           pickKey = k; seen.add(k);
           panel.innerHTML = runCard(k);
           const run = panel.querySelector("[data-run]"), st = panel.querySelector("[data-stamp]");
           if (!reduce && run.classList.contains("struck")) { run.classList.remove("struck"); void run.offsetWidth; run.classList.add("struck"); }
           replay(st, "in"); replay(panel.querySelector("[data-reply]"), "in-slip");
-          const sn = s.querySelector(`[data-sn="${k}"]`); sn.textContent = "Seen"; sn.classList.add("seen");
+          const sn = s.querySelector(`[data-sn="${k}"]`); sn.innerHTML = `<span class="stamp sm ${RUNS[k].d}">${RUNS[k].status}</span>`; replay(sn.firstChild, "in");
           count();
           const r = RUNS[k];
           say.textContent = r.nm + ". decision.status " + r.status + ". Customer reads: " + (r.status === "deliver" ? "Order A-17 is cancelled." : FALLBACK);
