@@ -32,7 +32,7 @@ var d=document.documentElement;d.className+=" js";try{var t=localStorage.getItem
 <style>
 /* withsay.ai homepage, December 2026 playbook. The structure of a printed receipt: the claim on top, the evidence in the middle, the customer's reply in the shaded strip at the bottom. One red stroke asks the question. */
 :root{color-scheme:light;--paper:#F5F5F0;--sheet:#FCFCF8;--strip:#ECEBE4;--ink:#15171A;--mute:#565B63;--rule:#C9CCC4;--blue:#23408E;--verm:#D7381E;--verm-t:#B42C15;--yel:#EFE3A6;--on-yel:#15171A;--shadow:#D3D5CD;--code:#15171A;--code-t:#E4E5DF;
---sans:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif;--mono:"Sometype Mono","SFMono-Regular",Menlo,Consolas,monospace;--w:min(90vw,1250px)}
+--sans:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif;--mono:"Sometype Mono","SFMono-Regular",Menlo,Consolas,monospace;--w:min(calc(100% - 10vw),1250px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#101214;--sheet:#171A1D;--strip:#1F2226;--ink:#E8E8E2;--mute:#A3A8AF;--rule:#3A3D42;--blue:#8FA9F5;--verm:#FF5A3C;--verm-t:#FF7C64;--yel:#E6CF6A;--shadow:#24272B;--code:#0B0C0E}}
 :root[data-theme="dark"]{color-scheme:dark;--paper:#101214;--sheet:#171A1D;--strip:#1F2226;--ink:#E8E8E2;--mute:#A3A8AF;--rule:#3A3D42;--blue:#8FA9F5;--verm:#FF5A3C;--verm-t:#FF7C64;--yel:#E6CF6A;--shadow:#24272B;--code:#0B0C0E}
 *{box-sizing:border-box;min-width:0}
@@ -44,7 +44,7 @@ ul,ol{padding:0;list-style:none}
 a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 ::selection{background:var(--blue);color:var(--paper)}
-code,kbd{font-family:var(--mono);font-size:.9em}
+code,kbd{font-family:var(--mono);font-size:.9em;white-space:nowrap}
 .w{width:var(--w);margin-inline:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .label{font:500 .74rem/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
@@ -155,11 +155,11 @@ td:last-child,th:last-child{padding-right:0}
 /* framework picker */
 .fw{border-top:1.5px solid var(--ink)}
 .fw li{border-bottom:1px solid var(--rule)}
-.fw a{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) minmax(0,13em);gap:8px 28px;align-items:baseline;padding:20px 8px 20px 0;text-decoration:none;transition:background-color .14s,padding .14s}
+.fw a{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 28px;align-items:baseline;padding:20px 8px 20px 0;text-decoration:none;transition:background-color .14s,padding .14s}
 .fw a:hover{background:var(--sheet);padding-left:12px}
 .fw .n{font:700 1.08rem/1.25 var(--sans);letter-spacing:-.015em}
 .fw .t{color:var(--ink)}
-.fw .a{color:var(--blue);font-weight:700;text-align:right}
+.fw .a{grid-column:2;color:var(--blue);font-weight:700}
 .fw a:hover .a{text-decoration:underline}
 .tag{display:inline-block;margin-top:8px;font:700 .68rem/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--blue);border:1.5px solid currentColor;padding:4px 6px 3px}
 .pick{background:var(--sheet);border:1.5px solid var(--ink);padding:22px 24px}
@@ -201,9 +201,9 @@ td:last-child,th:last-child{padding-right:0}
 html:not(.js) .theme{display:none}
 
 /* widths */
-@media (max-width:1000px){.fw a{grid-template-columns:minmax(0,1fr) auto}.fw .t{grid-column:1/-1;grid-row:2}.fw .a{grid-row:1;grid-column:2}}
+@media (max-width:600px){.fw a{grid-template-columns:minmax(0,1fr);gap:6px}.fw .a{grid-column:1}}
 @media (max-width:760px){
-  :root{--w:calc(100vw - 36px)}
+  :root{--w:calc(100% - 40px)}
   body{font-size:16.5px}
   .top{flex-direction:column;align-items:flex-start;gap:14px;padding:18px 0 0;border-bottom:0}
   .nav{width:100%;overflow-x:auto;scrollbar-width:none;gap:22px;border-top:1px solid var(--rule);border-bottom:1.5px solid var(--ink);padding:4px 0}
