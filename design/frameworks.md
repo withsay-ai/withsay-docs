@@ -1861,6 +1861,8 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
 - Every connector carries `SUPPORT["writers"]`; Mem0 and Graphiti gain a `SUPPORT` with that key only. Values:
   LangGraph default `single-writer-assumed`, `enforced` `conditional`; pgvector `conditional` (its update carries the
   §20.3 predicate); Mem0 and Graphiti `single-writer-assumed` with `single_writer=True`, `refused` with `False`.
+- The pgvector connector tells JSON `null`, SQL NULL and `{}` apart when it reads the metadata, its write predicate
+  matches each of the three, and `remove` and `restore` write back the kind they read: SQL NULL stays SQL NULL.
 
 ### 21.2 Evidence requirement (F05)
 
@@ -2000,7 +2002,7 @@ recorder.
 
 ### 21.6 Behaviour changes (old and new)
 
-A caller that opts into nothing sees no change from this section, except row 9. The changes to withdrawal that every
+A caller that opts into nothing sees no change from this section, except rows 9 and E. The changes to withdrawal that every
 caller sees are `unlearn.md` §21.5.
 
 | # | Change | Who sees it | Old ↔ new |
@@ -2010,6 +2012,7 @@ caller sees are `unlearn.md` §21.5.
 | 8 | Everything else in §21.1 to §21.5 | none unless opted in | defaults are today's |
 | 9 | `evidence` comes only from calls with the reported `identity` (§21.3) | Every caller, when the good calls of a claim differ in identity | Before, the strongest evidence of any good call was reported beside the strongest identity of any |
 | D | A second receipt for one claim when the trace differs (§21.2) | Receipt readers under `receipt_required` | Opt-in only; default mode signs as today |
+| E | pgvector: a row whose metadata is JSON `null` can be withheld and struck; SQL NULL stays NULL (§21.1) | pgvector users | Before, such a row was never matched and NULL came back as `{}` |
 
 Unchanged on purpose: `run_verified` / `runVerified`; `decide` with no new argument (every existing `protected.json`
 row keeps its expectation); protocol number 1; the default LangGraph connector (still permissive, now pinned by a test
