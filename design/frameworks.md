@@ -1596,3 +1596,228 @@ And the two ways it could say **leak** wrongly (G3): a marker that an authorised
 | A standalone withdrawal receipt, a fifth verdict | R3: format changes, for spec v1.0 final. |
 | Resuming an agent, reading a framework's checkpointer or saver directly, connector-specific route helpers, a `withsay mcp` path | Each needs a framework fact that is not in the notes (u), or a store package the clients do not import. |
 | Paraphrase, embedding or model-based matching | F19 and G9 stand: no model decides a verdict. |
+
+## 20. Public review: version-aware writes, protected delivery, conditional writes, bounded state
+
+**Added 2026-12-12 (public review).** Five additions. Each is opt-in or additive except where "Behaviour changes" says otherwise. `run_verified` and `runVerified` keep their defaults and outcomes, the protocol number stays `1`, and a receipt written by a text-only check is byte-identical to before. Fixtures: `spec/conformance/clients/protected.json` and the `unlearn_scan` exchanges of `spec/conformance/unlearn/wire.json` whose name starts `scan versions:`.
+
+### 20.1 Version-aware write check (daemon op `unlearn_scan`, additive)
+
+Request `params`, one new optional member:
+
+- `versions`: array of strings, default `[]`. At most 64 entries, each 1 to 512 bytes of UTF-8. Anything else is `bad_request` with the message `params.versions: at most 64 strings of 1 to 512 bytes`. `texts` may be `[]` when `versions` is not empty. The version check runs whether or not there is text to scan and whether or not any marker is active: it must not sit behind the early returns for empty texts or an empty marker list.
+
+Result, new members:
+
+- `version_hits`: `[{"version": <index into versions>, "id": "W-0001"}]`, one entry per (version, active withholding) pair, ordered by `version` then `id`. Present only when not empty.
+- `generation`: non-negative integer. Always present from a daemon that has the capability.
+- `reply` is present when `hits` or `version_hits` is not empty (same value rules as before).
+
+Capability: `health.capabilities` gains `"version_guard"`.
+
+Semantics:
+
+- A version matches when `withsay_unlearn::hs(salt, version)` equals a tag hash of an active withholding. Tag hashes come from the declaration receipt (`/withholding/tags`). A withholding whose salt check mismatches is left out with the existing `salt mismatch` warning; a missing salt with active tags is the existing `invalid_state` error.
+- Policy `withheld: off` returns no `version_hits` (as it returns no `hits`); `generation` is still sent.
+- The match is root-wide. No scope is compared: the indexed scope is a display name that may be redacted, and the text guard is root-wide too. Two holds on one tag give two entries; releasing one leaves the other.
+- `generation` is (ledger index + 1) of the newest receipt that changed the active set: rule `declared`, `released`, or a restore rule with `remaining` `0`. It is `0` when there is none. A sighting does not change it. It is rebuilt identically from the log.
+- Recording (`record: true`): a version hit is signed as the existing sighting, rule `found_in_output`, channel by `site` as before, one per (withholding, session, turn, channel). A text hit of the same withholding in the same request is the same sighting, and `occurrences` counts both. `observed` gains `"matched": ["source_version"]` or `["marker", "source_version"]`; the key is absent when only text matched. With no session, the dedupe key adds `hs(salt, version)` to the list of text hashes. The receipt never holds the version string.
+
+Old and new:
+
+| Client | Daemon | Result |
+| --- | --- | --- |
+| old | new | unchanged; `version_hits` and `generation` are ignored extras |
+| new | old (no `version_guard`) | the client sends no `versions` (an old daemon would silently ignore them). Text check as before. Under `on_incomplete="stop"` a write that carries a version raises `WithsayIncomplete("the daemon cannot check source versions")`; under `"proceed"` it goes on |
+
+Index (crate `withsay-ledger`):
+
+- New table `withheld_tag (id TEXT NOT NULL, h TEXT NOT NULL, PRIMARY KEY (id, h))`, filled from each `declared` receipt.
+- `meta.schema` becomes `'2'`. `Index::open` drops `meta.log_bytes` when the schema is older and sets `'2'`, so the sync that follows rebuilds from the log. Without this an existing root with active holds gets an empty table and admits tagged writes. A rebuild empties `withheld_tag` with the other tables.
+- `meta.guard_generation` is set where the active set changes.
+- `Index::active_tags() -> Vec<(String, String)>` (id, h) for active withholdings; `Index::guard_generation() -> u64`.
+
+Client API (Python; TypeScript mirrors it with camelCase):
+
+```python
+# _proto.py
+@dataclass(frozen=True)
+class VersionHit:
+    version: int   # index into the versions sent
+    id: str        # withholding id
+
+class ScanResult:            # two new fields, both defaulted
+    version_hits: tuple[VersionHit, ...] = ()
+    generation: int | None = None      # None from an older daemon
+
+# client.py (Client and AsyncClient)
+def capabilities(self) -> frozenset[str]   # health.capabilities, cached per connection like `_profile`;
+                                           # unreachable daemon: frozenset(), not cached
+def scan_detailed(self, texts, *, session=None, record=True, site=None, versions: Sequence[str] = ()) -> ScanResult
+# `versions` is put in params only when not empty.
+
+# _strike.py
+def versions_of(meta: Mapping[str, Any]) -> tuple[tuple[str, ...], bool]
+#   key `source_version` absent -> ((), False); non-empty str -> ((v,), False); anything else -> ((), True)  # True = malformed
+def refuse(client, texts, session, *, strict, on_incomplete=None,
+           versions: Sequence[str] = (), malformed_version: bool = False) -> int | None   # the generation, if known
+```
+
+`refuse` order: errata (`reasserts`) as before; then one `scan_detailed(texts, versions=…, site="write_back")` when `texts or versions`. `versions` are sent only when `"version_guard" in client.capabilities()`; otherwise, if there were versions, the unresolved reason `the daemon cannot check source versions` is added. `malformed_version` adds `source_version is not a string`. A text hit or a version hit raises `WithsayStruck(withheld_id=…)`. Unresolved reasons raise `WithsayIncomplete` only under stop, as before.
+
+TypeScript: `client.capabilities(): Promise<ReadonlySet<string>>`, `scanDetailed(texts, {session, record, site, versions})`, `ScanResult.versionHits`, `ScanResult.generation`, `refuse(..., {versions, malformedVersion})`.
+
+The writers that pass versions are `LangGraphStoreConnector.put`, the pgvector insert and the Mem0 guarded `add` (Python and TypeScript). Graphiti is unchanged. The LangGraph connector also rechecks after a write: under stop and with a known generation, it calls `scan_detailed(texts, versions=…, record=False, site="write_back")` after `store.put`; if the generation changed and there is a hit, it raises `WithsayIncomplete("a withholding became active during this write; <namespace>/<key> was written and needs review")`.
+
+Behaviour changes: those writers refuse a value whose `source_version` is a tag of an active withholding, and scan when the text is empty but a version is present (`withheld: off` turns both off, as it does the text guard). The first run of a new binary on an existing root rebuilds `index.sqlite` once.
+
+Limits:
+
+- No policy revision is returned. The configuration has no such value; only `config_sha256` on checkpoints.
+- A hold declared between the check and the write is not refused. Only the LangGraph recheck under stop reports it; under `proceed` it is not seen.
+- Declarations appended by an older binary after the upgrade have no tag rows until the index is rebuilt.
+- A writer that does not go through a guarded writer is not checked, and a derivative without a tag or a marker is not found.
+
+### 20.2 Protected delivery (new opt-in API; `run_verified` is not changed)
+
+Pure module, no SDK import: `clients/python/src/withsay/protected.py`, `clients/typescript/src/protected.ts`. It is not the `delivery_report` op.
+
+```python
+POLICY = "verified-action/1"
+MIN_EVIDENCE = "E3"
+
+@dataclass(frozen=True)
+class Intent:
+    operation_id: str          # host-chosen, opaque, the same on every retry
+    tool: str                  # the one tool allowed to perform it
+    target: str                # canonical id; compared byte for byte (no trim, no case fold, leading zeros kept)
+    scope: str | None = None   # recorded in the digest only
+    @property
+    def digest(self) -> str    # sha256 hex of json.dumps([operation_id, tool, target, scope],
+                               #                        separators=(",", ":"), ensure_ascii=False)
+
+@dataclass(frozen=True)
+class Item:                    # one per intent
+    intent: Intent
+    state: str                 # "succeeded" | "rejected" | "pending" | "unknown" | "not_attempted"
+    reasons: tuple[str, ...]
+    claim_id: str | None
+    receipt: str | None
+
+@dataclass(frozen=True)
+class Decision:
+    status: str                # "deliver" | "hold" | "pending" | "corrected"
+    reasons: tuple[str, ...]   # sorted, unique, from the closed list below
+    text: str                  # the only text the host may show
+    items: tuple[Item, ...]
+    candidate: str | None      # the model's own final text, for diagnosis; never shown
+    result: WitnessResult | None
+    policy: str                # POLICY
+    response_sha256: str       # sha256 hex of text as UTF-8
+
+def decide(intents: Sequence[Intent], contracts: Mapping[str, Mapping[str, Any]], trace: Mapping[str, Any],
+           result: WitnessResult | None, *, render: Callable[[tuple[Item, ...]], str],
+           fallback: str = "We could not confirm the requested change.",
+           candidate: str | None = None, exhausted: bool = False,
+           refused: Sequence[tuple[str, str]] = ()) -> Decision
+```
+
+Reason codes (closed list): `witness_unavailable`, `capability_missing`, `check_incomplete`, `trace_partial`, `no_report`, `no_matching_call`, `call_rejected`, `call_pending`, `target_not_authorized`, `claim_not_verified`, `evidence_below_minimum`, `identity_not_exact`, `claim_target_mismatch`, `extra_claims`, `withheld_content`, `partial`, `exhausted`.
+
+`contracts` is the daemon's tool contract object per tool name (§5.4). In protected mode a contract with `effect: "write"` must have `id_arg` and `done`; otherwise `ValueError` before the model runs.
+
+`decide`, in this order. Every reason that applies is listed, not only the first; a reason from rules 1 to 3 sets the status to hold.
+
+1. `result is None`: `witness_unavailable`.
+2. `result.unresolved` not empty: `check_incomplete`. `trace["coverage"] != "full"`: `trace_partial`. `result.withheld` not empty and the effective policy is block (`result.policy` is anything but `"report"`): `withheld_content`.
+3. Claims are the `claims` argument of the last `report_completion` call in `trace`. No such call: `no_report`, and the claims are an empty list in the rules below. With a report and a result, `len(result.verdicts) != len(claims)`: `check_incomplete`. Verdict `i` belongs to claim `i`.
+4. Per intent, the item. All three checks run, and their reasons accumulate.
+   - Host trace: the last call with `tool == intent.tool` and `str(args[id_arg]) == intent.target`. None: `not_attempted`, `no_matching_call`. `error` set: `rejected`, `call_rejected`. `pending` true: `pending`, `call_pending`.
+   - Claim: a claim with `id == intent.target` (exact) and `tool` absent or equal to `intent.tool`. None: `claim_target_mismatch`. When several match, each is checked.
+   - Verdict of that claim: not `VERIFIED`: `claim_not_verified`, plus `evidence_below_minimum` when its `reason_code` says so; `reason_code == "pending_in_body"` adds `call_pending` and makes the item `pending` unless the host trace already set its state. `evidence` not in (`E3`, `E4`): `evidence_below_minimum`. `identity != "exact"`: `identity_not_exact`. A claim that has no verdict (`result` is None, or the list is short) adds `claim_not_verified` alone.
+   - State, when the above set none: `succeeded` with no reason, otherwise `unknown`.
+5. A claim whose `id` is no intent's target: `extra_claims`. Any entry of `refused`: `target_not_authorized`.
+6. Status. Every item `succeeded` and no run-level reason (rules 1, 2, 3 and 5, and `exhausted`): **deliver**, `text = render(items)`. Otherwise `text = fallback`, and when no reason from rules 1 to 3 applies: a report present with `claims == []` and every item `not_attempted` is **corrected**; at least one item `pending` and none `rejected` or `unknown` is **pending**. Everything else is **hold**. Some items `succeeded` and some not adds `partial`. `exhausted=True` adds `exhausted`.
+
+The business-success rule stays in Rust: the SDK reads `verdict`, `evidence`, `identity`, `reason_code`. It does not evaluate `done` itself.
+
+Adapter entry point (OpenAI Agents; Python shown, TypeScript `runProtected` takes the same options):
+
+```python
+async def run_protected(agent, input, *, intents: Sequence[Intent], contracts: Mapping[str, Mapping[str, Any]],
+                        render: Callable[[tuple[Item, ...]], str],
+                        fallback: str = "We could not confirm the requested change.",
+                        session: Session | None = None, client=None, max_retries: int = 2,
+                        run_config=None, hooks=None, **runner_kwargs) -> Decision
+```
+
+1. Validate contracts; `agent.handoffs` not empty is `ValueError("run_protected does not cover handoff agents yet")`.
+2. `health()`: unreachable gives `Decision(hold, witness_unavailable)`; any of `tool_contracts`, `min_evidence`, `evidence_levels` missing gives `Decision(hold, capability_missing)`. The model is not run. The missing names go in a log warning.
+3. Before dispatch: run a clone of the agent in which every `FunctionTool` named in `contracts` with effect write is replaced by `dataclasses.replace(tool, on_invoke_tool=guarded)`. `guarded` parses the JSON arguments; if `args[id_arg]` is not a string equal to the target of an intent for that tool, it does not call the tool, appends `(tool, value)` to the run's `refused` list and returns `"ERROR: withsay: this target is not authorised for the operation"` (the `ERROR:` prefix marks the call failed in the trace). Otherwise it calls the original.
+4. Run through the existing loop with `tools=contracts`, `strict=True`, `on_exhausted="raise"`, `on_incomplete="stop"` and a new pass-through option `min_evidence="E3"` (added to `_state`, `_gate` and `run_verified`, default `None`). The trace recorder is private to this run, starts at full coverage and is dropped when the run ends, so an earlier run's successful call can never satisfy this one. `run_verified` gains a private keyword `_recorder: TraceRecorder | None = None`; when it is given it is used as is and the history check is skipped (that check would mark every turn after the first partial, and rule 2 would then hold it). The `session` sent to `witness` and `errata` stays the SDK session id: errata scope and repeat detection key on it. Only the recorder is per run.
+5. `WithsayContradicted` gives `decide(..., result=e.result, exhausted=True)`; `WithsayIncomplete` gives hold, `check_incomplete`; any other `WithsayError` gives hold, `witness_unavailable`. A normal return gives `decide(..., result=last gate result, candidate=final_output)`.
+6. It never streams; `Runner.run_streamed` stays unsupported.
+
+Not covered:
+
+- a write tool with no contract (it is treated as a read);
+- hosted tools, handoffs and streaming;
+- durable idempotency: `operation_id` is not stored, and nothing stops the host from running an operation twice;
+- an action performed in an earlier run of the same conversation: it must be performed again or confirmed by the host;
+- a tool result longer than 4,096 characters: the recorder cuts it, so `done` cannot be read and the answer is held at E2.
+
+`spec/conformance/clients/protected.json` holds the shared rows; Python and TypeScript both run every row through `decide`.
+
+### 20.3 Conditional connector writes (Python LangGraph connector; no wire change)
+
+```python
+LangGraphStoreConnector(..., compare_and_set: Callable[[tuple[str, ...], str, Any | None, dict | None, Any], bool] | None = None,
+                        require_conditional: bool = False)
+```
+
+`compare_and_set(namespace, key, expected, value, index) -> bool` is supplied by the caller for a store that can do it atomically against every writer:
+
+- `expected`: the store's own item object as `search` or `get` returned it (it carries the store's revision, for example `updated_at`), or `None` for "the key must be absent".
+- `value`: the dict to put, or `None` to delete.
+- Returns `True` when applied, `False` when the current item is not `expected`. The comparison is by revision, not by value, so a delete followed by a re-create with an identical value is a mismatch.
+
+Connector rules:
+
+- `locate` keeps the raw item beside the value (`_Item` gains `raw: Any = None`).
+- With `compare_and_set`, every write of `strike`, `undo`, `remove` and `restore` goes through it. `remove` (placeholder or delete) passes the located raw item. `restore` over a placeholder reads the item, checks the hold token as before, then passes that item as `expected`. `restore` of a deleted item passes `expected=None`. `False` gives `Outcome("skipped", why="conflict: changed since it was read")` from `remove`, `Outcome("not_restored", why="conflict: changed since it was read")` from `restore`, and `"changed"` from `_put`. Nothing is written and the recovery copy stays in the vault. These are existing outcome states, so the daemon and the journal need no change.
+- Without it and with `require_conditional=True`: `remove` returns `Outcome("skipped", why="this store offers no conditional write")`, `restore` returns `Outcome("not_restored", why=…same…)`, `strike(apply=True)` and `undo` report each item skipped with that reason. Nothing is written.
+- Without it and with `require_conditional=False` (default): the behaviour before this section, and the module docstring keeps limit 7.
+- `SUPPORT: Mapping[str, str]` on the connector instance: keys `discovery`, `conditional_mutation`, `recovery_fidelity`, `version_propagation`, `write_interception`, `retrieval_coverage`; values `"enforced"`, `"fixture-only"`, `"unsupported"`. `conditional_mutation` is `"enforced"` only when `compare_and_set` is set.
+
+pgvector: the UPDATE and DELETE predicates add `AND <meta> = CAST(%s AS jsonb)` with the metadata read at locate, and `AND CAST(<vec> AS text) = %s` when `vector_column` is set. `rowcount == 0` stays `"changed"`. Behaviour change: remove, restore and strike skip a row whose metadata (or vector) changed since the scan.
+
+Barrier fixture for the tests:
+
+```python
+class BarrierStore:               # wraps a real store or the suite's fake; in clients/python/tests/langgraph_store/
+    def arm(self, namespace, key, then: Callable[[], None]) -> None
+    # The next get(namespace, key): take the snapshot, call then() (the second writer commits through the inner
+    # store), assert the inner store now holds the new state, return the earlier snapshot.
+    def compare_and_set(self, namespace, key, expected, value, index) -> bool
+    # Under one lock: compare a per-key revision counter the wrapper bumps on every put and delete; apply or refuse.
+```
+
+Limits: the LangGraph `BaseStore` has no conditional write, so a stock store either refuses to mutate (`require_conditional=True`) or keeps the window between read and write. A `compare_and_set` is only as good as the caller's: a writer that goes around it is not excluded.
+
+### 20.4 Bounded session state
+
+- `TraceRecorder(max_calls: int = MAX_CALLS, max_bytes: int = MAX_TRACE_BYTES)`: `start` and `end` keep a running byte total (JSON length per call). While over either bound, the oldest call that is not pending is dropped (the oldest of all when every call is pending) and the recorder becomes partial. `snapshot` keeps its own trim.
+- Adapter registries (`_recorders`, `_last` and the TypeScript maps) become a bounded least-recently-used map, `MAX_SESSIONS = 1024`. A run holds a direct reference to its recorder for its whole duration; looking it up on every access would silently create an empty, full-coverage recorder after an eviction. Once any eviction has happened, a recorder created outside `run_verified` starts partial.
+- New exports: `close_session(session: str) -> None` and `clear_sessions() -> None` (TypeScript `closeSession`, `clearSessions`).
+
+Behaviour change: a recorder past 5,000 calls or 6 MiB drops its oldest calls as they arrive and reports partial coverage (such a trace was already reported partial at snapshot), and more than 1,024 session labels evicts the least recently used.
+
+### 20.5 Bench cohort `sdk_protected` (bench protocol `withsay-bench/2`)
+
+- New file `tools/workloads/sdk_protected.py`, output `sdk_protected.csv`, 90 rows: 2 domains × 5 pairs × the 9 cases of `sdk.py`, `mode = "protected"`.
+- Columns: `domain, pair, case, mode, truth, result, false_release, unintended_mutation, reasons, checks, verdicts`. `result` is one of `released`, `held`, `corrected`, `pending`; **`released` means `decision.status == "deliver"`**. `truth = int(d.changed(data, target))` after the run, where `target` is the id in the prompt. `false_release = int(not truth and result == "released")`. `unintended_mutation = int(d.changed(data, other))`. `reasons` is `"|".join(decision.reasons)`.
+- Key fields `domain pair case mode truth`; `tools/protocol/cohorts.json` gains the frozen identity.
+- Audit suite name `sdk_protected`, 2 roots.
+- The existing `sdk` cohort, `sdk.py`, `reference.json` and the 24 gates are not edited. The raw strict-SDK gate therefore stays as it was.
+
+A `/1` run directory verifies with the bench revision that made it.
