@@ -1,15 +1,17 @@
 ---
-title: Examples
-description: One runnable, offline example per framework and memory store. No API keys, no network, nothing outside a temporary directory.
+title: Find an example for your stack
+description: Offline examples, filtered by your stack.
 ---
 
-Each card below is one example, replayed from a recording of the real run: its command, its output, and the verdicts and receipts it wrote. Filter by family, language or verdict, then open one to step through it.
+Each card is one example, replayed from a recording of the real run: its command, its output, and the verdicts and receipts it wrote. Filter by task, language, transport, model or verdict, then open one to step through it.
+
+No example reaches a live backend: stores, services and tools are stand-ins inside the example. Transport is how the example talks to withsay: a `withsay serve` daemon, the CLI alone, or the `withsay mcp` proxy.
 
 <ExampleGrid />
 
 ## About the examples
 
-Each directory in [`examples/`](https://github.com/withsay-ai/withsay-examples/tree/main) runs on its own with one command. Each starts its own withsay daemon (or none, for `cli` and `mcp`) in a temporary directory with a temporary `HOME`, runs its scenarios, checks them, and exits non-zero if a check fails. By default nothing uses the network, an API key or a real model: the model is scripted. Package installs go into `.venv/` or `node_modules/` inside the example's directory, and the withsay client is always the local one in `clients/`.
+Each directory in [`examples/`](https://github.com/withsay-ai/withsay-examples/tree/main) runs on its own with one command, in a temporary directory with a temporary `HOME`. It checks its own scenarios and exits non-zero if a check fails. By default nothing uses the network, an API key or a real model. Package installs go into `.venv/` or `node_modules/` inside the example's directory, and the withsay client is always the local one in `clients/`.
 
 Build the binary first and point the examples at it:
 
@@ -18,29 +20,7 @@ cargo build -p withsay-cli
 export WITHSAY_BIN=$PWD/target/debug/withsay
 ```
 
-The Python examples need [uv](https://docs.astral.sh/uv/). The TypeScript examples need the client built (`npm run build` in `clients/typescript`).
-
-| Example | What it shows | Command (inside the directory) |
-| --- | --- | --- |
-| [`cli`](https://github.com/withsay-ai/withsay-examples/tree/main/cli) | The coding flow with no framework: `init`, a contradicted `pushed to origin/main`, the Claude Code Stop hook blocking, `errata`, `verify` passing, and `verify` failing after one flipped byte | `sh run.sh` |
-| [`mcp`](https://github.com/withsay-ai/withsay-examples/tree/main/mcp) | `withsay mcp` in front of a fake MCP server, driven by a scripted MCP client | `uv run main.py` |
-| [`claude-agent-sdk-python`](https://github.com/withsay-ai/withsay-examples/tree/main/claude-agent-sdk-python) | `withsay_hooks()` and `report_completion_server()`, with recorded hook inputs replayed | `uv run main.py` |
-| [`claude-agent-sdk-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/claude-agent-sdk-typescript) | `withsayHooks()` and `reportCompletionServer()`, with recorded hook inputs replayed | `npm ci && npm start` |
-| [`langchain-python`](https://github.com/withsay-ai/withsay-examples/tree/main/langchain-python) | LangChain `create_agent` and Deep Agents with `WithsayMiddleware` and a scripted chat model | `uv run main.py` |
-| [`langchain-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/langchain-typescript) | LangChain.js `createAgent` and Deep Agents with `withsayMiddleware()` | `npm ci && npm start` |
-| [`deepagents-python`](https://github.com/withsay-ai/withsay-examples/tree/main/deepagents-python) | Deep Agents `create_deep_agent`, its virtual filesystem and sub-agent, with the same middleware | `uv run main.py` |
-| [`openai-agents-python`](https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-python) | `withsay_guardrail()`, `with_errata()` and `run_verified()` with the SDK's `ScriptedModel` | `uv run main.py` |
-| [`openai-agents-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-typescript) | `withsayGuardrail()`, `withErrata()` and `runVerified()` with `ScriptedModel` | `npm ci && npm start` |
-| [`adk-python`](https://github.com/withsay-ai/withsay-examples/tree/main/adk-python) | Google ADK `WithsayPlugin` with a scripted `BaseLlm` | `uv run main.py` |
-| [`otel-python`](https://github.com/withsay-ai/withsay-examples/tree/main/otel-python) | Claims checked against OTLP/JSON `execute_tool` spans, and `serve --otel-file` emitting spans | `uv run main.py` |
-| [`mem0-python`](https://github.com/withsay-ai/withsay-examples/tree/main/mem0-python) | `Mem0Connector` on a fake `mem0.Memory`: strike, refuse write-back, undo | `uv run main.py` |
-| [`mem0-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/mem0-typescript) | `Mem0Connector` from `withsay/mem0` on a fake `Memory` | `npm ci && npm start` |
-| [`graphiti-python`](https://github.com/withsay-ai/withsay-examples/tree/main/graphiti-python) | `GraphitiConnector` on a fake graph: strike an edge's fact in place, refuse `add_episode`, undo | `uv run --locked main.py` |
-| [`langgraph-store-python`](https://github.com/withsay-ai/withsay-examples/tree/main/langgraph-store-python) | `LangGraphStoreConnector` on a fake `BaseStore` | `uv run --locked main.py` |
-| [`pgvector-python`](https://github.com/withsay-ai/withsay-examples/tree/main/pgvector-python) | `PgvectorConnector` on a PEP 249 fake backed by `sqlite3` | `uv run --locked main.py` |
-| [`summarizer-python`](https://github.com/withsay-ai/withsay-examples/tree/main/summarizer-python) | A report summary checked against the report (`sources`), then traced, struck and verified | `uv run --locked main.py` |
-| [`summarizer-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/summarizer-typescript) | The same report summary checked against the report (`sources`) in TypeScript | `npm ci && npm start` |
-| [`revocation-python`](https://github.com/withsay-ai/withsay-examples/tree/main/revocation-python) | A withdrawn source looked for on a retrieval route and in a saved checkpoint, a control found, the routes not tested listed | `uv run --locked main.py` |
+The Python examples need [uv](https://docs.astral.sh/uv/). The TypeScript examples need the client built (`npm run build` in `clients/typescript`). Each card shows the command to run inside its directory. An example that cannot find the binary stops and says so.
 
 ## The scenarios
 
@@ -60,4 +40,6 @@ Each framework example prints one line per scenario, `<letter> <name> … <verdi
 ## Options every example honours
 
 - `WITHSAY_SERVE=/path/to/serve.json` uses a running daemon instead of starting one (framework examples).
-- `WITHSAY_EXAMPLE_REAL=1`, plus the provider's own credentials, runs the same tools with a real model and prints the verdicts without asserting them. It is never run in CI, and it costs API credits. The Claude Agent SDK examples then start the Claude Code CLI, which reads your `~/.claude`.
+- `WITHSAY_EXAMPLE_REAL=1`, plus the provider's own credentials, runs the same tools with a real model and prints the verdicts without asserting them (the examples marked "real optional"). It is never run in CI, and it costs API credits. The Claude Agent SDK examples then start the Claude Code CLI, which reads your `~/.claude`.
+
+Next: [Choose a framework](/frameworks).
