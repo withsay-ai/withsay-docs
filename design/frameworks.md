@@ -1879,8 +1879,9 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
   session: str | None = None)` (TypeScript `session`). `session` is this run's, the one `receipt_mismatch` checks a
   receipt against; with `receipt_required` and no `session` the hold is `receipt_mismatch`.
   New reasons: **`recording_failed`** (`result.recorded` is false), **`missing_receipt`** (a matched verdict has no
-  receipt, or `receipts` has no entry for it), **`receipt_mismatch`** (the entry's `claim_sha256`, `session` or
-  `operation` is not this run's), **`stale_evidence`** (its `trace_sha256` is not `result.trace_sha256`, or
+  receipt, or `receipts` has no entry for it), **`receipt_mismatch`** (the entry's `session` or `operation` is not this run's; the claim is not
+  compared, because the verdict names its receipt by hash and `decide` holds no claim hash: `claim_sha256` in the
+  entry is information), **`stale_evidence`** (its `trace_sha256` is not `result.trace_sha256`, or
   `recorded_at` is before `started_at`). Each one holds; `text` is the fallback. `Decision` gains
   `evidence: str` and `trace: Mapping | None` (restricted diagnostics, never shown).
 - `run_protected` passes `decide` the label it sends to `witness` (with `session=None`, the label it generates for the
@@ -1903,7 +1904,7 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
 - Fixture rows added to `spec/conformance/clients/protected.json` (new optional row keys `evidence`, `receipts`,
   `started_at`, `session`; `session` is passed to `decide`): recorded with receipt (deliver), unrecorded (hold `recording_failed`), recorded flag without receipt
   (hold `missing_receipt`), mixed batch (one item without receipt: hold, `partial` not added, `missing_receipt`),
-  delayed acknowledgment (first unrecorded, then the reconciled result delivers), stale evidence, mismatched claim,
+  delayed acknowledgment (first unrecorded, then the reconciled result delivers), stale evidence, mismatched operation,
   and `receipt_required` with matching receipts and no `session` (hold `receipt_mismatch`). The must-deliver rows carry
   the same `session` in the row and in each receipt entry. The existing rows carry no `evidence` key and keep their expectations.
 
