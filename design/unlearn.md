@@ -693,7 +693,7 @@ One claim type per rule stays:
 | `outcome_unknown` | apply | those of `failed` (UNVERIFIABLE) |
 | `restore_unknown` | restore | those of `not_restored` |
 | `applied_reconciled` | apply | those of `applied` |
-| `restored_reconciled` | restore | those of `restored` |
+| `restored_reconciled` | restore | those of `restored_reported` (UNVERIFIABLE: the read-back is what the caller sent) |
 | `reconciled_declared` | apply | claim type of `failed`, UNVERIFIABLE |
 | `restore_declared` | restore | claim type of `not_restored`, UNVERIFIABLE |
 | `still_withheld` | restore | those of `not_restored` |
@@ -799,7 +799,4 @@ Unchanged on purpose: protocol number 1; the default LangGraph connector (still 
 
 ### 21.7 Not settled by this text
 
-Each needs a decision before the code that depends on it. Until then no name or value is added for it.
-
-1. The verdict of `restored_reconciled`: the table of §21.1 gives it that of `restored`, and no rule has that name.
-   `restored_identical` is VERIFIED and `restored_reported` is UNVERIFIABLE.
+Nothing is open. The limits are in §21.6.
