@@ -145,6 +145,8 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 - An action performed in an earlier run of the same conversation: it must be performed again or confirmed by your code.
 - A tool result longer than 4,096 characters: the answer is held, because the `done` condition cannot be read.
 - A tool that reports success falsely.
+- A result about another record. The `done` condition is read without checking that the result describes the record claimed, so a call for one order whose result says another is cancelled counts as proof for the first.
+- A later return that is not done. It does not revoke an earlier success of the same tool on the same record.
 
 `run_verified` is unchanged: an UNVERIFIABLE answer is released.
 
@@ -156,7 +158,7 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 
 ### Session state
 
-A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial coverage. More than 1,024 session labels evicts the least recently used.
+A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial coverage. More than 1,024 session labels evicts the least recently used. A label that comes back after that reports partial coverage, so a false claim in it is no longer contradicted. Evicted labels are remembered approximately: a new label is taken for an evicted one about 1% of the time after 100,000 evictions, and about half the time after 480,000.
 
 ## What the December 2026 review covered and did not
 

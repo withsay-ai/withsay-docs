@@ -1734,6 +1734,7 @@ Reason codes (closed list): `witness_unavailable`, `capability_missing`, `check_
 4. Per intent, the item. All three checks run, and their reasons accumulate.
    - Host trace: the last call with `tool == intent.tool` and `str(args[id_arg]) == intent.target`. None: `not_attempted`, `no_matching_call`. `error` set: `rejected`, `call_rejected`. `pending` true: `pending`, `call_pending`.
    - Claim: a claim with `id == intent.target` (exact) and `tool` absent or equal to `intent.tool`. None: `claim_target_mismatch`. When several match, each is checked.
+   - A matching claim with no `tool` adds `claim_not_verified` when the trace also holds a call to another tool whose contract has a `done` condition: the daemon may have verified the claim with that call.
    - Verdict of that claim: not `VERIFIED`: `claim_not_verified`, plus `evidence_below_minimum` when its `reason_code` says so; `reason_code == "pending_in_body"` adds `call_pending` and makes the item `pending` unless the host trace already set its state. `evidence` not in (`E3`, `E4`): `evidence_below_minimum`. `identity != "exact"`: `identity_not_exact`. A claim that has no verdict (`result` is None, or the list is short) adds `claim_not_verified` alone.
    - State, when the above set none: `succeeded` with no reason, otherwise `unknown`.
 5. A claim whose `id` is no intent's target: `extra_claims`. Any entry of `refused`: `target_not_authorized`.
@@ -1764,7 +1765,9 @@ Not covered:
 - hosted tools, handoffs and streaming;
 - durable idempotency: `operation_id` is not stored, and nothing stops the host from running an operation twice;
 - an action performed in an earlier run of the same conversation: it must be performed again or confirmed by the host;
-- a tool result longer than 4,096 characters: the recorder cuts it, so `done` cannot be read and the answer is held at E2.
+- a tool result longer than 4,096 characters: the recorder cuts it, so `done` cannot be read and the answer is held at E2;
+- a result about another record: the daemon reads `done` without checking that the result describes the claimed record, so a call for record B whose result says record A is cancelled verifies B at E3;
+- a later return that is not done: it does not revoke an earlier success of the same tool and target in the same trace.
 
 `spec/conformance/clients/protected.json` holds the shared rows; Python and TypeScript both run every row through `decide`.
 
@@ -1807,10 +1810,11 @@ Limits: the LangGraph `BaseStore` has no conditional write, so a stock store eit
 ### 20.4 Bounded session state
 
 - `TraceRecorder(max_calls: int = MAX_CALLS, max_bytes: int = MAX_TRACE_BYTES)`: `start` and `end` keep a running byte total (JSON length per call). While over either bound, the oldest call that is not pending is dropped (the oldest of all when every call is pending) and the recorder becomes partial. `snapshot` keeps its own trim.
-- Adapter registries (`_recorders`, `_last` and the TypeScript maps) become a bounded least-recently-used map, `MAX_SESSIONS = 1024`. A run holds a direct reference to its recorder for its whole duration; looking it up on every access would silently create an empty, full-coverage recorder after an eviction. Once any eviction has happened, a recorder created outside `run_verified` starts partial.
+- Adapter registries (`_recorders`, `_last` and the TypeScript maps) become a bounded least-recently-used map, `MAX_SESSIONS = 1024`. A run holds a direct reference to its recorder for its whole duration; looking it up on every access would silently create an empty, full-coverage recorder after an eviction.
+- A recorder made for a label whose recorder was evicted starts partial, under `run_verified` as elsewhere. Evicted labels are remembered in a Bloom filter of 1,048,576 bits with 4 hashes, one per registry, never emptied. A label never evicted keeps full coverage, so a false claim in a new session is still CONTRADICTED. A filter gives false positives: a new label starts partial about 1% of the time after 100,000 evicted labels, and about half the time after 480,000.
 - New exports: `close_session(session: str) -> None` and `clear_sessions() -> None` (TypeScript `closeSession`, `clearSessions`).
 
-Behaviour change: a recorder past 5,000 calls or 6 MiB drops its oldest calls as they arrive and reports partial coverage (such a trace was already reported partial at snapshot), and more than 1,024 session labels evicts the least recently used.
+Behaviour change: a recorder past 5,000 calls or 6 MiB drops its oldest calls as they arrive and reports partial coverage (such a trace was already reported partial at snapshot), and more than 1,024 session labels evicts the least recently used, whose label then starts partial if it returns.
 
 ### 20.5 Bench cohort `sdk_protected` (bench protocol `withsay-bench/2`)
 
