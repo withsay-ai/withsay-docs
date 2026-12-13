@@ -415,7 +415,8 @@ html:not(.js) .static{display:block}
 .course li.feat a{box-shadow:inset 4px 0 0 var(--ink)}
 .course li.feat .no::after{content:"Featured";display:block;margin-top:6px;font-size:.58rem;letter-spacing:.08em;color:var(--mute)}
 .play .slip{gap:18px}
-.tok{display:inline-flex;flex-wrap:wrap;vertical-align:baseline;margin:0 .1em}
+.tok{display:inline-flex;flex-wrap:nowrap;vertical-align:baseline;margin:0 .1em;white-space:nowrap}
+.tok.col{white-space:normal}
 .tok label{position:relative;cursor:pointer;display:inline-flex}
 .tok input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 .tok span{display:inline-flex;align-items:center;min-height:32px;padding:3px 9px;border:2px solid var(--ink);margin-right:-2px;background:var(--paper);color:var(--ink);font:500 .9rem/1.2 var(--sans);transition:background .12s linear,color .12s linear}
@@ -429,8 +430,8 @@ html:not(.js) .static{display:block}
 .tok.col span{margin:0 0 -2px 0;min-height:44px;width:100%;padding:8px 12px}
 .tok.col label:last-child span{margin-bottom:0}
 .sum{display:grid;border-top:1px solid var(--rule);counter-reset:sl}
-.sum li{counter-increment:sl;display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule);font:500 1.02rem/2.1 var(--sans)}
-.sum li::before{content:counter(sl,decimal-leading-zero);font:500 .7rem/1 var(--mono);color:var(--mute);letter-spacing:.06em}
+.sum li{counter-increment:sl;position:relative;padding:10px 0 10px 2.4em;border-bottom:1px solid var(--rule);font:500 1.02rem/2.2 var(--sans)}
+.sum li::before{content:counter(sl,decimal-leading-zero);position:absolute;left:0;top:calc(10px + .85em);font:500 .7rem/1 var(--mono);color:var(--mute);letter-spacing:.06em}
 .ctl{display:grid;gap:8px}
 .ctl code,.slip .fl code{text-transform:none;letter-spacing:0;color:var(--ink)}
 .src{border:1px solid var(--rule);background:var(--paper);padding:12px 14px;display:grid;gap:8px}
