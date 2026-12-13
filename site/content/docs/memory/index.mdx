@@ -1,12 +1,26 @@
 ---
-title: Memory connectors
-description: Withdraw, check and restore selected application records in Mem0, Graphiti, a LangGraph Store or a pgvector table.
+title: Select a storage connector
+description: Matching scope, writers and recovery, per store.
 ---
 
 Withdraw, check and restore selected application records. A connector works inside the store scope you name. It does two jobs:
 
 - **Strike false claims.** An agent's memory keeps a false claim alive long after the run that made it. The connector finds the items that repeat an active [erratum](/concepts/errata), strikes them in place, refuses to write the claim back, and restores the item once the erratum is withdrawn.
 - **Withhold a subject.** In a [withholding](/concepts/unlearn) applied through the client library, the connector replaces or deletes the matching records, refuses a guarded write of the subject while the withholding is active, checks the store again, and restores.
+
+## Before you choose
+
+- **A hold matches every scan on its ledger root.** No tenant or user is compared, so use [one ledger root per tenant](/managed). From the next release a hold can carry `guard_scope`: it then matches scans of that scope and scans that name none. The host declares the scope; it is not authenticated.
+- **Know who else writes.** Without a conditional write, an edit made between a connector's read and its write can be overwritten.
+
+| Store | Writers | Conditional mutation | Version input | Retrieval check | Recovery |
+| --- | --- | --- | --- | --- | --- |
+| LangGraph Store | One, unless you pass `compare_and_set` | Your function | `source_version` value key | Your search | Vault copy, same key |
+| pgvector | Others can write | Built in | `source_version` metadata key | Your `search=` | Vault copy, same id |
+| Mem0 | One | None | `source_version` metadata, on `add` | `memory.search` | Vault copy; new id after a delete |
+| Graphiti | One | None | Not checked | Your search | Vault copy, same edge |
+
+No retrieval check reports a route complete on its own. From the next release each connector states `SUPPORT["writers"]` as `conditional`, `single-writer-assumed` or `refused`, and the plan prints it before any approval.
 
 ## What is covered and what is not
 
@@ -69,23 +83,28 @@ Common pitfalls:
 - The daemon must report the `version_guard` capability. Against an older daemon the version is not sent. The text is checked as before, and the write goes through unless `on_incomplete="stop"`, which raises `WithsayIncomplete("the daemon cannot check source versions")`.
 - `source_version` must be a non-empty string. Any other value counts as an incomplete check: refused under `"stop"`, written under `"proceed"`. The daemon accepts at most 64 versions of 1 to 4096 bytes of UTF-8 in one request, and refuses a declared tag over 4096 bytes. When the text is too large to check (over 4 MiB, or a request over 8 MiB), the version is still checked alone.
 - The policy `withheld: off` turns the version check off, as it does the text check.
+- From the next release, under `"stop"`, a daemon that reports no hold generation refuses the write.
 - A withholding declared between the check and the write is not refused. LangGraph's `put` under `"stop"` checks again after writing and raises `WithsayIncomplete`, naming the key it wrote, which then needs review. No other writer checks again, and under `"proceed"` nothing does.
 
 ## Writers that overlap
 
-*Added 2026-12-12; unreleased.* A store that other writers change at the same time needs a conditional write. Without one, a `remove` or `restore` reads the item and then writes it, and an edit made between the two can be overwritten.
+*Added 2026-12-12; unreleased.* LangGraph Store takes your `compare_and_set`, or `require_conditional=True` to refuse every strike, undo, remove and restore ([Overlapping writers](/memory/langgraph-store#overlapping-writers)). pgvector's `UPDATE` and `DELETE` compare the metadata, and the vector when `vector_column` is set, with what was read. For Mem0 and Graphiti keep one writer for the scope while you withdraw or restore; from the next release `single_writer=False` makes `remove` and `restore` refuse. A conflict writes nothing, and the recovery copy stays in the vault.
 
-| Connector | What you can do |
-| --- | --- |
-| LangGraph Store | A LangGraph `BaseStore` has no conditional write. Pass your own `compare_and_set` if your store can do one, or `require_conditional=True` to refuse every strike, undo, remove and restore. See [Overlapping writers](/memory/langgraph-store#overlapping-writers). |
-| pgvector | The `UPDATE` and `DELETE` also compare the metadata, and the vector when `vector_column` is set, with what was read. A row that changed is skipped as `changed`. |
-| Mem0, Graphiti | No conditional write. Keep a single writer for the scope while you withdraw or restore. |
+## Unknown outcomes and overlapping holds
 
-A conflict writes nothing, and the recovery copy stays in the vault.
+*From the next release.*
+
+- A connector that raises at or after its write reports `unknown`, not `failed`. Call `reconcile(client, id, connectors)`, which reads the items and lets the daemon classify them. Then `apply` again with the `operation_id` you gave the first time, to send what is still pending. Never retry under a new id.
+- `restore` leaves text that another active hold covers and lists it as `still_withheld`.
+- A second withdrawal of an item that already holds a placeholder is `skipped`, `already withheld by W-…`. End that second hold with `release_only=True`; a plain restore of it says there is nothing to restore.
+- `conflicts` counts items that changed since they were read, and `replan` says to plan again.
+
+The [operator runbook](https://github.com/withsay-ai/withsay-docs/blob/main/ops/RUNBOOK.md) covers declaring an outcome and replaying holds after a backup restore.
 
 ## Recovery limits
 
 - Restoring a withheld record needs the recovery copy in the vault. A plan made with `--no-recovery` keeps none and cannot restore.
+- A correction recorded between a guarded write's check and its recheck is found at the next strike or scan, not by the recheck.
 - Restore is refused where the record changed since apply, or where the store rewrote the placeholder.
 - A record removed by delete comes back under a new id on stores that assign ids.
 - Apply is not atomic across stores. A crash leaves a journal and the state `partly_applied`.
@@ -102,7 +121,7 @@ A conflict writes nothing, and the recovery copy stays in the vault.
 
 An item is left as it is, and reported `changed`, when its text no longer hashes to `withsay_digest`: an edited reason, an appended line, a dropped correction line. A restore never overwrites an edit it cannot account for. An item struck by an older client has no digest. For it, `undo` compares the correction line with the one the daemon holds, and says in the report when the daemon cannot name it. A daemon that sends one correction per item (it lacks the `reasserts_all` capability) strikes under one, the report line says so, and `undo` puts the original back as before. The daemon needs the `errata_named` capability for the comparison above.
 
-**Graphiti and pgvector.** The connectors for these two stores follow the same rules and pass the same shared fixtures. Graphiti stores `withsay_corrections` as a JSON string because its attribute values must be primitive. Both have run only against in-memory doubles.
+Graphiti and pgvector follow the same rules and shared fixtures. Graphiti stores `withsay_corrections` as a JSON string, because its attribute values must be primitive.
 
 ## When the check was cut
 
@@ -125,16 +144,16 @@ With `on_incomplete="stop"` (`onIncomplete: 'stop'` in TypeScript), Mem0's `add`
 
 On the pgvector connector the values are the same, except that `conditional_mutation` is `fixture-only`.
 
-The next table is what was exercised as of 12 December 2026. Every exercised cell is **fixture-only**: shown on test doubles or an in-memory store, not on a production provider.
+Claims owner: withsay-ai maintainers. The next table is what was exercised as of 12 December 2026. Every exercised cell is **fixture-only**: shown on test doubles or an in-memory store, not on a production provider.
 
 | Connector | Tested with | Guarded write refuses a withheld tag | Conditional remove and restore |
 | --- | --- | --- | --- |
 | LangGraph Store | `langgraph-checkpoint 4.3.2` | fixture-only: `put` | fixture-only: with your `compare_and_set` |
-| pgvector | DB-API 2.0, `%s` placeholders (psycopg 3, psycopg2); not run against PostgreSQL | fixture-only: `insert` | fixture-only: text, metadata and vector predicates |
+| pgvector | DB-API 2.0, `%s` placeholders; [PostgreSQL 16 tests](/memory/pgvector#two-connections) from the next release | fixture-only: `insert` | fixture-only: text, metadata and vector predicates |
 | Mem0, Python | `mem0ai 2.2.1`; not run live | fixture-only: `add` | none |
 | Mem0, TypeScript | fakes of `mem0ai` 3.3.1; not run live | fixture-only: `add` | none |
 | Graphiti | fakes of `graphiti-core` 0.32.1; not run live | none | none |
 
 ## What the connectors were run against
 
-*Amended 2026-12-12.* Every behaviour on these pages was shown on in-memory doubles; not run against the live provider. The LangGraph Store strike, undo, restore, recheck and `on_incomplete` cases also run on LangGraph's `InMemoryStore`. The doubles are read from each package's source, and the connectors never import the package. Mem0's OSS `Memory` and platform `MemoryClient`, LangGraph stores other than the in-memory one, Graphiti with a graph database and pgvector on PostgreSQL have not been run here. Running them is an owner action that is not done.
+*Amended 2026-12-12.* Every behaviour on these pages was shown on in-memory doubles; not run against the live provider. The LangGraph Store strike, undo, restore, recheck and `on_incomplete` cases also run on LangGraph's `InMemoryStore`. The doubles are read from each package's source, and the connectors never import the package. Mem0's OSS `Memory` and platform `MemoryClient`, LangGraph stores other than the in-memory one and Graphiti with a graph database have not been run here. The [PostgreSQL tests](/memory/pgvector#two-connections) use a local server. Running them is an owner action that is not done.

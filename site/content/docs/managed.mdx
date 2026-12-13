@@ -1,6 +1,6 @@
 ---
-title: Managed controls
-description: An opt-in layer for an operator who runs withsay for several customer scopes on their own machine. No managed service exists.
+title: Operate separate customer scopes
+description: One ledger root per customer, on your machine.
 ---
 
 `withsay managed` is a set of commands for an operator who runs withsay for more than one customer scope. It is code you run on your own machine. **No managed service exists**: nothing here is hosted, billed or operated by anyone but you. The default behaviour of withsay does not change when you do not use these commands, and none of the other commands reads a scope root.
@@ -9,7 +9,18 @@ Withsay changes no model. This layer acts on directories, key files and a log on
 
 ## What a scope separates, and what it does not
 
-A scope is a directory under one scope root. It holds its own ledger (`.withsay/`), its own `home/` (so its own unlearn vault), its own `keys/`, a `custody.json` and an `operators.json`.
+A scope is a directory under one scope root. Each has its own ledger, so a hold in one scope matches nothing in another.
+
+```text
+one machine, one operating-system user    <- the boundary: it can read all of this
+  SCOPE_ROOT/
+    acme/    .withsay/ (ledger)  home/ (vault)  keys/  custody.json  operators.json
+    globex/  .withsay/ (ledger)  home/ (vault)  keys/  custody.json  operators.json
+  daemon for acme    -> started with the variables of `managed env --scope acme`
+  daemon for globex  -> started with the variables of `managed env --scope globex`
+```
+
+The application picks the daemon from trusted configuration, never from a label a user supplies. From the next release a hold can also carry `guard_scope`; the host declares it, it is not authenticated, and it does not replace a root per customer.
 
 What the commands check:
 
@@ -70,7 +81,7 @@ Each drill builds a throwaway scope, writes synthetic receipts, injects one faul
 
 `managed rehearse-rotation` writes receipts, rotates the key, writes more, verifies the whole ledger from the first key, shows that a verifier given only the new key refuses the older entries, and writes and checks an evidence bundle for a claim from before and after the rotation.
 
-These are runs on the machine that ran them, against files in a throwaway directory. A report in which every step held shows that the steps behaved so on that run. It does not show behaviour on another file system, under load, or with the operator's real backups.
+A report in which every step held shows that the steps behaved so on that run, on throwaway files. It does not show behaviour on another file system, under load, or with your real backups. After restoring a store from a backup, replay the holds as the [runbook](https://github.com/withsay-ai/withsay-docs/blob/main/ops/RUNBOOK.md) says.
 
 ## Operators and incomplete operations
 
