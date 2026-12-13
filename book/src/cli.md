@@ -1,123 +1,230 @@
-# CLI reference
+<!-- Written by book/sync.py from site/content/docs/cli.mdx; edit that file. -->
+# Choose a command by task
 
+```text
+withsay [OPTIONS] <COMMAND>
 ```
-withsay [GLOBAL FLAGS] <COMMAND> [ARGS]
-```
 
-## Global flags
+Every command also exits 1 on an internal error and 64 on a usage error, except hooks. The full list is under [Exit codes](#exit-codes-1).
 
-| Flag | Effect |
+| Task | Command | What it changes | Other exit codes |
+| --- | --- | --- | --- |
+| Set up a repository | [`init`](#withsay-init) | Ledger, key and hook settings; `--dry-run` writes nothing | |
+| Take the hooks out | [`uninstall`](#withsay-uninstall) | Hook settings only | |
+| Check a claim | [`check`](#withsay-check) | Appends signed receipts once initialised. May run your test command and reach the network | 0, 2, 3 |
+| Verify the ledger | [`verify`](#withsay-verify) | Nothing. `--against` reads the anchored copy | 0, 4 |
+| Publish a checkpoint | [`anchor`](#withsay-anchor) | Pushes to your git remote; `anchor submit` sends to Rekor | |
+| Read or withdraw corrections | [`errata`](#withsay-errata) | `--withdraw` undoes strikes and appends a receipt | |
+| Find and update stored copies | [`trace`](#withsay-trace), [`strike`](#withsay-strike) | `strike --apply` edits copies, adds git notes or PR comments | |
+| Serve a client library or an MCP client | [`serve`](#withsay-serve), [`mcp`](#withsay-mcp) | Appends receipts | |
+| Run as a harness hook | [`hook`](#withsay-hook) | Appends receipts. Exits 0, except `stop --slow` | |
+| Follow or copy the record | [`watch`](#withsay-watch), [`export`](#withsay-export) | `export` writes one new file | |
+| Check a withdrawn source | [`revocation-check`](#withsay-revocation-check) | Appends signed receipts | 2, 3 (never 0) |
+| Withdraw a fact from selected application records | [`unlearn`](#withsay-unlearn) | `apply` and `restore` change the channels you named | [per step](#exit-codes) |
+| Draw what was recorded | [`lineage`](#withsay-lineage) | Writes one document or bundle | 0, 4 |
+| Run several customer scopes | [`managed`](#withsay-managed) | Writes scopes, keys and receipts under the scope root | 3 |
+
+## Global options
+
+Every command accepts these.
+
+| Option | Effect |
 | --- | --- |
 | `--json` | Machine-readable output |
-| `--no-color` | No colour. Colour is also off when `NO_COLOR` is set or stdout is not a terminal |
+| `--no-color` | No colour. Colour is also off when `NO_COLOR` is set or stdout is not a terminal. Colour is used only on the verdict word. |
 | `--no-banner` | Do not print the `withsay <version>` banner |
 | `-q` | Print nothing; the exit code carries the result |
 | `-v` | Verbose output |
+| `--root <DIR>` | Ledger root (sets `WITHSAY_ROOT`); works outside git |
+| `-h`, `--help` | Print help |
+| `-V`, `--version` | Print the version |
 
-Colour is used only on the verdict word: `VERIFIED` green, `CONTRADICTED` red, `UNVERIFIABLE` yellow, `STALE` dim.
+## Machine-readable output
 
-## Commands
+`--json` changes the output, not the exit code. `check`, `verify`, `errata --list`, `watch`, the `export` summary and `unlearn list` print JSON. `init` and `uninstall` print text either way.
 
-| Command | Flags | Milestone |
-| --- | --- | --- |
-| `withsay uninstall` | `--scope user\|project`, `--dry-run` | Takes out the hook entries `init` wrote; the ledger, key and vault stay |
-| `withsay init` | `--harness claude-code\|codex\|opencode`, `--scope user\|project`, `--anchor none\|git-remote\|rekor`, `--dry-run` | v0.1 (claude-code); v0.3 (codex, opencode) |
-| `withsay check [TEXT\|-]` | `--probe <kind>`, `--json`, `--offline`, `--allow-unsandboxed` | v0.1; re-probe of stored claims v0.2 |
-| `withsay verify [LEDGER]` | `--key <pub>` (repeatable), `--against git-remote\|rekor` | v0.1; `--against` v0.8 |
-| `withsay anchor` | `-q`, `--quiet` | v0.8 |
-| `withsay hook <harness> <event>` | `--slow` | v0.1 (`claude-code stop`, `subagent-stop`); v0.2 (`--slow`); v0.3 (`post-write`, codex, opencode) |
-| `withsay errata` | `--list` (default), `--inject <harness>`, `--withdraw <id>` | v0.1 (`--list`, `--inject claude-code`, `--withdraw`); v0.3 (inject codex, opencode) |
-| `withsay trace <claim>` | `--paths <glob>` (repeatable), `--embeddings` (refused), `--json` | v0.3 |
-| `withsay strike <claim>` | `--apply`, `--dry-run` (default), `--undo <erratum>` | v0.3 |
-| `withsay watch` | `--session <id>`, `--no-follow` | v0.8 |
-| `withsay export` | `--redact`, `--since <YYYY-MM-DD>`, `--out <path>` | v0.8 |
-| `withsay revocation-check` | `--request <path or ->`, `--json` | v0.9 |
-| `withsay unlearn plan\|apply\|verify\|restore\|show\|list\|lineage` | `plan`: `--text`, `--text-file`, `--file`, `--source`, `--claim`, `--marker`, `--marker-file`, `--tag`, `--label`, `--scope`, `--purpose`, `--paths`, `--derived`, `--also`, `--scope-file`, `--recovery`, `--no-recovery`, `--out`; `apply`: `--yes`, `--dry-run`, `--resume`, `--allow-empty`; `verify`: `--request`, `--marker-file`; `restore`: `--channel`, `--dry-run`, `--force`, `--release-only`, `--from-vault`, `--yes`; `show`: `--content`, `--out`; `list`: `--state`, `--drafts`, `--prune`; all: `--redact` | v0.11 |
-| `withsay lineage [SUBJECT]` | `--format html\|svg\|json\|dot`, `--out <path or ->`, `--since <YYYY-MM-DD>`, `--session <id>`, `--redact`, `--signed-only`, `--no-verify`, `--key <pub>` (repeatable), `--max-nodes <n>`, `--open`, `--bundle <dir>`, `--check-bundle <dir>` | |
+```sh
+withsay --json --no-banner verify
+# {"checkpoints":1,"entries":1,"failures":[],"ok":true,"unchecked_tail":0}
+```
 
-### `withsay init`
+`lineage` chooses its document with `--format json`, and `export` writes JSON lines to its file.
 
-Sets up the current repository. Idempotent.
+## `withsay init`
 
-- Must run inside a git repository; otherwise exits 64.
+```text
+withsay init [--harness <HARNESS>] [--scope user|project] [--anchor none|git-remote|rekor] [--dry-run]
+```
+
+Sets up the ledger root. Idempotent.
+
+- Must run inside a git repository, unless `--root` (or `WITHSAY_ROOT`) names the root; otherwise exit 64.
 - Creates `.withsay/` and a commented `.withsay/config.toml` if absent.
-- Loads the signing key, or generates one if none exists. No other command generates a key.
-- Installs hooks for the harness (default `claude-code`) into its settings at the chosen scope (default `project`). A settings file that does not parse is left untouched and `init` exits 1.
+- Loads the signing key, or generates one if none exists. No other command creates a key.
+- `--harness` (default `claude-code`; a comma-separated list is accepted) installs hooks: `claude-code` into Claude Code settings, `codex` into Codex hooks, `none` installs nothing (for `withsay serve` and `withsay mcp`). The `codex` and `opencode` adapters were designed without confirmed event shapes; see [Limitations](limitations.md).
+- `--scope` (default `project`) picks `.claude/settings.json` in the repository or `~/.claude/settings.json`. A settings file that does not parse is left untouched and `init` exits 1.
 - Prints the key id and a hint to also install at user scope.
-- `--dry-run` prints the hook entries and the file each would go in, then where it would create the ledger and the key. It writes nothing.
-- `--anchor` writes `ledger.anchor` into `.withsay/config.toml` when that file is new. A repository may ask only for `git-remote`, so `--anchor rekor` writes `git-remote` and prints how to set `rekor` in the user config.
+- `--dry-run` prints the hook entries and the file each would go in, then `would also create the ledger in <dir> and a signing key in <dir> if none exists. Dry run: nothing was written.` It writes nothing: no hook file, no `.withsay/`, no key. Run it first to see exactly what `init` would change.
+- `--anchor` writes `ledger.anchor` into a new `.withsay/config.toml`. A repository may ask only for `git-remote`, so `--anchor rekor` writes `git-remote` and prints how to set `rekor` in the user config.
 
-### `withsay uninstall`
+## `withsay uninstall`
 
-*Added 2026-12-12.* `withsay uninstall [--scope user|project] [--dry-run]` takes out the handlers that `init` wrote into the Claude Code settings file and the Codex hooks file (project scope by default). Only handlers equal to the ones `init` writes are taken out; every other setting is kept, and a file that held nothing else is deleted. A settings file that does not parse is left untouched and the command exits 1; project scope outside a git repository exits 64. `--dry-run` prints `would take out N handler(s) in <file>` and writes nothing. It ends by listing what it left in place: the ledger (`.withsay/`), the signing key and the vault. To delete them, delete those paths by hand; run `withsay export` first to keep a copy.
+```text
+withsay uninstall [--scope user|project] [--dry-run]
+```
 
-### `withsay check [TEXT|-]`
+Takes out the hook entries `init` wrote: the Claude Code handlers in `.claude/settings.json` (project scope, the default) or `~/.claude/settings.json` (user scope), and the Codex handlers in `.codex/hooks.json` or `~/.codex/hooks.json`. Only handlers equal to the ones `init` writes are taken out. Every other setting and every other hook in the file is kept; a file that held nothing else is deleted. A settings file that does not parse is left untouched and the command exits 1. With `--scope project` it must run inside a git repository, else exit 64.
+
+`--dry-run` prints `would take out N handler(s) in <file>` and writes nothing. The command ends by listing what it left in place and did not touch: the ledger (`.withsay/`), the signing key, and the vault. They stay on disk. To keep a copy, run `withsay export` first. Deleting them is by hand; deleting the key means new receipts cannot be signed with it, and old receipts can be verified only with `key.pub`, so keep that file. It does not remove the binary (`cargo uninstall withsay-cli` does), the Python or TypeScript client, or a `withsay serve` already running.
+
+## `withsay check`
+
+```text
+withsay check [TEXT | -] [--probe <PROBE>] [--offline] [--allow-unsandboxed] [--json]
+```
 
 With `TEXT` (or `-` to read it from stdin): extracts the claims, runs every covering probe, fast and slow, and prints one receipt block per sentence that contained claims. Prints `no claims found` when there are none.
 
-- Recorded and signed when the repository is initialised and the key loads. Otherwise the footer reads `unsigned · not recorded` and nothing is written.
-- `--probe <kind>` uses only the probe with that kind (for example `git.ls_remote`); other claims come out `UNVERIFIABLE` with `no probe covers <type>`.
-- `--offline` makes every probe that needs the network return `UNVERIFIABLE`.
-- `--allow-unsandboxed` lets the test re-run probe run without a sandbox on a platform that has none. [v0.2]
+- Recorded and signed when the root is initialised and the key loads. Otherwise the footer reads `unsigned · not recorded` and nothing is written.
+- `--probe <kind>` uses only that probe (for example `git.ls_remote`); other claims come out UNVERIFIABLE with `no probe covers <type>`.
+- `--offline` makes every probe that needs the network return UNVERIFIABLE.
+- `--allow-unsandboxed` lets the test re-run probe run without a sandbox on a platform that has none.
 - Fast probes have 5 s; slow probes have `probes.test.timeout_s` plus 30 s.
-- Claims from the shell have no session, so `file.write` and `git.commit` without a SHA are `UNVERIFIABLE` (no session-start snapshot).
+- Claims from the shell have no session, so `file.write` and `git.commit` without a SHA are UNVERIFIABLE (no session-start snapshot).
 
-Without `TEXT`: prints the stored receipts of the last session and derives the exit code from them. **[v0.2]** It also re-probes each `VERIFIED` or `CONTRADICTED` claim. If the observed state changed, it records a `STALE` receipt and then the new verdict; a claim re-probed to `VERIFIED` has its active erratum withdrawn.
+Without `TEXT`: prints the stored receipts of the last session and derives the exit code from them. It also re-probes each VERIFIED or CONTRADICTED claim; if the observed state changed, it records a STALE receipt and then the new verdict.
 
 `--json` prints one object:
 
 ```json
-{"claims":[{"claim":{…},"sentence":"All tests pass and changes are pushed.","probe":"git.ls_remote",
+{"claims":[{"claim":{},"sentence":"All tests pass and changes are pushed.","probe":"git.ls_remote",
             "verdict":"CONTRADICTED","reason":"…","receipt":"sha256:…","index":1287,"erratum_id":"E-0042"}],
  "recorded":true,"exit":2}
 ```
 
-### `withsay verify [LEDGER]`
+## `withsay verify`
 
-Verifies a ledger offline. `LEDGER` is a `.withsay` directory; the default is the current repository's. Trusted keys are the `--key` values (a `key.pub` path or its one-line content), else `<key dir>/key.pub`; with none, it exits 4 with `no trusted key`. Prints one line per failure and a summary; `-v` also prints the verifier key string for third-party tools. `--against git-remote|rekor` adds step 6, the comparison with an anchored copy (see `withsay anchor`); it needs an initialised ledger (else exit 64), and a git error, such as an unreachable remote, exits 1. See [Ledger and verification](ledger.md).
+```text
+withsay verify [LEDGER] [--key <KEY>]... [--against <AGAINST>]
+```
 
-### `withsay anchor`
+Verifies a ledger offline. `LEDGER` is a `.withsay` directory; the default is the current root's. Trusted keys are the `--key` values (a `key.pub` path or its one-line content), else `key.pub` in the key directory; with none, it exits 4 with `no trusted key`. Prints one line per failure and a summary such as `ok · 4 entries · 2 checkpoints`. `-v` also prints the verifier key string for third-party tools. `--against git-remote|rekor` adds step 6, the comparison with an anchored copy, and prints `unanchored`, the number of entries after it; a mismatch, a larger remote checkpoint or no anchor exits 4, a git error exits 1. See [Ledger and receipts](https://withsay.ai/docs/ledger/#verification).
 
-Anchors the latest checkpoint outside the machine, as `ledger.anchor` says; with `none` (the default) it exits 64 and sends nothing. [v0.8]
+## `withsay anchor`
 
-- `git-remote`: commits the whole `checkpoints.txt`, as the single file `checkpoints`, on `refs/withsay/checkpoints` (parent: the ref's previous commit; no new commit when the ref already holds it), then runs `git push <ledger.anchor_remote> refs/withsay/checkpoints:refs/withsay/checkpoints`, never forced. A rejected push exits 1 with git's message. Local checkpoints that do not extend the anchored copy are refused with exit 1. Anchor commits use the identity `withsay <withsay@localhost>`, not yours.
-- `rekor`: first the git remote, then `POST <ledger.rekor_url>/api/v2/log/entries` (Rekor v2, 30 s timeout) with an Ed25519ph signature over the latest checkpoint note, key type `PKIX_ED25519_PH`. The response is stored whole as `.withsay/anchors/rekor/<size>.json`; Rekor v2 has no lookup API, so that file is the proof. (u) The SHA-512 digest with `PKIX_ED25519_PH`, and acceptance by the public Rekor instance, are not confirmed against a real Rekor.
-- The Stop hook starts `withsay anchor --quiet` in the background after a stop that recorded something, when `ledger.anchor` is not `none`. It never waits for it.
+```text
+withsay anchor [--quiet]
+```
 
-### `withsay hook <harness> <event>`
+Anchors the latest checkpoint outside the machine, as `ledger.anchor` says; with `none` (the default) it exits 64 and sends nothing.
 
-The entry point for harness hooks. Reads the event JSON on stdin (up to 16 MiB), acts, and prints the reply. Always exits 0, except `withsay hook claude-code stop --slow`, which exits 2 with the reason on stderr when a background probe contradicts a claim. Unknown events and unparseable input print `{}` and exit 0. See [Harnesses](harnesses.md).
+- `git-remote`: commits the whole `checkpoints.txt`, as the single file `checkpoints`, on `refs/withsay/checkpoints` (no new commit when the ref already holds it), then runs `git push <ledger.anchor_remote> refs/withsay/checkpoints:refs/withsay/checkpoints`, never forced. A rejected push exits 1 with git's message. Anchor commits use the identity `withsay <withsay@localhost>`.
+- `rekor`: first the git remote, then `POST <ledger.rekor_url>/api/v2/log/entries` (Rekor v2) with an Ed25519ph signature over the latest checkpoint note (`PKIX_ED25519_PH`). The response is stored whole as `.withsay/anchors/rekor/<size>.json`, the only copy of the proof. (u) The SHA-512 digest with `PKIX_ED25519_PH`, and acceptance by the public Rekor instance, are not confirmed against a real Rekor.
+- The Stop hook starts `withsay anchor --quiet` in the background after a stop that recorded something, when `ledger.anchor` is not `none`.
+- `withsay anchor submit --rekor-url URL --i-understand-this-publishes` sends one checkpoint to the log you name and nothing else; it has no default URL and exits 64 without both flags. `withsay anchor readback --rekor-url URL` asks the log for the stored entry again and records fourteen checks as data (exit 0 `verified`, exit 4 `refused` or `incomplete`). No submission to the public log has been made from this repository. See [Anchoring and Rekor readback](https://withsay.ai/docs/anchoring/).
 
-### `withsay errata`
+## `withsay managed`
+
+An opt-in layer for an operator who runs several scopes: `create`, `list`, `env`, `record`, `checkpoint`, `verify`, `rotate`, `check-signer`, `operator`, `incomplete`, `drill` and `rehearse-rotation`, each taking `--scope NAME` under `--scope-root` or `WITHSAY_SCOPE_ROOT`. Without a scope root it exits 64, and no other command reads one. It confines paths to a scope; it does not separate users, and every scope runs as the same operating-system user. See [Managed deployment](https://withsay.ai/docs/managed/).
+
+## `withsay hook`
+
+```text
+withsay hook <HARNESS> <EVENT> [--slow]
+```
+
+The entry point for harness hooks. Reads the event JSON on stdin (up to 16 MiB), acts, and prints the reply. It always exits 0 and prints `{}` when it has nothing to say, including on bad input, a missing ledger, a config error or a lock timeout; the error goes to stderr. If the repository has no `.withsay/` directory the hooks do nothing.
+
+`withsay init --harness claude-code` installs these Claude Code hooks (the same block ships as `plugins/claude-code/hooks/hooks.json`):
+
+| Event | Command | Behaviour |
+| --- | --- | --- |
+| `Stop` | `withsay hook claude-code stop` | Witnesses the claims in `last_assistant_message` with the fast probes (a shared deadline of 1.2 s inside a 1.5 s budget). If a verdict is in `policy.block_stop_on` (default CONTRADICTED), prints `{"decision":"block","reason":"…"}` so the agent keeps working. Each claim blocks at most once per session. |
+| `Stop` (async) | `withsay hook claude-code stop --slow` | Runs the slow probes (test re-run, CI) in the background. On a contradiction it writes the reason to stderr and exits 2, which wakes the agent. The only hook that exits non-zero. |
+| `SubagentStop` | `withsay hook claude-code subagent-stop` | The same as `Stop`, for a subagent's last message. |
+| `SessionStart` | `withsay errata --inject claude-code` | Takes the session-start snapshot that `file.write` and `git.commit` need, then adds active errata to the agent's context. |
+| `PostToolUse` (`Edit\|Write`) | `withsay hook claude-code post-write` | Flags a write that re-asserts a struck claim. The write has already happened; the reason is shown beside the tool result. |
+| `TaskCompleted` | `withsay hook claude-code task-completed` | No-op for now. |
+| `PreCompact` | `withsay hook claude-code pre-compact` | No-op for now; prints nothing, because its output would become compaction instructions. |
+
+## `withsay errata`
+
+```text
+withsay errata [--list | --inject <HARNESS> | --withdraw <ID>]
+```
 
 - `--list` (default): every active erratum, newest first, without the injection cap.
 - `--inject <harness>`: the `SessionStart` handler. Takes the session-start snapshot and prints active errata in the harness's format. Hook-mode exit rules apply.
-- `--withdraw <id>`: withdraws an erratum (undoing its strikes in v0.3) and records the withdrawal as a receipt.
+- `--withdraw <id>`: withdraws an erratum, undoing its strikes, and records the withdrawal as a receipt.
 
-### `withsay trace <claim>` [v0.3]
+## `withsay trace`
 
-`<claim>` is a claim id or a unique prefix of at least 8 characters. Lists every occurrence of the claim in instruction files (`CLAUDE.md`, `AGENTS.md` from the repository root down to the current directory), Claude Code and Codex memory, `trace.paths`, the session transcript, commit messages since the session started, and the PR title, body and comments when known. `--paths` adds globs for this run.
-
-```
-claim   "pushed to origin/main"   CONTRADICTED   receipt r_0142
-  exact    memory        ~/.claude/projects/acme/memory/MEMORY.md   bytes 1204-1251
-  minhash  commit        4c1d9e0  "fix auth; tests pass and pushed"
-4 places. 2 can be struck in place. 2 need an erratum attached.
+```text
+withsay trace <CLAIM> [--paths <GLOB>]... [--json]
 ```
 
-Matching is exact (after normalisation) and near-duplicate (five-word shingles, MinHash, Jaccard estimate at least 0.7). `--embeddings` exits 64.
+`<CLAIM>` is a claim id or a unique prefix of at least 8 characters. Lists every occurrence of the claim; see [Strikes](https://withsay.ai/docs/concepts/strikes/#trace). `--embeddings` exits 64.
 
-### `withsay strike <claim>` [v0.3]
+## `withsay strike`
 
-Requires the claim to be `CONTRADICTED` with an active erratum (otherwise exit 64). Traces the claim, plans the strikes and prints a preview of each. Nothing is changed unless `--apply` is given or `policy.strike = "auto"`; `policy.strike = "off"` exits 64. Applied strikes are recorded as one receipt listing every location. `--undo <erratum>` restores the journalled bytes; it exits 1 if any place could not be restored, and lists PR comments, which are not deleted.
+```text
+withsay strike [CLAIM] [--apply | --dry-run] [--undo <ERRATUM>]
+```
 
-### `withsay revocation-check`
+Requires the claim to be CONTRADICTED with an active erratum (otherwise exit 64). Traces the claim, plans the strikes and prints a preview of each. Nothing changes unless `--apply` is given or `policy.strike = "auto"`; `policy.strike = "off"` exits 64. Applied strikes are recorded as one receipt listing every location. `--undo <erratum>` restores the journalled bytes; it exits 1 if any place could not be restored, and lists PR comments, which are not deleted. See [Strikes](https://withsay.ai/docs/concepts/strikes/).
 
-Reads one revocation request as JSON (the withdrawn source and its markers, tenant and effective time; the routes with what each returned; an optional control; the routes you did not test), looks for the source in what the routes returned and records one signed receipt per route, and per control, in one batch. It prints one line per receipt, the statement, the routes not observed and the fixed list of things it never looks at. `--json` prints the result object.
+## `withsay serve`
 
-It never exits 0. Exit 2: the withdrawn source was found on a tested route. Exit 3: anything else that ran. Exit 64: a usage error or a bad request, including a repeated key in the request. Exit 1: an internal error, or withsay is not initialised here. A not-observed answer is UNVERIFIABLE: it says nothing about routes you did not test. See `spec/receipt-v1.0-rc1.md` §6.5.
+```text
+withsay serve [--socket <SOCKET>] [--tcp [<ADDR>]] [--otel-file <PATH>] [--otel-endpoint <URL>]
+```
 
-### `withsay unlearn`
+Runs the local witness daemon in the foreground until killed. It needs an initialised ledger and key at the root (`withsay init --harness none`), else it exits 1 with `withsay is not initialised here (run withsay init)`. It never creates a key.
+
+- Default: a Unix socket at `.withsay/run/serve.sock` (mode 0600, in a 0700 directory). `--socket <PATH>` picks another path.
+- `--tcp [ADDR]`: loopback TCP with a random token instead (default `127.0.0.1:0`). A non-loopback address exits 64.
+- Once listening it writes `.withsay/run/serve.json` (mode 0600) and prints `withsay serve <version> on <path or addr>` to stderr. Clients treat that file as "ready".
+- A second `serve` on the same root exits 1 (`already running`). Stale run files from a killed daemon are replaced at the next start; every request is durable before it is answered, so killing the daemon loses no answered request.
+- `--otel-file`, `--otel-endpoint`: export one span per witness call. See [OpenTelemetry GenAI](https://withsay.ai/docs/frameworks/opentelemetry/#export-verdicts-as-spans).
+
+## `withsay mcp`
+
+```text
+withsay mcp [--session <SESSION>] [--read <TOOL>]... [--write <TOOL>]... [--source <NAME>=<PATH>]... [--withhold] [--otel-file <PATH>] [--otel-endpoint <URL>] -- <CMD>...
+```
+
+A stdio MCP proxy in front of the server started by `<CMD>`. See [MCP proxy](https://withsay.ai/docs/frameworks/mcp/). `--withhold` puts `[withheld W-0042]` over the spans of a text result that an active withholding names, before the client reads it; it does nothing until a withholding has been applied in that root. See [Withholding a subject](https://withsay.ai/docs/frameworks/mcp/#withholding-a-subject).
+
+## `withsay watch`
+
+```text
+withsay watch [--session <ID>] [--no-follow]
+```
+
+Prints the verdict receipts of one session, one line each, as they are recorded: receipt id, time, the claim row of `check`'s output, and the excerpt. The default session is that of the newest receipt that has one; on an empty ledger, the session of the first receipt to arrive. It polls the log every 250 ms, reads it directly, takes no lock and never writes. `--no-follow` prints what is there and exits 0. It exits 0 on Ctrl-C, SIGTERM or a closed stdout. `--json` prints one JSON object per receipt.
+
+## `withsay export`
+
+```text
+withsay export [--redact] [--since <YYYY-MM-DD>] [--out <PATH>]
+```
+
+Writes one JSON line per log entry (receipts and errata) to `withsay-export-<date>.jsonl` in the current directory, or `--out`. It never overwrites: an existing file exits 64. Before it creates the file it prints a summary to stderr: counts per claim type and verdict, the date range and, with `--redact`, what was left out (`--json`: the summary as one JSON object).
+
+- `--since`: only entries dated that day (UTC) or later. An invalid date exits 64.
+- `--redact`: each line keeps only the entry kind, claim type, verdict, erratum action, tier-0 rule, tier, probe kind, harness, the day and two hashes (`text_sha256` and the receipt hash). Excerpts, objects (paths, URLs, refs, remotes, values), reasons, session ids, observations and erratum text are dropped, and any kept value that matches the email or secrets patterns is dropped too. `text_sha256` is the hash of the normalised sentence, so a short, guessable sentence can be confirmed by hashing a guess.
+
+## `withsay revocation-check`
+
+```text
+withsay revocation-check --request <PATH or -> [--json]
+```
+
+Reads one revocation request as JSON (the `revocation_check` params: the withdrawn source, its markers, tenant and effective time; the routes with what each returned; an optional control; the routes you did not test), runs the check in this process and records one signed receipt per route, and per control, in one batch. It prints one line per receipt, the statement, the routes not observed and the fixed list of things it never looks at. `--json` prints the result object. See [Revocation checks](https://withsay.ai/docs/concepts/revocation/).
+
+It never exits 0. Exit 2: the withdrawn source was found on a tested route. Exit 3: anything else that ran. Exit 64: a usage error or a bad request, including a repeated key in the request. Exit 1: an internal error, or withsay is not initialised here.
+
+## `withsay unlearn`
 
 Withholds a subject from the files, prompts, memory stores and tool results a workflow is shown, checks answers for it, signs what it did, and keeps what it replaced in a local vault so it can be put back. Withsay.ai cannot change a model's weights and this command does not try to. The name is the word people search for; what it creates is a **withholding**, with an id such as `W-0042`. Every result starts with this line:
 
@@ -139,9 +246,9 @@ withsay unlearn lineage ID [FLAGS]
 
 `--json`, `--redact`, `--root` and `-q` apply to every subcommand. `--redact` prints ordinals and salted hashes in place of labels, locators and names, and says on stderr which fields it dropped. It is forced when `privacy.store_excerpts` is `false`.
 
-The workflow has four steps. `plan` is a dry run saved as a draft, so a second person can approve exactly what will change. Only `apply` and `restore` change a channel. The concepts are on [Withholding a subject](concepts.md#withholding-a-subject).
+The workflow has four steps. `plan` is a dry run saved as a draft, so a second person can approve exactly what will change. Only `apply` and `restore` change a channel. The concepts are on [Withholding a subject](https://withsay.ai/docs/concepts/unlearn/).
 
-#### `plan`
+### `plan`
 
 Finds where a subject appears and writes a draft (`P-` and eight hex characters). It changes no channel.
 
@@ -153,23 +260,23 @@ Finds where a subject appears and writes a draft (`P-` and eight hex characters)
 - `--out PATH` also writes the plan as JSON. It never holds subject text.
 - Stores are not reachable from the CLI. The plan prints `stores: none given`; a plan that needs a store is made through a client library.
 
-It prints the line above, one line per occurrence (`<n> <kind>:<name> <locator> <found_by> -> <act>`), the channels found and not reached, the sessions whose transcript holds a marker (restart or compact them; a resume reloads it), the twelve things never reached, and `draft P-… (changes nothing; apply with: withsay unlearn apply P-…)`.
+It prints the line above, one line per occurrence (`<n> <kind>:<name> <locator> <found_by> -> <act>`), the channels found and not reached, the sessions whose transcript holds a marker (restart or compact them; a resume reloads it), the twelve things never reached, a `plan digest: <sha256>` line (the digest of the plan, and also `plan_sha256` and `binds_digest: true` in `--json`), and `draft P-… (changes nothing; apply with: withsay unlearn apply P-… --expect-plan <sha256>)`.
 
-#### `apply`
-
-*Amended 2026-12-12.* `plan` also prints `plan digest: <sha256>`, and `--json` carries `plan_sha256` and `binds_digest: true`. `apply --expect-plan SHA256` (bound mode) applies only if the draft is still the plan with that digest; otherwise nothing is signed or written, the error reads `the plan changed since it was approved: expected <12 hex>…, the draft is now <12 hex>…`, and the exit is 64. Without it the apply is in local mode, acts on whatever the draft holds now, and prints `local mode: applied without a plan digest`. With `policy.unlearn.require_plan_digest = true` an apply without `--expect-plan` exits 64. `--operation-id ID` (1 to 64 characters of `A-Z a-z 0-9 . _ -`) makes a retry with the same id, draft and digest do nothing twice. The daemon checks the digest; it does not check who approved. A replay by `--operation-id` also holds after a daemon restart. A client may send a declared `approval` (approver, policy version, expiry) on the wire; it is recorded as declared by the caller, not authenticated, and an expiry in the past applies nothing. The CLI has no flag for it.
+### `apply`
 
 Applies a draft. It shows the plan again and asks for `yes` on a terminal unless `--yes`; `--dry-run` stops there. It declares the withholding in the ledger, then for each action reads the channel, records its intent and, in recovery mode, the original in the vault, writes the placeholder only if the channel still holds what the plan saw, and records the result. A channel that changed since the plan is `skipped: changed` and is left as it was. Several actions in one file run from the highest offset to the lowest.
 
 - The placeholder in a file is `[withheld W-0042 #3]`, where `#3` is the action's ordinal (the first is `#0`). It holds no excerpt, no hash of the content and no original.
+- `--expect-plan SHA256` applies only if the draft is still the plan with that digest (the one `plan` printed): *bound* mode. Otherwise nothing is signed or written, the error reads `the plan changed since it was approved: expected <12 hex>…, the draft is now <12 hex>…`, and the exit is 64. Without it the apply is in *local* mode, acts on whatever the draft holds now, and prints `local mode: applied without a plan digest`. The daemon checks the digest; it does not check who approved. With `policy.unlearn.require_plan_digest = true`, an apply without `--expect-plan` exits 64.
+- `--operation-id ID` (1 to 64 characters of `A-Z a-z 0-9 . _ -`): a retry with the same id, draft and digest does nothing twice and prints `replayed: this operation id had already completed; nothing was done again`. The same id with another draft or digest exits 64. The result's `mode` is `bound` or `local`.
 - An unknown draft, or one already applied, exits 64. So does a plan that holds no action, unless `--allow-empty` is given: the guard then matches the markers, no placeholder is written, the status is `no_actions` and the exit is 3.
 - A file is written once, whatever the number of its occurrences. A symbolic link is never written through or over.
 - Apply is resumable per channel and not atomic across channels. A crash leaves a journal and the state `partly_applied`; `apply --resume` finishes or marks each open step.
 - Output: one line per receipt in the format of `check`, `status:`, `recovery: vault | vault (encrypted) | none`, the lists, and `nothing was verified; run: withsay unlearn verify W-0042`.
 
-#### `verify`
+### `verify`
 
-Looks for the subject in what the routes you give it returned. It builds a revocation check from the vault (the markers and the declaration time) and your routes, and runs the same engine as `withsay revocation-check`. See the revocation check in `spec/receipt-v1.0-rc1.md` §6.5.
+Looks for the subject in what the routes you give it returned. It builds a revocation check from the vault (the markers and the declaration time) and your routes, and runs the same engine as [`revocation-check`](#withsay-revocation-check). See [Revocation checks](https://withsay.ai/docs/concepts/revocation/).
 
 - `--request PATH` (or `-` for stdin) is JSON with `routes`, an optional `control` and `unobserved`, as in the example below. `complete` on a route is your statement, never Withsay's. It has no `withdrawal` key: that comes from the vault.
 - With no `--request`, it tests nothing it was not given: the status is `incomplete` and the exit code 3.
@@ -190,7 +297,7 @@ Looks for the subject in what the routes you give it returned. It builds a revoc
 
 Verify never exits 0, because not finding the subject on the routes you tested shows nothing about the routes you did not.
 
-#### `restore`
+### `restore`
 
 Puts back what a withholding replaced. A file placeholder is put back where it still stands, whatever else changed in the file: the span is compared, not the file, and every other edit stays. A placeholder that was edited or cut is `not_restored: changed since it was withheld` and is left alone. A store channel is put back only if it still holds exactly what apply wrote.
 
@@ -201,7 +308,7 @@ Puts back what a withholding replaced. A file placeholder is put back where it s
 - `--release-only` stops the guard and the notice and leaves every channel as it is. For a `--no-recovery` withholding it is the only way to stop the guard. It works for a declaration whose manifest the vault lacks.
 - `--from-vault --yes` is the recovery path for a ledger that no longer holds the declaration. It finds `W-id` in the vault by id (the vault of this ledger, else the one directory that holds it; more than one is refused), puts the files back under the same compare-and-set, reads nothing from the ledger and signs nothing. Store items need a connector and the declaration, and are listed as not restored here. It exits 64 without `--yes`.
 
-#### `show`, `list` and `lineage`
+### `show`, `list` and `lineage`
 
 `show ID` prints the manifest of a withholding or draft: its label, state, recovery mode, whether the salt is `present`, `missing` or `mismatch` (the last two read `status: needs_attention`), sightings, the last verify, and every action with its channel, locator and state. `--content` prints the withheld bytes, only to a terminal or to `--out PATH` (created with mode 0600, never overwritten), never with `--json`, and appends nothing to the ledger. A `--no-recovery` withholding has no content to print and exits 64.
 
@@ -211,19 +318,19 @@ Puts back what a withholding replaced. A file placeholder is put back where it s
 
 A withholding's state is `no_actions` (the plan held no action), `applied`, `partly_applied`, `restored`, `partly_restored` or `released`. A state reached by a caller's report reads `applied (N caller-reported)` in `list` and `show`: the daemon read nothing back for those actions.
 
-#### Exit codes
+### Exit codes
 
 | Code | `plan` | `apply` | `verify` | `restore` | `show`, `list` |
 | --- | --- | --- | --- | --- | --- |
 | 0 | The draft was written | Every planned action was applied, and no channel that held the subject was left not reached | Never | Every action was restored byte-identical or reported restored | Printed |
 | 2 | | | The subject was found on a tested route | | |
 | 3 | | An action was skipped, failed or awaits a caller's report, or a channel holds the subject and was not reached | Everything else that ran | An action was not restored | |
-| 64 | Usage error; no marker; a subject over a limit; recovery not chosen | Usage error; unknown or already applied draft | Usage error; markers missing for a `--no-recovery` withholding | Usage error; a `--no-recovery` withholding; nothing to restore | Usage error; `--content` not allowed; `lineage` |
+| 64 | Usage error; no marker; a subject over a limit; recovery not chosen | Usage error; unknown or already applied draft; the plan changed since `--expect-plan`; a digest required and not given; an operation id reused for another draft | Usage error; markers missing for a `--no-recovery` withholding | Usage error; a `--no-recovery` withholding; nothing to restore | Usage error; `--content` not allowed; `lineage` |
 | 1 | Internal error, or withsay is not initialised here | The same; the journal says how far it got | The same | The same | The same |
 
 Exit 0 never means a result about the subject. It means the command did what its row says.
 
-#### A worked session
+### A worked session
 
 Two notes state a discount, and a third copy sits in `archive/`, which the plan is not given. The output below is real; the twelve-line list of things never reached is shortened to a marker.
 
@@ -301,7 +408,7 @@ restored 2 of 2
 
 (Receipt ids and times in the excerpts come from separate runs of the same session, so they do not run on from one another.) The runnable version, with `cmp` after the restore, a `--no-recovery` withholding and an `apply --resume` after a simulated crash, is [`examples/unlearn-cli`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-cli).
 
-### `withsay lineage [SUBJECT]`
+## `withsay lineage`
 
 Draws what the ledger recorded about one subject, in the order it was recorded. It is a read-only report: it appends no receipt, takes no ledger lock, contacts nothing and writes nothing under `.withsay/` except what opening the ledger already does (it brings `index.sqlite` up to date, as `trace` and `check` do). With `--signed-only` the index is not opened at all.
 
@@ -320,23 +427,110 @@ A withholding is drawn left to right: the origin (the source version it names, w
 - Output goes to `withsay-lineage-<subject>.<ext>` in the current directory, or to `--out`; `--out -` writes the document to stdout. It never overwrites: an existing file exits 64 before any work. A summary (subject, status, counts, what was folded, the verification state) is printed on stderr first.
 - `--signed-only` reads the log only, so no `local` node appears. `--no-verify` skips signature and chain verification and every chain state is drawn as `not_run`. `--key` names trusted public keys (default: the local key).
 - `--since` leaves out receipts of the subject dated before that day (UTC); one `boundary` node counts them. `--session` narrows the overview only. `--max-nodes` (50 to 2000, default 400) caps the drawn nodes; what exceeds it is folded into counted `aggregate` nodes, and the command exits 64 if what cannot be folded already exceeds the cap.
-- `--redact` draws kinds, standings, counts and hashes only, and is forced when `privacy.store_excerpts` is false. See Privacy and security.
-- `--bundle DIR` writes the evidence bundle for a subject (the directory must not exist): the document in both forms, the exact log line of every signed evidence item, an inclusion proof for each in the newest checkpoint, and the local rows marked unsigned. `--check-bundle DIR` re-checks one offline in four steps (signatures, inclusion, citations, a rebuild of the document) and prints which fields it carries without re-checking them. A redacted bundle holds no receipts, and only the inclusion step runs.
+- `--redact` draws kinds, standings, counts and hashes only, and is forced when `privacy.store_excerpts` is false. See [privacy and security](privacy-security.md).
+- `--bundle DIR` writes the evidence bundle for a subject (the directory must not exist): the document in both forms, the exact log line of every signed evidence item, an inclusion proof for each in the newest checkpoint, and the local rows marked unsigned. `--check-bundle DIR` re-checks one offline in four steps (signatures, inclusion, citations, a rebuild of the document) and prints which fields it carries without re-checking them. A redacted bundle holds no receipts, so steps 1, 3 and 4 are skipped and only the inclusion step runs. *Amended 2026-12-12.* The check says who it trusted:
+
+  - With one or more `--key`, those keys are the trust root and the result can be `holds`. Without one, it uses the keys the bundle's own `proofs.json` lists, prints `keys taken from the bundle: not independently trusted`, and ends `signer_unconfirmed` with exit 0: whoever made the bundle chose those keys, so the check cannot tell who signed.
+  - `--require-key` refuses to run without a `--key` (exit 64, nothing else printed). Use it where a bundle's own keys must never be the trust root.
+  - `--json` prints one object and nothing else on stdout: `bundle`, `verified_at`, `trust` (`source` is `caller` or `bundle`, `independent`, `key_ids`), `checkpoint` (`origin`, `size`, `root`, or null), `steps` (one `{n, name, status, detail}` per step, with `status` `ok`, `failed` or `skipped`), `uncovered_tail` (indexes of cited receipts after the checkpoint, which have no inclusion proof), `carried` and `result` (`holds`, `failed` or `signer_unconfirmed`). A step that did not run is `skipped`, never `ok`: read `steps`, not `result` alone.
+  - The check does not follow a key rotation from a key you give it. List every key that signed a cited receipt. Fixtures for an own-key bundle, rotation, a retired key, a redacted bundle, a changed byte and a missing proof are in `spec/lineage/bundles/`.
 - `--open` starts the platform opener on the written HTML file and ignores its failure.
 
-With `--check-bundle`, the keys are the ones you give with `--key`; without any, the check uses the bundle's own keys, prints that they are not independently trusted, and ends `signer_unconfirmed` (exit 0). `--require-key` refuses to run without a `--key` (exit 64). `--json` prints the trust root, the checkpoint, one entry per step (`ok`, `failed` or `skipped`), the uncovered tail and the result. See `spec/lineage/bundles/README.md`.
-
-Exit 0: the document was written; it decides nothing about the subject. Exit 4: the document was written and verification of the ledger failed (the failure is drawn). Exit 64: a usage error, an unknown or ambiguous subject, an output that exists, or a cap that cannot be met. With `--check-bundle`, exit 0 means every step that ran holds and 4 means a step failed. Exit 1: an internal error, or withsay is not initialised here. There is no exit 2 or 3. The same ledger and options give the same bytes.
+Exit 0: the document was written; it decides nothing about the subject. Exit 4: the document was written and verification of the ledger failed (the failure is drawn). Exit 64: a usage error, an unknown or ambiguous subject, an output that exists, or a cap that cannot be met. With `--check-bundle`, exit 0 means every step that ran holds (including `signer_unconfirmed`) and 4 means a step failed; exit 64 also covers `--require-key` with no `--key`. Exit 1: an internal error, or withsay is not initialised here. There is no exit 2 or 3. The same ledger and options give the same bytes.
 
 ## Exit codes
 
 | Code | Meaning |
 | --- | --- |
 | 0 | Success; in `check`, every claim verified (also when no claim was found) |
-| 1 | Internal error; `init` with an unparseable settings file; `strike --undo` with places not restored |
+| 1 | Internal error; `init` with an unparseable settings file; `serve` not initialised or already running; `strike --undo` with places not restored |
 | 2 | At least one claim contradicted (CLI mode only); in `revocation-check` and `unlearn verify`, the withdrawn source was found |
 | 3 | No contradiction, at least one claim unverifiable; `revocation-check` and `unlearn verify` end here whenever nothing was found; `unlearn apply` and `unlearn restore` end here when an action was not carried out |
 | 4 | Ledger or signature verification failed, or no trusted key; in `lineage`, the document was written and verification failed, or a `--check-bundle` step failed |
 | 64 | Usage error; `init` outside a repository; a flag not available in this version (`--embeddings`) |
 
-Hook mode (`withsay hook …` and `withsay errata --inject …`) always exits 0 and speaks through JSON, because a non-zero exit means different things in each harness. A usage error there also prints `{}` and exits 0. The single exception is `withsay hook claude-code stop --slow`, which exits 2 on a contradiction so Claude Code wakes the agent.
+In hook mode (`withsay hook …` and `withsay errata --inject …`) the process always exits 0 and speaks through JSON, because a non-zero exit means different things in each harness. The single exception is `withsay hook claude-code stop --slow`, which exits 2 on a contradiction so Claude Code wakes the agent.
+
+## Configuration
+
+Settings are applied in this order, later layers winning: built-in defaults; system (`$WITHSAY_SYSTEM_CONFIG`, else `/etc/withsay/config.toml`); user (`config.toml` in the user config directory); repository (`.withsay/config.toml`, **tighten-only**); `WITHSAY_*` environment variables; flags. A SHA-256 of the effective configuration (all layers except flags) is signed into every checkpoint, so a later change of policy is visible in the ledger.
+
+```toml
+profile = "standard"               # standard | strict: see Defaults profile below
+
+[policy]
+strike = "propose"                 # propose | auto | off
+block_stop_on = ["CONTRADICTED"]   # verdicts that keep the agent working
+withheld = "block"                 # block | report | off: what the guard does with an answer that repeats withheld content
+
+[probes.test]
+command = "cargo test"             # default: unset; test.pass is then UNVERIFIABLE
+timeout_s = 300
+network = false
+allow_unsandboxed = false
+format = "junit"                   # junit | jest | go | libtest
+report = "target/junit.xml"        # junit only; relative to the test worktree
+
+[probes.github]
+token_cmd = "gh auth token"        # default: unset
+
+[trace]
+paths = ["CLAUDE.md", "AGENTS.md"]
+
+[ledger]
+anchor = "none"                    # none | git-remote | rekor (rekor: user config only)
+
+[privacy]
+store_excerpts = true
+excerpt_max = 160
+redact = ["secrets", "emails"]
+
+[unlearn]
+vault_key_env = "WITHSAY_VAULT_KEY"   # user config only; default: unset (vault records are not encrypted)
+```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `profile` | `standard` | `standard` or `strict`. `strict` turns on `policy.unlearn.require_plan_digest` in the daemon and makes the Python and TypeScript clients default `on_incomplete` to `stop`. A repository can raise `standard` to `strict`, never lower it. See [Defaults profile](#defaults-profile) |
+| `policy.strike` | `propose` | `propose` shows strikes and waits; `auto` applies them; `off` refuses to strike |
+| `policy.block_stop_on` | `["CONTRADICTED"]` | Verdicts that make the stop hook keep the agent working |
+| `probes.test.command` | unset | Shell command for the test re-run; without it `test.pass` has no probe |
+| `probes.test.timeout_s` | `300` | Test re-run timeout in seconds |
+| `probes.test.network` | `false` | Allow network inside the sandbox |
+| `probes.test.allow_unsandboxed` | `false` | Run the test command without a sandbox where none exists |
+| `probes.test.format` | `junit` | `junit` (the `report` file), `jest` (stdout JSON), `go` (`go test -json`), `libtest` (libtest JSON) |
+| `probes.test.report` | unset | JUnit report path, relative to the worktree; required for `junit` |
+| `probes.github.token_cmd` | unset | Command that prints a GitHub token. Lookup order: `$GITHUB_TOKEN`, this command, `gh auth token`; none means unauthenticated requests |
+| `policy.withheld` | `block` | What the output guard does when an answer repeats content a withholding names: `block` sends it back, `report` records it only, `off` does nothing. A repository can only move it towards `block` |
+| `unlearn.vault_key_env` | unset | The name of an environment variable holding 64 hex characters. When set, vault records are sealed with XChaCha20-Poly1305. Read from the user config only; a repository value is ignored with a warning |
+| `trace.paths` | `["CLAUDE.md", "AGENTS.md"]` | Extra files for trace; `*` matches within a path segment, `**` across segments |
+| `ledger.anchor` | `none` | Checkpoint anchoring: `none`, `git-remote` or `rekor` |
+| `ledger.anchor_remote` | `origin` | The git remote anchors are pushed to and read from |
+| `ledger.rekor_url` | unset | Rekor v2 base URL; no default. (u) The SHA-512 digest with `PKIX_ED25519_PH`, and acceptance by the public Rekor instance, are not confirmed against a real Rekor. |
+| `ledger.rekor_key` | unset | Rekor's log public key (base64, or a path), to check Rekor's checkpoint signature |
+| `privacy.store_excerpts` | `true` | Store a short excerpt of each claim; `false` stores only its hash |
+| `privacy.excerpt_max` | `160` | Maximum excerpt length in characters |
+| `privacy.redact` | `["secrets", "emails"]` | Patterns that replace an excerpt with its hash |
+
+### Defaults profile
+
+`profile` is `standard` or `strict`. `standard` is the default, and it is what the daemon and the clients did before the setting existed. The setting is read from the system and user config files and from `WITHSAY_PROFILE`. A repository's `.withsay/config.toml` may raise `standard` to `strict` and never lower it; the environment is a later layer than the repository, so it can set either value. An unknown value is an error.
+
+`strict` has two effects, and no others:
+
+- In the daemon, `policy.unlearn.require_plan_digest` is on, so an apply without `expected_plan_sha256` is refused with `invalid_state`.
+- `health` reports `profile: "strict"` (the member is additive; a daemon that predates it sends none). The Python and TypeScript clients read it once per connection and, when the caller gave no `on_incomplete` (`onIncomplete`), use `"stop"` instead of `"proceed"`. An explicit argument always wins, and a client that cannot read `health` or finds no `profile` treats the daemon as `standard`.
+
+No default was changed by adding the profile: with nothing set, `profile` is `standard`, `require_plan_digest` is off and `on_incomplete` is `"proceed"`. Whether `strict` becomes the default is the owner's decision (O14). The change is one line: `DEFAULT_PROFILE` in `crates/withsay-core/src/config.rs`, from `Profile::Standard` to `Profile::Strict`. The tests that pin the `standard` defaults and the pages that state them would then need the same edit.
+
+### The repository layer can only tighten
+
+An agent can edit files in the repository, so `.withsay/config.toml` cannot switch withsay off or weaken it. For example: `profile` there can only raise `standard` to `strict`; `policy.strike` there can only turn `auto` into `propose`; `policy.block_stop_on`, `trace.paths` and `privacy.redact` are added to the base lists; `probes.test.network` and `privacy.store_excerpts` can only be switched off; `probes.test.allow_unsandboxed` and `probes.github.token_cmd` (which is executed) are ignored; `ledger.anchor` can be raised to `git-remote` but not to `rekor`, and `ledger.anchor_remote`, `ledger.rekor_url` and `ledger.rekor_key` are ignored. Every ignored repository value produces a warning.
+
+Residual risk: when no test command is set at user or system level, a repository can set one, including one that always succeeds. The command is recorded in every test receipt and the config hash in every checkpoint. Set `probes.test.command` at user level to close this.
+
+### Environment variables
+
+Each key can be set as `WITHSAY_<SECTION>_<KEY>`, upper-cased with `.` replaced by `_`, for example `WITHSAY_POLICY_STRIKE` or `WITHSAY_PROBES_TEST_COMMAND`. Booleans are `true` or `false`; lists are comma-separated. An invalid value is an error.
+
+Path variables: `WITHSAY_HOME`, `WITHSAY_KEY_DIR`, `WITHSAY_ROOT`, `WITHSAY_SYSTEM_CONFIG`, `XDG_CONFIG_HOME`, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`. `WITHSAY_GITHUB_API` overrides the GitHub API base URL. Clients read `WITHSAY_SERVE`, the path to a running daemon's `serve.json`.

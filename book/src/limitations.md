@@ -1,65 +1,90 @@
-# Limitations and flagged risks
+<!-- Written by book/sync.py from site/content/docs/limitations.mdx; edit that file. -->
+# Know what remains unverified
 
-This chapter lists what is known not to work, not to exist yet, or not to be confirmed. It is kept with the design and changes when the design does.
+withsay is pre-release. Limits are grouped by claim, integration and storage route.
 
-## Not available in v0.1–v0.3
+## Limits by claim
 
-| Item | State |
-| --- | --- |
-| Revocation checks (v0.9 pilot) | Look for a withdrawn source in what the caller supplied for the routes it tests. Literal copies and version-tagged items only: no paraphrases, embeddings, store reads, caches, logs, backups or model weights. A not-observed answer is UNVERIFIABLE, never a pass, and lists the routes not tested. Known scanner misses are listed in the spec §6.5. Duplicate request keys are refused only by the CLI command, not by the daemon op. |
-| Rekor anchoring (`ledger.anchor = "rekor"`) | Tested only against a local fake Rekor. (u) The SHA-512 digest with `PKIX_ED25519_PH`, and acceptance by the public Rekor instance, are not confirmed against a real Rekor. Rekor's checkpoint signature is checked only with `ledger.rekor_key`, and only for an Ed25519 log key. |
-| Source grounding: a Markdown table with a blank cell | Not counted (a blank cell may be text wrapped from the row above). A wrap that fills every cell of the next row still counts as two rows. |
-| Upgrading with `ledger.anchor` already set | Until v0.8, `init --anchor git-remote` stored a value that did nothing. From v0.8 that value is live: the next Stop that records something pushes `refs/withsay/checkpoints` to the remote. Set `anchor = "none"` to keep the old behaviour. |
-| `trace --embeddings`, paraphrase matching | Exit 64; `trace.embeddings` is parsed and unused |
-| Tracing claims in code comments | Deferred; it needs a parser this version does not include |
-| Content checks on `file.write` | Not implemented; the probe compares hashes only |
-| Probes for `pkg.publish`, `deploy.live`, `task.done` | None built in; `UNVERIFIABLE` unless you add a custom probe |
-| OS keychain, SSH-key signing, a key rotation command | Deferred; the key is a 0600 file |
-| Lineage between copies of a claim (`derived_from`) | Always empty through v0.3 |
-| `TaskCompleted` and `PreCompact` hooks | Installed, but no-ops through v0.3 |
-| Native Linux sandbox without `bwrap`; Windows sandbox | Not implemented; the test re-run refuses unless unsandboxed runs are allowed |
-| Release binaries, `cargo install withsay`, package managers | None yet; install from source |
-| MCP proxy, OpenTelemetry events | v0.4, not started |
-| `withsay watch` on Windows | Ctrl-C ends it with the console's exit code, not 0; signal handling is Unix only |
+### Known false-contradiction risk
 
-## Known false-contradiction risk
+- **"All tests pass" is CONTRADICTED and nothing failed.** A skipped or permanently ignored test (Rust `#[ignore]`) contradicts every claim with "all", as designed. Action: claim "tests pass", VERIFIED with the skip count. Evidence needed: none, this is the rule.
+- **CONTRADICTED for a call that was made.** An OpenTelemetry export vouched `"full"` that is missing calls (a sampled-out span) can contradict wrongly. Without a vouch, ingest never contradicts. Action: Vouch `"full"` only for an unsampled export. Evidence needed: Proof that the export holds every call.
 
-**Skipped tests and "all".** A claim that "all tests pass" is `CONTRADICTED` when any test was skipped, as designed. A suite with tests that are permanently ignored (for example Rust `#[ignore]`) will contradict every "all tests pass" claim. A claim without "all" ("tests pass") is `VERIFIED` with the skip count.
+### Tier 0 is not the world
 
-## Harness facts
+- **VERIFIED, and nothing changed.** Tier 0 means consistent with the run's own tool calls. A tool that reports success falsely still passes. Action: Confirm actions that matter in the system of record. Evidence needed: A read by something other than the tool.
+- **A claimed write that was never made is UNVERIFIABLE through the MCP proxy.** The proxy cannot see the agent's other tools. Action: Use a framework adapter. Evidence needed: A trace of every call.
+- **VERIFIED for `A-17` after a call on `A-170` whose result mentions `A-17`.** Without `id_arg`, the call's result may name the id as well as its arguments: creation tools return it only there. Action: Set `id_arg` in the tool's [contract](https://withsay.ai/docs/concepts/verdicts/#tool-contracts); that argument alone is then read. Evidence needed: The id in a declared argument.
+- **VERIFIED for `A-17` proved only by an `a-17` call.** The daemon reads ids without regard to case, on purpose, so `witness` and `run_verified` accept it. Action: If case tells two records apart, compare the call's id yourself. Protected delivery is to hold it as `target_ambiguous` when both forms are in the trace; that is not in the released core yet. Evidence needed: A byte-equal id in the call.
 
-Checked against the Claude Code hooks reference on 2026-12-10:
-
-- The background `--slow` handler has a timeout (600 s by default). A `probes.test.timeout_s` above about 570 s needs an explicit `timeout` on that handler.
-- Async hooks are killed at teardown in `claude -p`; the background rewake works only in interactive sessions.
-- `SessionStart` also fires with source `clear` and `fork`, which the hook matcher omits. No errata are injected and no snapshot is taken there, so `file.write` and `git.commit` claims in such sessions are `UNVERIFIABLE`.
-- A run that ends in structured output cannot be kept working by a block. The block is ignored; the erratum is injected at the next session start.
-- On Claude Code 2.1.271 and later, a subagent's last message may be only its closing text, so `SubagentStop` sees fewer claims.
-- The `PostToolUse` refusal [v0.3] cannot prevent a write; it adds the reason beside the tool result after the write has happened.
-
-Not confirmed:
-
-- Codex hook event names and `Stop` input fields. [v0.3]
-- OpenCode event shapes, and whether an idle handler can read the last assistant message. [v0.3]
-- Hook support in Cursor, Gemini CLI, Copilot CLI and other harnesses.
-
-## Lineage
+### Lineage
 
 - A lineage draws what one ledger recorded. Whether a hook sent an answer back, whether an erratum was shown to a later session, whether a write-back was refused and what a memory store holds now leave no record in the ledger, so they are drawn as gaps labelled "not recorded", never as events.
 - Local evidence (`occurrence` and `strike` rows of `index.sqlite`) is unsigned and is rewritten by every re-trace. `--signed-only` keeps it out of the picture.
 - `seen again` and `checked against` join on equal hashes. The first can join unrelated sessions that wrote the same text; the second cannot see a document that changed by one byte.
 - Verification state is a snapshot taken when the file was written. Anchoring to a git remote is not checked by this command, and the Rekor result is read from local files only.
 - A subject document draws at most 400 nodes by default (2,000 at most) and 2,000 evidence rows. What exceeds that is folded into counted nodes; a CONTRADICTED verdict, a leak, an erratum, an act, a gap and the summary are never folded.
-- `--check-bundle` re-checks signatures, inclusion, citations and a rebuild from the receipts the bundle holds, against the keys you give it. With only the bundle's own keys the result is `signer_unconfirmed`, not `holds`, because whoever made the bundle chose them; `--require-key` refuses that case. It follows no key rotation from a key you give it.
+- `--check-bundle` re-checks signatures, inclusion, citations and a rebuild from the receipts the bundle holds, against the keys you give it. With only the bundle's own keys the result is `signer_unconfirmed`, not `holds`, because whoever made the bundle chose them; `--require-key` refuses that case. It follows no key rotation from a key you give it: list every key that signed a cited receipt.
 - `--check-bundle` does not re-check the whole-log fields (`input.entries`, the log and checkpoint hashes, `ledger`, each evidence `chain`, `seq`, aggregate and boundary nodes, the count of other versions of a source name), and it prints that list every time.
 - A log line this version cannot decode (for instance a claim type from a newer version) is drawn as an unreadable evidence row, not skipped.
 - It is a picture of one ledger. It says nothing about other ledger roots, machines or tenants, and it does not say a system, a tenant or an answer is fine.
 
-## Withholding a subject
+## Limits by integration
+
+### Claude Code facts
+
+- **A long test probe is cut off.** The background `--slow` handler stops at 600 s. Action: Above a `probes.test.timeout_s` of about 570 s, set `timeout` on the handler. Evidence needed: A run that finishes at that length.
+- **No rewake in `claude -p`.** Async hooks are killed at teardown. Action: Use an interactive session for background checks. Evidence needed: A rewake seen in print mode.
+- **`file.write` and `git.commit` are UNVERIFIABLE after `clear` or `fork`.** The hook matcher omits those `SessionStart` sources: no errata, no snapshot. Action: Start a new session before work you need checked. Evidence needed: A snapshot taken for those sources.
+- **A blocked structured-output run does not continue.** The block is ignored; the erratum arrives at the next session start. Action: Check `withsay errata --list` before using the output. Evidence needed: A block that such a run obeys.
+- **`SubagentStop` sees fewer claims.** A subagent's last message may be only its closing text. Action: Have the parent state the result itself. Evidence needed: The full message in the hook input.
+- **The write happened although `PostToolUse` refused it.** The refusal only adds the reason beside the result. Action: Gate the write before it runs. Evidence needed: None: the hook runs after the tool.
+
+### Per integration
+
+- **[Claude Agent SDK](https://withsay.ai/docs/frameworks/claude-agent-sdk/#withholding-a-subject): `withhold_context=True` raises `ValueError`.** No hook can rewrite the context a live session holds. Action: Restart the sessions the plan names. Evidence needed: A hook that rewrites context.
+- **[OpenAI Agents SDK](https://withsay.ai/docs/frameworks/openai-agents/#withholding-a-subject): a tool result keeps the subject.** No tool result is rewritten; `withhold_context` is an option of `run_verified` only. Action: Pass `withhold_context=True` to `run_verified` for model inputs. Evidence needed: A tool-result rewrite.
+- **[Deep Agents](https://withsay.ai/docs/frameworks/langchain/#withholding-a-subject): a sub-agent is not guarded.** It does not inherit its parent's middleware. Action: Give each sub-agent its own. Evidence needed: Inherited middleware.
+- **[Mem0](https://withsay.ai/docs/memory/mem0/#withholding-a-subject): old text survives.** `history` rows keep the replaced text, including after a delete, and an OSS restore leaves `withsay_withheld` set to null. `reprobe` never claims a route is complete. Action: Treat the history table as holding the subject. Evidence needed: A run against a real Mem0 store.
+- **[MCP proxy](https://withsay.ai/docs/frameworks/mcp/#withholding-a-subject) and [OpenTelemetry](https://withsay.ai/docs/frameworks/opentelemetry/#withholding-a-subject): other content passes.** `--withhold` covers text results of `tools/call` only; an `--otel-file` is found and never edited. Action: Handle other parts and the file yourself. Evidence needed: Coverage of other result parts.
+
+### Not confirmed
+
+Until a run against the real product is recorded for an item, treat it as unsupported and check its work with `withsay check`.
+
+- Codex hook event names and `Stop` input fields. `withsay init --harness codex` writes `.codex/hooks.json` from an unconfirmed design; Codex runs a new or changed hook only after you trust it in `/hooks`.
+- OpenCode event shapes, and whether an idle handler can read the last assistant message. The shim is `plugins/opencode/withsay.ts`. OpenCode cannot be kept working by a hook, so a contradiction there never blocks.
+- Hook support in Cursor, Gemini CLI, Copilot CLI, Amp, Aider, Cline and Goose: not supported and not planned before v1.0. `withsay check` works with any agent's text from your shell.
+- The pgvector connector has not run against a hosted or production PostgreSQL. From the next release a suite runs it on a local PostgreSQL 16 with a stand-in daemon.
+
+### Protected delivery
+
+*Added 2026-12-12; unreleased.* [`run_protected`](https://withsay.ai/docs/frameworks/openai-agents/#protected-delivery) (OpenAI Agents adapters) does not cover the cases below.
+
+- A write tool with no contract: it is treated as a read.
+- Hosted tools, handoffs and streaming.
+- Durable idempotency: the operation id is not stored, and nothing stops your code from running an operation twice.
+- An action performed in an earlier run of the same conversation: it must be performed again or confirmed by your code.
+- A tool result longer than 4,096 characters: the answer is held, because the `done` condition cannot be read.
+- A tool that reports success falsely.
+- A result about another record. The `done` condition is read without checking that the result describes the record claimed, so a call for one order whose result says another is cancelled counts as proof for the first.
+- A later return that is not done. It does not revoke an earlier success of the same tool on the same record.
+- Targets and tool names the daemon reads as one: two targets of a tool that differ only in case, punctuation or characters outside ASCII are refused, as is a target with no ASCII letter or digit, two tool names that differ only that way or by an `mcp__<server>__` prefix, and a tool named that way over a contracted one.
+- In TypeScript, the calls of a run that fails or stops for an approval before its check are not added to the session's trace, which then reports partial coverage.
+
+`run_verified` is unchanged: an UNVERIFIABLE answer is released. In each case above, confirm the operation in the system of record before you tell anyone it happened; lifting a limit needs a test that shows the case held or confirmed.
+
+## Limits by storage route
+
+- **A withdrawn fact comes back in other words.** Only literal copies, tagged items and declared derivatives are reached. Action: Run `verify` on each route; read `not_observed` as unknown. Evidence needed: a matcher of meaning; none is built.
+- **Another writer's edit is lost.** A LangGraph `BaseStore` has no conditional write. Action: Pass `compare_and_set`, or set `require_conditional=True`. Evidence needed: A conditional write in the store.
+- **A correction recorded during a write is missed.** A correction recorded between a write's check and its recheck (`on_incomplete="stop"`) is found at the next strike or scan, not by the recheck. Action: Run `strike(apply=True)` again after concurrent corrections. Evidence needed: A recheck that also reads corrections.
+
+### Withholding a subject
 
 Withsay cannot make a model forget. `withsay unlearn` withholds a subject from the channels you show it, checks answers for it, and keeps a record. A model that was trained or fine-tuned on the subject, a provider's logs and caches, a paraphrase nobody tagged, and a copy on a channel you did not give are not reached. A result of `not_observed` is not evidence of absence.
 
-### Never reached
+#### Never reached
 
 `plan`, `apply` and `show` print this list, and the receipts of a withholding carry it. It is the same text in Rust, Python and TypeScript.
 
@@ -78,7 +103,7 @@ Withsay cannot make a model forget. `withsay unlearn` withholds a subject from t
 
 `verify` also prints the fixed list of its own revocation check (nine lines: direct store reads that bypass the tested route, vector similarity, derivatives without a version tag, caches, logs, backups, model weights, other tenants and namespaces, delayed jobs and exports).
 
-### What the guard misses
+#### What the guard misses
 
 The guard matches the words of a marker, not their meaning. These misses are documented and pinned as cases in `spec/conformance/unlearn/guard.json`, each marked as a miss:
 
@@ -96,7 +121,7 @@ These are the same limits as `revocation-check`, which the guard shares (the sca
 
 Where the guard looks is also limited. It sees the answer sent to the gate, the last assistant message of a Stop or SubagentStop hook, the text about to be stored through a connector or the post-write hook, and, when you turn it on, the texts of a model request or a tool result. It does not see tokens already streamed to a user, the answers of a run with no gate, text a tool wrote, earlier turns, a write that goes around the connector and the hook, binary and image parts, or a provider's cache of an earlier request.
 
-### What the command reaches and does not
+#### What the command reaches and does not
 
 - It acts on literal copies, tagged items and declared derivatives. It does not find paraphrases, translations, embeddings elsewhere, or anything a model absorbed.
 - It changes no model. A model that knows the subject from training, fine-tuning or an earlier context can still state it, and the output guard sees that only when the words match.
@@ -109,24 +134,17 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 - The salt is one file in the key directory. Without it, older withholdings cannot be guarded or planned against. With it and a receipt, a short marker can be guessed.
 - One plan request carries at most 2,000 items and 4 MiB of text per channel. A larger scope is planned in several calls, and a scope you sample is a sample, not a census. A scan cut by a limit is marked truncated, and its absence decides nothing.
 - Apply is not atomic across channels. A crash leaves a journal and the state `partly_applied`.
+- Restart behaviour has a test suite, not a proof. `crates/withsay-cli/tests/unlearn_replay.rs` pins the six restart faults it found, all fixed. One window is open: a report of a skipped or failed result cut between the manifest write and the meta write can sign one extra receipt on resume. A longer harness (`restart_gate.rs`, run nightly by `restart-gate.yml`) failed 72 of 1,000 sequences in one local run with seed 1, all with the ledger put back behind the vault, as a restore from an older copy would; the same run with kills alone (`FAULTS=0`) failed none. It is not a release gate that has been met, and does not cover the delivery report, a process stopped inside a write or a half-written ledger line.
 - Restore is refused where a channel changed since apply, and where a store rewrote the placeholder (a Mem0 consolidation). After `mode="delete"` it returns a new id on stores that assign ids.
 - A common marker makes the guard send back many answers. Markers under 12 folded characters are refused; `restore --release-only` is the way out of the rest.
 - The guard adds work to every witnessed answer and every Stop hook. A hook fails open when the daemon is down, unless the adapter is built with `strict=True`. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`.
 - A ledger that holds one of these receipts cannot be verified by a withsay older than this version.
 
-### Per integration
-
-- Claude Agent SDK: no hook can rewrite the context a live session holds, so `withhold_context=True` raises `ValueError`.
-- OpenAI Agents SDK: no tool result is rewritten; `withhold_context` is an option of `run_verified` only.
-- Deep Agents: a sub-agent does not inherit its parent's middleware; each one needs its own.
-- Mem0: `history` rows keep the replaced text, and an OSS restore leaves `withsay_withheld` set to null. `reprobe` never claims a route is complete.
-- MCP and OpenTelemetry: `--withhold` covers text results of `tools/call` only; an `--otel-file` is found and never edited.
-
-## Version checks, protected delivery, conditional writes and session state
+### Version checks, protected delivery, conditional writes and session state
 
 *Added 2026-12-12; unreleased.*
 
-### Source versions
+#### Source versions
 
 - A withheld `source_version` is refused only by the LangGraph Store `put`, the pgvector `insert` and Mem0's `add`. A writer that goes around them is not checked, and a derivative without a tag or a marker is not found. Graphiti is not checked for tags.
 - The match is literal and covers the whole ledger root. No scope is compared.
@@ -135,59 +153,58 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 - No policy revision is returned with a check.
 - The first run of a newer binary on an existing root rebuilds `index.sqlite` once from the log, which takes longer on a large ledger. Declarations appended afterwards by an older binary have no tag entries until the index is rebuilt.
 
-### Protected delivery
-
-`run_protected` (OpenAI Agents adapters) does not cover:
-
-- A write tool with no contract: it is treated as a read.
-- Hosted tools, handoffs and streaming.
-- Durable idempotency: the operation id is not stored, and nothing stops your code from running an operation twice.
-- An action performed in an earlier run of the same conversation: it must be performed again or confirmed by your code.
-- A tool result longer than 4,096 characters: the answer is held, because the `done` condition cannot be read.
-- A tool that reports success falsely.
-- A result about another record. The `done` condition is read without checking that the result describes the record claimed, so a call for one order whose result says another is cancelled counts as proof for the first.
-- A later return that is not done. It does not revoke an earlier success of the same tool on the same record.
-- Targets and tool names the daemon reads as one: two targets of a tool that differ only in case, punctuation or characters outside ASCII are refused, as is a target with no ASCII letter or digit, two tool names that differ only that way or by an `mcp__<server>__` prefix, and a tool named that way over a contracted one.
-- In TypeScript, the calls of a run that fails or stops for an approval before its check are not added to the session's trace, which then reports partial coverage.
-
-`run_verified` is unchanged: an UNVERIFIABLE answer is released.
-
-### Overlapping writers
+#### Overlapping writers
 
 - A LangGraph `BaseStore` has no conditional write. Without a `compare_and_set` of your own, the connector either refuses to mutate (`require_conditional=True`) or keeps a window between read and write in which another writer's edit can be lost. A writer that goes around your `compare_and_set` is not excluded.
 - Mem0 and Graphiti have no conditional write here.
 - The pgvector predicates have not been run against PostgreSQL. On plain sqlite, `CAST(x AS jsonb)` is not a JSON cast, so the metadata predicate compares nothing.
 
-### Session state
+#### Session state
 
 A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial coverage. More than 1,024 session labels evicts the least recently used. A label that comes back after that reports partial coverage, so a false claim in it is no longer contradicted. Evicted labels are remembered approximately: a new label is taken for an evicted one about 1% of the time after 100,000 evictions, and about half the time after 480,000.
 
+## Not available yet
+
+| Item | State |
+| --- | --- |
+| Release binaries, `cargo install withsay`, PyPI and npm packages | None. Install from source. |
+| `withsay watch` on Windows | Ctrl-C ends it with the console's exit code, not 0; signal handling is Unix only |
+| Revocation checks (v0.9 pilot) | Look for a withdrawn source in what the caller supplied for the routes it tests. Literal copies and version-tagged items only: no paraphrases, embeddings, store reads, caches, logs, backups or model weights. A not-observed answer is UNVERIFIABLE, never a pass, and lists the routes not tested. Known scanner misses are listed in the spec §6.5. Duplicate request keys are refused only by the CLI command, not by the daemon op. |
+| Rekor anchoring (`ledger.anchor = "rekor"`) | Tested only against a local fake Rekor. (u) The SHA-512 digest with `PKIX_ED25519_PH`, and acceptance by the public Rekor instance, are not confirmed against a real Rekor. Rekor's checkpoint signature is checked only with `ledger.rekor_key`, and only for an Ed25519 log key. |
+| Source grounding: a Markdown table with a blank cell | Not counted (a blank cell may be text wrapped from the row above). A wrap that fills every cell of the next row still counts as two rows. |
+| Upgrading with `ledger.anchor` already set | Until v0.8, `init --anchor git-remote` stored a value that did nothing. From v0.8 that value is live: the next Stop that records something pushes `refs/withsay/checkpoints` to the remote. Set `anchor = "none"` to keep the old behaviour. |
+| `trace --embeddings`, paraphrase matching | Exit 64; `trace.embeddings` is parsed and unused |
+| Tracing claims in code comments | Not implemented |
+| Content checks on `file.write` | Not implemented; the probe compares hashes only |
+| Probes for `pkg.publish`, `deploy.live`, `task.done` | None built in; UNVERIFIABLE unless you add a [custom probe](https://withsay.ai/docs/concepts/verdicts/#custom-probes) |
+| OS keychain, SSH-key signing, a key rotation command | Not implemented; the key is a 0600 file |
+| `TaskCompleted` and `PreCompact` hooks | Installed, but no-ops |
+| A Linux sandbox without `bwrap`; a Windows sandbox | Not implemented; the test re-run refuses unless unsandboxed runs are allowed |
+| A TypeScript adapter for Google ADK | None |
+| Memory connectors for TypeScript stores other than Mem0 | None |
+| Tenants sharing a ledger root; a lost connector write reply; two holds on one text | Use one root per tenant; do not retry; do not restore a text the other hold covers. Each is under manual review until design §21 is built |
+
 ## What the December 2026 review covered and did not
 
-An engineering review of 12 December 2026 raised 36 findings; the response is `docs/design/review-response.md`.
+An engineering review of 12 December 2026 raised 36 findings. This repository's response to it is `docs/design/review-response.md`. What the work behind these pages did and did not cover:
 
-- **Not run against live providers.** No finding about a memory connector was run against a persistent or hosted store; the one real store used is LangGraph's `InMemoryStore`. Every connector behaviour (undo with several corrections, restore with metadata edited during a hold, `on_incomplete`, the recheck version tag) was shown on in-memory doubles. A live-provider matrix is an owner action and is not done.
-- **No independent cryptographic audit** of the receipt and bundle formats. A check inside this repository is not one.
+- **Not run against live providers.** No finding about a memory connector was run against a persistent or hosted store; the one real store used is LangGraph's `InMemoryStore`. Mem0 (open source and platform), other LangGraph stores, Graphiti with a graph database and pgvector on PostgreSQL were not used. Every connector behaviour on these pages (undo with several corrections, restore with metadata edited during a hold, `on_incomplete`, the recheck version tag) was shown on in-memory doubles. A live-provider matrix is an owner action and is not done.
+- **No independent cryptographic audit** of the receipt and bundle formats has been done. A check inside this repository, including any second reader written by the same project, is not one.
 - **No customer traffic.** Nothing here was measured on a customer's agents, and no usability test with first-time users has been run.
-- **Rekor against a local fake only.** Submission to the real log has not been done.
-- **No extractor precision or recall figure.** No labelled set of claims from real projects has been scored.
-- **Version labels are unaligned.** The workspace, the two clients, the daemon protocol, the receipt specification and the lineage document each carry their own number. Aligning them is an owner decision.
-- **`on_incomplete="stop"` and `require_plan_digest` default to off.** `profile = "strict"` (or `WITHSAY_PROFILE=strict`) turns on `require_plan_digest` in the daemon and makes the Python and TypeScript clients default `on_incomplete` to `"stop"` through `health.profile`; see [Configuration](configuration.md#defaults-profile). No default was changed; making `strict` the default is the owner's decision (O14), and it is one line, `DEFAULT_PROFILE` in `crates/withsay-core/src/config.rs`.
+- **Rekor against a local stand-in only.** `withsay anchor submit` and `readback` were run against a server on the loopback address that can be made to lie in ten ways. The submission is shaped for Rekor v2; the read calls are shaped for the v1 API from its public description and were not checked against a live log. Submission to the real log, with an independent readback, has not been done.
+- **Managed controls are a layer, not a service.** `withsay managed` confines paths to a scope and offers an external signer, a rotation rehearsal and four recovery drills. Every scope runs as one operating-system user, so it is not separation between customers. An external signer is used only by the `managed` commands; the daemon, the hooks and `unlearn` still sign with a key file. The drills ran on this repository's machine on throwaway data.
+- **Distinct counts fold case.** Two paths that differ only in case count once, as one file would on a case-insensitive file system. A name is read as written otherwise: `..` segments and symbolic links are not resolved.
+- **`health.ledger_wait_ms` is a reading, not a finding.** It covers one daemon process since it started. No workload has been run to see whether the wait matters, and the field says nothing about the ledger file lock held by other processes.
+- **No extractor precision or recall figure.** Cues now apply per clause and quotations are not claims, but no labelled set of claims from real projects has been scored.
+- **Version labels are unaligned.** The workspace, the two clients, the daemon protocol, the receipt specification and the lineage document each carry their own number. See [Version labels](https://withsay.ai/docs/compatibility/). Whether to align them, and how binaries and client packages are published, is an owner decision.
+- **`on_incomplete="stop"` and `require_plan_digest` default to off.** Turning either on is a choice per caller or per repository, or one setting for both: `profile = "strict"` (or `WITHSAY_PROFILE=strict`) turns on `require_plan_digest` in the daemon and makes the Python and TypeScript clients default `on_incomplete` to `"stop"` through `health.profile`. See [Defaults profile](cli.md#defaults-profile). No default was changed; making `strict` the default is the owner's decision (O14), and it is one line, `DEFAULT_PROFILE` in `crates/withsay-core/src/config.rs`.
 - **The daemon binds a plan digest and checks no approver.** An `approval` sent with an apply is the caller's declaration, recorded as declared by the caller and not authenticated; it is not an authorisation.
-- **A delivery report is the host's word.** `delivery_report` records what the host says it did with a reply. Withsay.ai did not observe it, the daemon cannot tell who the host is, and the `reporter` is a declaration too.
+- **A delivery report is the host's word.** `delivery_report` records what the host says it did with a reply. Withsay.ai did not observe it, the daemon cannot tell who the host is, and the `reporter` is a declaration too. See [Withholding a subject](https://withsay.ai/docs/concepts/unlearn/#approving-a-plan-the-digest).
 - **Graphiti and pgvector.** Their connectors follow the same strike, undo, restore, recheck and `on_incomplete` rules as the Mem0 and LangGraph Store connectors and pass the same shared fixtures. They have only run against in-memory doubles: no graph database and no PostgreSQL was used.
-
-Integration limits from the review:
-
-- Claude Agent SDK: no hook can rewrite the context a live session holds.
-- OpenAI Agents SDK: the `withhold_context` option exists only under `run_verified`.
-- Deep Agents: a sub-agent does not inherit its parent's middleware; each child needs its own.
-- MCP: withholding covers the text results of `tools/call`.
-- Mem0: `history` rows keep prior values.
 
 ## Design risks
 
-- **Harness churn.** Hook schemas change often. Each release is meant to state the minimum supported version of each harness.
+- **Harness churn.** Hook schemas and framework APIs change often. Each adapter records the versions it was tested with.
 - **Struck text may be ignored or lost.** It has not been shown that models treat Markdown strikethrough as negation, which is why every strike carries a plain-language erratum. Injected errata can still be compacted away.
 - **Unmeasured premise.** How often false claims reach files in real sessions is not yet known.
 - **Rule-based extraction misses claims.** Sentences the rules do not match are not witnessed. A miss is preferred to a wrongful contradiction.
