@@ -1969,9 +1969,10 @@ async def ack_delivery(client, decision, *, sink: str, delivered_sha256: str, ou
   observed"`).
 - `assurance="high"` requires `classify="all"`, `evidence="receipt_required"`, an `operations` store and `params`
   on every intent; a missing one is `ValueError`.
-- Direct `decide`: a call of the intent's tool whose `id_arg` equals the
-  target ignoring case, or in letters and digits only, and is not byte-equal, adds **`target_ambiguous`** to that
-  item, which is then not `succeeded`. Look-alikes that differ only in punctuation deliver today, so the "letters and
+- Direct `decide`: when the trace holds a call of the intent's tool whose `id_arg` is byte-equal to the target
+  **and** another call of that tool whose `id_arg` equals the target ignoring case, or in letters and digits only,
+  and is not byte-equal, that item gains **`target_ambiguous`** and is not `succeeded`. A look-alike call with no
+  byte-equal call is `no_matching_call` as today (the existing "short id" row keeps its expectation). Look-alikes that differ only in punctuation deliver today, so the "letters and
   digits only" half is a fix, not a pin.
 - **Evidence and identity from the same calls** (daemon, `withsay-tier0`, rows 5 and 6 of §4.6). Over the good calls,
   `identity` is the strongest of them, and `evidence` is the strongest among the good calls with that identity. Today
