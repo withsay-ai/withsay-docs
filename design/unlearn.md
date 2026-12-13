@@ -650,8 +650,9 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   `replayed: true` and sign nothing. An `n` that is not unknown and was not settled this way is `bad_request`.
   `decision` in that reply is `"settled"`, `"pending"` (sent back to be dispatched again), `"unknown"` (stays) or
   `"declared"`.
-- `unlearn_apply` with a known `operation_id` (a replay) returns the stored result with `status` and `pending`
-  recomputed from the current action states (`pending` is the actions still `Intent`), plus `unresolved`. A fully
+- `unlearn_apply` with a known `operation_id` (a replay) returns the stored result with `status`, `pending` and
+  `actions` recomputed from the manifest: `actions` lists every action of the hold, the caller's included, with its
+  current state (`pending` is the actions still `Intent`), plus `unresolved`. A fully
   successful apply therefore replays as `applied` with nothing pending. On core `ddb6a9a` it replays as
   `partly_applied` with action 0 pending, labelled "no connector was given for this channel": a bug, fixed here.
   `unlearn_restore`: unknown actions are listed in `unresolved`; when
@@ -798,8 +799,6 @@ Each needs a decision before the code that depends on it. Until then no name or 
 
 1. The verdict of `restored_reconciled`: the table of §21.1 gives it that of `restored`, and no rule has that name.
    `restored_identical` is VERIFIED and `restored_reported` is UNVERIFIABLE.
-10. Whether a replay recomputes `actions` too. The stored list does not hold the caller's actions, so a replay that says
-    `applied` lists nothing as acted on.
 11. The same item held twice (§21.2): for the first hold's original to come back, restoring the second would have to
     put the first flag back. Also, while the first hold is active and carries the tag, restoring the second is itself
     covered and writes nothing.
