@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Withsay | Verify AI agent actions before confirming success</title>
-<meta name="claude:search" content="The withsay.ai homepage for Withsay, open-source verification for AI agent actions. It says what Withsay does and who it is for, lets a visitor change one simulated tool result for order A-17 and see what the customer reads, plays a recorded real check before and after a git push, previews the eight lessons of the tutorial, gives a short local lab, lists framework guides, shows an Unlearn run and three honest limits. Built as a receipt book: stub and leaf joined by a dashed perforation, warm paper, heavy Libre Franklin statements, Sometype Mono evidence with dotted leaders, verdict stamps and one vermilion strike.">
+<meta name="claude:search" content="The withsay.ai homepage for Withsay, open-source verification for AI agent actions. It says what Withsay does and who it is for, lets a visitor change one simulated tool result for order A-17 and see what the customer reads, plays a recorded real check before and after a git push, previews four of the eight tutorial lessons, gives a two-step local try, lists framework guides, shows an Unlearn run and three honest limits. Built as a receipt book: stub and leaf joined by a dashed perforation, warm paper, heavy Libre Franklin statements, Sometype Mono evidence with dotted leaders, verdict stamps and one vermilion strike.">
 <meta name="description" content="Check what an AI agent says it did against tool results, Git and files. Try a failed cancellation and see how your app can hold a false confirmation.">
 <link rel="canonical" href="https://withsay.ai/">
 <meta property="og:type" content="website">
@@ -164,8 +164,6 @@ html:not(.js) .static{display:block}
 :root[data-theme="dark"] .shot .l{display:none}:root[data-theme="dark"] .shot .d{display:block}
 
 /* three verdicts, one line each */
-.vl{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}
-.vl li{border-top:2px solid var(--ink);padding:14px 0 0;display:grid;gap:10px;align-content:start;justify-items:start}
 
 /* learn: the syllabus as a list of stubs */
 .lessons{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;border-top:2px solid var(--ink)}
@@ -188,8 +186,6 @@ html:not(.js) .static{display:block}
 .term .p{color:#8FA9F5}
 .copy{background:transparent;color:#E8E8E2;border-color:#E8E8E2;padding:8px 10px;min-height:32px;font-size:.7rem}
 .copy:hover{background:#E8E8E2;color:#15171A}
-.expect{display:grid;gap:10px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.expect p{line-height:1.9}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.94rem;min-width:600px}
 th,td{text-align:left;padding:13px 18px 13px 0;border-top:1px solid var(--rule);vertical-align:middle}
@@ -272,7 +268,6 @@ html:not(.js) .theme{display:none}
   html{scroll-padding-top:110px}
   .ledge{flex-wrap:wrap}.ledge i{display:none}
   .faq>div,.fw,.lessons{grid-template-columns:1fr}
-  .vl{grid-template-columns:1fr;gap:16px}
   .shot img{min-width:680px}
   .ev .hd,.ev .bd,.sees,.ev .ft{padding-left:16px;padding-right:16px}
 }
@@ -362,11 +357,6 @@ html:not(.js) .theme{display:none}
         </div>
         <figcaption class="cap">Real output from the two checks, in a throwaway repository.</figcaption>
       </figure>
-      <ul class="vl" aria-label="The three verdicts">
-        <li><span class="stamp v">Verified</span><span>The evidence backs the claim.</span></li>
-        <li><span class="stamp c">Contradicted</span><span>The evidence says otherwise.</span></li>
-        <li><span class="stamp u">Unverifiable</span><span>Nothing it can check settles the claim, so Withsay doesn’t guess.</span></li>
-      </ul>
     </div>
   </section>
 
@@ -378,60 +368,32 @@ html:not(.js) .theme{display:none}
       <ol class="lessons">
         <li><a href="./tutorial/#summary"><span class="no">01</span><b>Check a summary against its source</b><span class="m">Prompt workflow</span></a></li>
         <li><a href="./tutorial/#agent"><span class="no">02</span><b>Catch a refund that didn’t happen</b><span class="m">Agent with tools · 4 frameworks</span></a></li>
-        <li><a href="./tutorial/#order"><span class="no">03</span><b>Keep a pending order out of the cancelled queue</b><span class="m">OpenAI Agents</span></a></li>
         <li><a href="./tutorial/#team"><span class="no">04</span><b>Check the agent that did the work</b><span class="m">Coordinator and sub-agents</span></a></li>
-        <li><a href="./tutorial/#push"><span class="no">05</span><b>Catch a missing push</b><span class="m">Coding agent · Git</span></a></li>
         <li class="feat"><a href="./tutorial/#unlearn"><span class="no">06</span><b>Unlearn a retired price</b><span class="m">Unlearn · shell</span></a></li>
-        <li class="feat"><a href="./tutorial/#stack"><span class="no">07</span><b>Unlearn in your stack</b><span class="m">Unlearn · 8 frameworks</span></a></li>
-        <li><a href="./tutorial/#local"><span class="no">08</span><b>Run both on your machine</b><span class="m">Rust and Git</span></a></li>
       </ol>
-      <div class="acts in-page"><a class="btn p" href="./tutorial/">Start lesson 01 <span aria-hidden="true">→</span></a></div>
+      <div class="acts in-page"><a class="btn p" href="./tutorial/">Start lesson 01 <span aria-hidden="true">→</span></a><a class="go" href="./tutorial/">See all eight lessons <span aria-hidden="true">→</span></a></div>
     </div>
   </section>
 
   <section class="leaf rv" id="start" aria-labelledby="start-h">
     <aside class="stub"><span class="no">03</span><span class="t">Try it locally</span><p>No model API key needed</p></aside>
     <div class="page">
-      <h2 id="start-h">Run the demo on your machine.</h2>
-      <p class="lead">Build the CLI, then check the same sentence before and after a push to a temporary remote.</p>
-      <p><a class="go" href="./tutorial/">New to this? Try it in your browser first <span aria-hidden="true">→</span></a></p>
-      <p class="need"><b>You’ll need</b> Git, Rust 1.95 or later and a POSIX shell. Model API key: <span class="ok">not needed</span>.</p>
+      <h2 id="start-h">Run it on your own repository.</h2>
+      <p class="need"><b>You’ll need</b> Git, Rust 1.95 or later and a repository with a remote. Model API key: <span class="ok">not needed</span>.</p>
 
       <div class="term">
-        <div class="h"><span><b>01</b> / Build from source</span><button class="copy" type="button" data-copy="c-build" data-label="Copy build">Copy build</button></div>
+        <div class="h"><span><b>01</b> / Install</span><button class="copy" type="button" data-copy="c-build" data-label="Copy install">Copy install</button></div>
 <pre id="c-build">git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
-cd withsay
-cargo build --locked -p withsay-cli
-export PATH="$PWD/target/debug:$PATH"</pre>
+cd withsay &amp;&amp; cargo install --path crates/withsay-cli</pre>
       </div>
 
       <div class="term">
-        <div class="h"><span><b>02</b> / Run the two checks in the same shell</span><button class="copy" type="button" data-copy="c-lab" data-label="Copy lab">Copy lab</button></div>
-<pre id="c-lab"><span class="d"># A throwaway folder with a local bare repository as the remote</span>
-lab="$(mktemp -d "${TMPDIR:-/tmp}/withsay-lab.XXXXXX")"; echo "Lab folder: $lab"
-export WITHSAY_HOME="$lab/withsay-home"
-git init -q --bare -b main "$lab/origin.git"
-git init -q -b main "$lab/work" &amp;&amp; cd "$lab/work"
-git remote add origin "$lab/origin.git"
-echo hello &gt; README &amp;&amp; git add README
-git -c user.name="Withsay lab" -c user.email="lab@example.invalid" commit -q -m "first commit"
-withsay init --harness none
-
-<span class="d"># Check 1: the commit is only on this machine</span>
-<span class="p">withsay check "pushed to origin/main"</span>; echo "exit $?"
-
-<span class="d"># Push to the temporary remote, then check the same sentence</span>
-git push -q origin main
-<span class="p">withsay check "pushed to origin/main"</span>; echo "exit $?"
-
-<span class="d"># Check the signed records</span>
-withsay verify</pre>
+        <div class="h"><span><b>02</b> / Check a push, in any repository with a remote</span><button class="copy" type="button" data-copy="c-lab" data-label="Copy checks">Copy checks</button></div>
+<pre id="c-lab"><span class="p">withsay check "pushed to origin/main"</span>   <span class="d"># Contradicted until main is on the remote (exit 2)</span>
+git push origin main
+<span class="p">withsay check "pushed to origin/main"</span>   <span class="d"># Verified (exit 0)</span></pre>
       </div>
 
-      <div class="expect">
-        <p class="fl">What to expect</p>
-        <p>The first check prints <span class="stamp sm c">Contradicted</span> and exits 2. The second prints <span class="stamp sm v">Verified</span>. <code>withsay verify</code> confirms the signed records. Delete the printed lab folder when you’re done.</p>
-      </div>
       <p><a class="go" href="./docs/first-receipt/">Read your first receipt <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
