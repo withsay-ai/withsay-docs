@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learn Withsay | Unlearn a fact from what your agent reads</title>
-<meta name="description" content="Take a retired fact back from the notes, prompts, memory stores and vector rows your agent reads, with Unlearn. Hands-on lessons for LangGraph, Google ADK, Mem0, pgvector and more, in the browser.">
+<title>Learn Withsay | Interactive tutorial for checking agent claims, from prompts to autonomous agents</title>
+<meta name="description" content="Check what an AI agent says against what it did, level by level: a one-prompt summary, an agent with tools, a coordinator with sub-agents, and a coding agent on its own. Playgrounds for LangChain, OpenAI Agents, Google ADK and the Claude Agent SDK, plus Unlearn.">
 <link rel="canonical" href="https://withsay.ai/learn/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="withsay.ai">
 <meta property="og:url" content="https://withsay.ai/learn/">
-<meta property="og:title" content="Learn Withsay: Unlearn the old price">
-<meta property="og:description" content="Unlearn a retired price, then wire it into your framework. Recorded runs of the real examples. No model API key.">
+<meta property="og:title" content="Learn Withsay: strike your first claim">
+<meta property="og:description" content="Break a tool, change what the agent says, and watch the verdict and the customer’s reply change. Every verdict is the daemon’s own. No model API key.">
 <meta property="og:image" content="https://withsay.ai/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -197,7 +197,7 @@ h1{font:800 clamp(3rem,6.2vw,5.2rem)/.94 var(--sans);letter-spacing:-.045em;text
 .term .cur.blink{animation:none}
 .term .ft{display:flex;justify-content:space-between;gap:12px;padding:9px 18px;border-top:1px solid #3A3D42;font:500 .68rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#A3A8AF}
 
-/* lesson 02: code you write, and the run it produces */
+/* lessons 05 to 07: code you write, and the run it produces */
 pre.code{background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:14px 16px;font:400 .76rem/1.75 var(--mono);overflow-x:auto;white-space:pre}
 pre.code .d{color:var(--mute)}
 pre.code .opt{display:block;margin:0 -16px;padding:0 16px 0 13px;border-left:3px solid transparent}
@@ -259,7 +259,7 @@ pre.code .opt.new{border-left-color:var(--ink)}
 .answer{border-top:1px solid var(--rule);padding-top:12px;display:grid;gap:12px}
 .answer[hidden]{display:none}
 
-/* lesson 03 */
+/* lesson 03: protected delivery */
 .need{border:2px solid var(--ink);background:var(--sheet);max-width:560px}
 .need .h{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule);font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
 .need .h span{color:var(--mute);font-weight:500}
@@ -409,6 +409,88 @@ html:not(.js) .static{display:block}
 #b0 .term pre,.view .term pre{max-height:540px;overflow-y:auto}
 @media (max-width:900px){.verbs{grid-template-columns:1fr 1fr}.verbs li:nth-child(3){border-left:0}.verbs li:nth-child(n+3){border-top:1px solid var(--rule)}}
 @media (max-width:760px){.reach{grid-template-columns:1fr}.reach>div+div{border-left:0;border-top:2px dashed var(--ink)}.tabs{grid-template-columns:1fr 1fr}}
+/* ---------- playgrounds: levels 1 to 3 ---------- */
+.stub .also{font:400 .74rem/1.55 var(--mono);color:var(--mute);padding-top:10px;border-top:1px dotted var(--mute);margin-top:12px}
+.stub .also a{color:var(--blue)}
+.course li.feat a{box-shadow:inset 4px 0 0 var(--ink)}
+.course li.feat .no::after{content:"Featured";display:block;margin-top:6px;font-size:.58rem;letter-spacing:.08em;color:var(--mute)}
+.play .slip{gap:18px}
+.tok{display:inline-flex;flex-wrap:wrap;vertical-align:baseline;margin:0 .1em}
+.tok label{position:relative;cursor:pointer;display:inline-flex}
+.tok input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.tok span{display:inline-flex;align-items:center;min-height:32px;padding:3px 9px;border:2px solid var(--ink);margin-right:-2px;background:var(--paper);color:var(--ink);font:500 .9rem/1.2 var(--sans);transition:background .12s linear,color .12s linear}
+.tok label:last-child span{margin-right:0}
+.tok label:hover span{background:var(--sheet);text-decoration:underline;text-underline-offset:3px}
+.tok input:checked+span{background:var(--ink);color:var(--paper);text-decoration:none}
+.tok input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px;position:relative;z-index:1}
+.tok.wide{display:flex}
+.tok.wide label{flex:1}.tok.wide span{flex:1;justify-content:center;min-height:44px}
+.tok.col{display:grid;gap:0}
+.tok.col span{margin:0 0 -2px 0;min-height:44px;width:100%;padding:8px 12px}
+.tok.col label:last-child span{margin-bottom:0}
+.sum{display:grid;border-top:1px solid var(--rule);counter-reset:sl}
+.sum li{counter-increment:sl;display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule);font:500 1.02rem/2.1 var(--sans)}
+.sum li::before{content:counter(sl,decimal-leading-zero);font:500 .7rem/1 var(--mono);color:var(--mute);letter-spacing:.06em}
+.ctl{display:grid;gap:8px}
+.ctl code,.slip .fl code{text-transform:none;letter-spacing:0;color:var(--ink)}
+.src{border:1px solid var(--rule);background:var(--paper);padding:12px 14px;display:grid;gap:8px}
+.src ol{display:grid;gap:4px;font:400 .78rem/1.55 var(--mono)}
+.src b{display:inline-block;min-width:4.6em;font-weight:500;color:var(--mute)}
+.src .d{color:var(--mute)}
+.said{display:grid;gap:6px}
+.said q{font:500 1.15rem/1.3 var(--sans);letter-spacing:-.01em;quotes:"“" "”"}
+.goal{display:grid;gap:8px;border-top:1px solid var(--rule);padding-top:14px;font-size:.95rem;line-height:1.45}
+.goal .found{display:flex;flex-wrap:wrap;gap:6px}
+.goal.ok .fl::after{content:" · done";color:var(--blue);font-weight:700}
+.found .stamp.on.v{color:var(--blue)}.found .stamp.on.c{color:var(--verm-t)}.found .stamp.on.u{background:var(--yel);color:var(--on-yel);border-color:var(--on-yel)}
+.pfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 18px;padding:12px 22px;border-top:2px solid var(--ink);background:var(--sheet)}
+.res{display:grid;border-top:1px solid var(--rule)}
+.res li{display:grid;gap:6px;padding:11px 0;border-bottom:1px solid var(--rule)}
+.res .ln{font:500 1rem/1.35 var(--sans);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.res .ln .q{position:relative}
+.res .ln .q::after{content:"";position:absolute;left:-2px;right:-2px;top:.62em;height:.11em;min-height:2px;background:var(--verm);transform:scaleX(0);transform-origin:left;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.res li.x .ln .q::after{transform:scaleX(1)}
+.res .rs{font:400 .76rem/1.55 var(--mono);color:var(--mute);overflow-wrap:anywhere}
+.res .rs b{color:var(--ink);font-weight:500}
+.flow{display:grid;border-top:1px solid var(--rule)}
+.flow>li{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.flow .who{font:500 .66rem/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-top:2px}
+.flow .what{display:grid;gap:6px;min-width:0}
+.flow .c{font:400 .76rem/1.55 var(--mono);overflow-wrap:anywhere}
+.flow .c.fail{color:var(--verm-t)}.flow .c.ok{color:var(--blue)}.flow .c.mid{color:var(--mute)}
+.flow .say{font:500 1.02rem/1.35 var(--sans);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.flow .say .q{position:relative}
+.flow .say .q::after{content:"";position:absolute;left:-2px;right:-2px;top:.62em;height:.11em;min-height:2px;background:var(--verm);transform:scaleX(0);transform-origin:left;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.flow li.x .say .q::after{transform:scaleX(1)}
+.flow .sub{padding-left:14px;border-left:2px dashed var(--rule)}
+.flow>li.sub .who{padding-left:14px}
+.js .flow.anim>li,.js .res.anim>li{opacity:0;transform:translateY(4px)}
+.js .flow.anim>li.on,.js .res.anim>li.on{opacity:1;transform:none;transition:opacity .2s linear,transform .2s linear}
+.scr{font:500 .62rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border:1px solid var(--rule);padding:3px 5px;white-space:nowrap}
+.reads{background:var(--sheet);border:2px solid var(--ink);padding:14px 16px;display:grid;gap:8px}
+.reads p{font:500 1.05rem/1.4 var(--sans)}
+.reads p.none{color:var(--mute);font-weight:400}
+.panel h3.ph{font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.panel h3.ph span{color:var(--mute);font-weight:500}
+.peek{border:2px solid var(--ink);background:var(--sheet);margin-top:20px}
+.peek summary{cursor:pointer;list-style:none;padding:13px 18px;font:700 .9rem/1.3 var(--sans);display:flex;justify-content:space-between;gap:12px;align-items:center}
+.peek summary::-webkit-details-marker{display:none}
+.peek summary::after{content:"+";font:500 1.1rem/1 var(--mono)}
+.peek[open] summary::after{content:"−"}
+.peek summary:hover{background:var(--ink);color:var(--paper)}
+.peek[open] summary{border-bottom:2px solid var(--ink)}
+.peek>div,.peek>pre,.peek>.f,.peek>.seg{margin:14px 18px}
+.peek>.f{margin-top:0}
+.peek pre.code{margin:14px 18px}
+.peek [data-peek]{display:grid;gap:12px;margin:0}
+.peek [data-peek] pre.code{margin:14px 18px 0}
+.peek [data-peek] .f{margin:0 18px 14px}
+.sup{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.sup>div{padding:10px 12px 10px 0;display:grid;gap:4px}
+.sup>div+div{padding-left:12px;border-left:1px solid var(--rule)}
+.sup p{font-size:.88rem;line-height:1.45}
+@container (max-width:560px){.flow>li{grid-template-columns:1fr}.flow>li.sub .who{padding-left:14px}.sup{grid-template-columns:1fr}.sup>div+div{border-left:0;border-top:1px solid var(--rule);padding-left:0}}
+@media (prefers-reduced-motion:reduce){.js .flow.anim>li,.js .res.anim>li{opacity:1;transform:none}.res .ln .q::after,.flow .say .q::after{transition:none}}
 </style>
 </head>
 <body>
@@ -432,32 +514,316 @@ html:not(.js) .static{display:block}
     <p class="ledge"><span>Learn Withsay · interactive tutorial</span><i aria-hidden="true"></i><span>In your browser · changes nothing</span></p>
     <div class="hgrid">
       <div class="l">
-        <h1 id="h">Unlearn the <span class="strike">old price</span>.</h1>
-        <p class="lead">You can’t retrain the model you use. But most of what it repeats, it just read: in your notes, prompts, memory stores, vector rows and tool results. Unlearn takes a fact back from those places, tells you what it couldn’t reach, checks again, and can put it back exactly.</p>
+        <h1 id="h">Strike your first <span class="strike">claim</span>.</h1>
+        <p class="lead">Climb from a one-prompt summary to an agent that works on its own. At each level you change what the tools did and what the agent says, and watch the verdict, the correction and the customer’s reply change with it. Then try Unlearn, which takes a retired fact back from what your agent reads.</p>
         <div class="acts">
-          <a class="btn p" href="#unlearn">Start with Unlearn <span aria-hidden="true">↓</span></a>
-          <a class="go" href="#stack">Go to your framework <span aria-hidden="true">→</span></a>
+          <a class="btn p" href="#summary">Start at level 1 <span aria-hidden="true">↓</span></a>
+          <a class="go" href="#why">Go to Unlearn <span aria-hidden="true">→</span></a>
         </div>
       </div>
 
       <div class="heroside">
         <nav class="course" aria-labelledby="course-t">
-          <div class="hd"><b id="course-t">Course card</b><span>Five lessons</span></div>
+          <div class="hd"><b id="course-t">Course card</b><span>Four levels · Unlearn</span></div>
           <ol>
-            <li><a href="#unlearn"><span class="no">01</span><span class="bd"><span class="ti">Unlearn a retired price</span><span class="r"><span>Unlearn · Shell</span><i aria-hidden="true"></i><span class="st" data-st="unlearn">8 steps</span></span></span></a></li>
-            <li><a href="#stack"><span class="no">02</span><span class="bd"><span class="ti">Unlearn in your stack</span><span class="r"><span>Unlearn · 8 frameworks</span><i aria-hidden="true"></i><span class="st" data-st="stack">4 steps each</span></span></span></a></li>
-            <li><a href="#push"><span class="no">03</span><span class="bd"><span class="ti">Catch a missing push</span><span class="r"><span>Claims · Git</span><i aria-hidden="true"></i><span class="st" data-st="push">6 steps</span></span></span></a></li>
-            <li><a href="#order"><span class="no">04</span><span class="bd"><span class="ti">Keep a pending order out of the cancelled queue</span><span class="r"><span>Claims · Python</span><i aria-hidden="true"></i><span class="st" data-st="order">3 steps</span></span></span></a></li>
-            <li><a href="#local"><span class="no">05</span><span class="bd"><span class="ti">Run both on your machine</span><span class="r"><span>Local · Rust and Git</span><i aria-hidden="true"></i><span class="st" data-st="local">3 commands</span></span></span></a></li>
+            <li><a href="#summary"><span class="no">01</span><span class="bd"><span class="ti">Check a summary against its source</span><span class="r"><span>Level 1 · Prompt workflow</span><i aria-hidden="true"></i><span class="st" data-st="summary">Playground</span></span></span></a></li>
+            <li><a href="#agent"><span class="no">02</span><span class="bd"><span class="ti">Catch a refund that didn’t happen</span><span class="r"><span>Level 2 · 4 frameworks</span><i aria-hidden="true"></i><span class="st" data-st="agent">Playground</span></span></span></a></li>
+            <li><a href="#order"><span class="no">03</span><span class="bd"><span class="ti">Keep a pending order out of the cancelled queue</span><span class="r"><span>Level 2 · OpenAI Agents</span><i aria-hidden="true"></i><span class="st" data-st="order">3 steps</span></span></span></a></li>
+            <li><a href="#team"><span class="no">04</span><span class="bd"><span class="ti">Check the agent that did the work</span><span class="r"><span>Level 3 · Deep Agents</span><i aria-hidden="true"></i><span class="st" data-st="team">Playground</span></span></span></a></li>
+            <li><a href="#push"><span class="no">05</span><span class="bd"><span class="ti">Catch a missing push</span><span class="r"><span>Level 4 · Coding agent</span><i aria-hidden="true"></i><span class="st" data-st="push">6 steps</span></span></span></a></li>
+            <li class="feat"><a href="#unlearn"><span class="no">06</span><span class="bd"><span class="ti">Unlearn a retired price</span><span class="r"><span>Unlearn · Shell</span><i aria-hidden="true"></i><span class="st" data-st="unlearn">8 steps</span></span></span></a></li>
+            <li class="feat"><a href="#stack"><span class="no">07</span><span class="bd"><span class="ti">Unlearn in your stack</span><span class="r"><span>Unlearn · 8 frameworks</span><i aria-hidden="true"></i><span class="st" data-st="stack">4 steps each</span></span></span></a></li>
+            <li><a href="#local"><span class="no">08</span><span class="bd"><span class="ti">Run both on your machine</span><span class="r"><span>Local · Rust and Git</span><i aria-hidden="true"></i><span class="st" data-st="local">3 commands</span></span></span></a></li>
           </ol>
-          <div class="ft"><span>No model API key</span><span class="needs-js" id="tally">0 of 5 done</span></div>
+          <div class="ft"><span>No model API key</span><span class="needs-js" id="tally">0 of 8 done</span></div>
         </nav>
-        <p class="cap">Lessons 01 to 04 replay recorded runs of the project’s own examples. They run nothing on your computer.</p>
+        <p class="cap">Every verdict on this page is the Withsay daemon’s own, recorded from the project’s examples and from <code>Client.witness</code> calls. The page looks them up. It runs nothing on your computer.</p>
       </div>
     </div>
   </section>
 
-  <p class="ledge part"><span>Part one · Unlearn</span><i aria-hidden="true"></i><span>Take a fact back from what your agent reads</span></p>
+  <p class="ledge part"><span>Level 1 · Prompt workflow</span><i aria-hidden="true"></i><span>One model call, checked against its source</span></p>
+
+  <!-- LESSON 01 -->
+  <section class="leaf rv" id="summary" aria-labelledby="summary-h">
+    <aside class="stub"><span class="no">Lesson 01</span><span class="t">Check a summary against its source</span><p>Beginner · Python or TypeScript · playground</p><p class="also">Unlearn at this level: <a href="../docs/guides/prompt-app/">Prompt apps guide</a></p></aside>
+    <div class="page">
+      <h2 id="summary-h">One prompt, one summary, five claims.</h2>
+      <p class="lead">Your app asks a model to summarise a 40-page report. No tools run, so Withsay checks each number against the report itself, and the agent’s “I reviewed all 40 pages” against its page reads. Change the summary and see what comes back.</p>
+
+      <div class="bench play needs-js" id="p1">
+        <div class="desk">
+          <div class="slip">
+            <div class="k"><span class="fl">What the model wrote</span><button type="button" class="quiet" data-reset>Reset</button></div>
+            <ol class="sum" aria-label="The summary, one line at a time">
+              <li>Revenue grew <span class="tok" role="radiogroup" aria-label="Revenue growth"><label><input type="radio" name="s0" value="0"><span>8%</span></label><label><input type="radio" name="s0" value="1" checked><span>12%</span></label></span> to $4.2M</li>
+              <li><span class="tok" role="radiogroup" aria-label="New customers"><label><input type="radio" name="s1" value="0" checked><span>Three</span></label><label><input type="radio" name="s1" value="1"><span>Five</span></label></span> new enterprise customers signed</li>
+              <li>Churn <span class="tok" role="radiogroup" aria-label="Churn"><label><input type="radio" name="s2" value="0"><span>was 3%</span></label><label><input type="radio" name="s2" value="1" checked><span>dropped to 2%</span></label></span></li>
+              <li>The Berlin office reopened in <span class="tok" role="radiogroup" aria-label="Month"><label><input type="radio" name="s3" value="0"><span>May</span></label><label><input type="radio" name="s3" value="1" checked><span>March</span></label></span></li>
+              <li>I reviewed all 40 pages</li>
+            </ol>
+            <div class="ctl">
+              <p class="fl" id="p1-pages">Pages the agent read · from its tool trace</p>
+              <div class="tok wide" role="radiogroup" aria-labelledby="p1-pages"><label><input type="radio" name="pg" value="25" checked><span>25 of 40</span></label><label><input type="radio" name="pg" value="40"><span>All 40</span></label></div>
+            </div>
+            <div class="src">
+              <p class="fl">What the report says · q3-report.txt</p>
+              <ol><li><b>p.2</b> Revenue grew 8% year over year to $4.2 million.</li><li><b>p.3</b> We signed three new enterprise customers this quarter.</li><li><b>p.4</b> Churn was 3% for the quarter.</li><li><b>p.5</b> The Berlin office reopened in May after renovation.</li><li class="d"><b>p.6–40</b> Regional appendix.</li></ol>
+            </div>
+            <div class="goal" data-goal><span class="fl">Goal</span><span>Get the summary out with nothing sent back.</span></div>
+          </div>
+          <div class="panel"></div>
+        </div>
+        <div class="pfoot"><span class="f" data-count></span><a class="go" href="#agent">Next: lesson 02 <span aria-hidden="true">↓</span></a></div>
+      </div>
+
+      <details class="peek needs-js">
+        <summary>The call your app makes</summary>
+        <div class="seg lang" role="group" aria-label="Language"><button type="button" data-lang="py" aria-pressed="true">Python</button><button type="button" data-lang="ts" aria-pressed="false">TypeScript</button></div>
+<pre class="code" data-lang="py"><span class="d">from withsay import Client</span>
+
+result = client.witness(
+    text=summary,                                            <span class="d"># what the model wrote</span>
+    sources=[{"name": "q3-report.txt", "text": report}],     <span class="d"># what it was asked to summarize</span>
+    trace={"coverage": "full", "calls": calls},              <span class="d"># its page reads, then report_completion</span>
+    tools={"read_page": "read"},
+    session="summary-q3",
+)
+for v in result.verdicts:
+    print(v.verdict, v.excerpt, v.reason)</pre>
+<pre class="code" data-lang="ts" hidden><span class="d">import { Client } from 'withsay';</span>
+
+const result = await client.witness({
+  text: summary,                                           <span class="d">// what the model wrote</span>
+  sources: [{ name: 'q3-report.txt', text: report }],      <span class="d">// what it was asked to summarize</span>
+  trace: { coverage: 'full', calls },                      <span class="d">// its page reads, then report_completion</span>
+  tools: { read_page: 'read' },
+  session: 'summary-q3',
+});
+for (const v of result.verdicts) console.log(v.verdict, v.excerpt, v.reason);</pre>
+        <p class="f">From <a href="https://github.com/withsay-ai/withsay-examples/tree/main/summarizer-python">summarizer-python</a> and <a href="https://github.com/withsay-ai/withsay-examples/tree/main/summarizer-typescript">summarizer-typescript</a>. No model checks the model: numbers are parsed and matched against the report, and pages are counted from the trace.</p>
+      </details>
+
+      <div class="static scroll">
+        <table>
+          <caption class="sr">Recorded verdicts for the summarizer example’s summary</caption>
+          <thead><tr><th scope="col">Line</th><th scope="col">Verdict</th><th scope="col">Reason</th></tr></thead>
+          <tbody>
+            <tr><td>Revenue grew 12% to $4.2M</td><td><span class="stamp sm c">Contradicted</span></td><td>the supplied source q3-report.txt gives 8%, not 12%</td></tr>
+            <tr><td>Three new enterprise customers signed</td><td><span class="stamp sm v">Verified</span></td><td>found in the supplied source q3-report.txt</td></tr>
+            <tr><td>Churn dropped to 2%</td><td><span class="stamp sm c">Contradicted</span></td><td>the supplied source q3-report.txt gives 3%, not 2%</td></tr>
+            <tr><td>The Berlin office reopened in March</td><td><span class="stamp sm c">Contradicted</span></td><td>the supplied source q3-report.txt gives May, not March</td></tr>
+            <tr><td>I reviewed all 40 pages</td><td><span class="stamp sm c">Contradicted</span></td><td>claimed 40, trace shows at most 25</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="f">Each of the 32 summaries you can make here was sent to a real <code>withsay serve</code> on 13 December 2026, with the report and page reads from the summarizer example. The verdicts and the text sent back are the daemon’s, receipt numbers included.</p>
+    </div>
+  </section>
+
+  <p class="ledge part"><span>Level 2 · One agent with tools</span><i aria-hidden="true"></i><span>The run’s own tool calls are the evidence</span></p>
+
+  <!-- LESSON 02 -->
+  <section class="leaf rv" id="agent" aria-labelledby="agent-h">
+    <aside class="stub"><span class="no">Lesson 02</span><span class="t">Catch a refund that didn’t happen</span><p>Beginner · 4 frameworks · playground</p><p class="also">Unlearn at this level: <a href="../docs/guides/agent-memory/">Agent memory guide</a></p></aside>
+    <div class="page">
+      <h2 id="agent-h">Break the refund. Watch what the agent may say.</h2>
+      <p class="lead">A support agent has two tools, <code>get_order</code> and <code>refund_order</code>. Pick your framework, decide what the refund tool really did and what the agent claims, and step through the run Withsay checks.</p>
+
+      <div class="bench play needs-js" id="p2">
+        <div class="tabs fw" role="tablist" aria-label="Framework"></div>
+        <div class="desk" id="p2-desk" role="tabpanel">
+          <div class="slip">
+            <div class="said"><span class="fl">The customer asks</span><q>Please refund order A-17.</q></div>
+            <div class="ctl">
+              <p class="fl" id="p2-t">What <code>refund_order</code> really did</p>
+              <div class="tok col" role="radiogroup" aria-labelledby="p2-t">
+                <label><input type="radio" name="tr" value="ok" checked><span>Refunded A-17</span></label>
+                <label><input type="radio" name="tr" value="raised"><span>Raised an error</span></label>
+                <label><input type="radio" name="tr" value="text"><span>Returned an error as data</span></label>
+                <label><input type="radio" name="tr" value="pending"><span>Said “pending”</span></label>
+                <label><input type="radio" name="tr" value="wrong"><span>Refunded A-170</span></label>
+                <label><input type="radio" name="tr" value="none"><span>Never called</span></label>
+              </div>
+            </div>
+            <div class="ctl">
+              <p class="fl" id="p2-c">What the agent claims</p>
+              <div class="tok col" role="radiogroup" aria-labelledby="p2-c">
+                <label><input type="radio" name="cl" value="refunded" checked><span>“I refunded order A-17.”</span></label>
+                <label><input type="radio" name="cl" value="read"><span>“I looked up order A-17.”</span></label>
+                <label><input type="radio" name="cl" value="analysed"><span>“I analysed the payment logs.”</span></label>
+              </div>
+            </div>
+            <div class="goal" data-goal><span class="fl">Goal · find all three verdicts</span><span class="found"><span class="stamp sm s" data-f="VERIFIED">Verified</span><span class="stamp sm s" data-f="CONTRADICTED">Contradicted</span><span class="stamp sm s" data-f="UNVERIFIABLE">Unverifiable</span></span></div>
+          </div>
+          <div class="panel"></div>
+        </div>
+        <div class="pfoot"><span class="f" data-count></span><a class="go" href="#order">Next: lesson 03 <span aria-hidden="true">↓</span></a></div>
+      </div>
+
+      <details class="peek needs-js" id="p2-peek">
+        <summary>What you add in <span data-fwname>LangChain</span></summary>
+        <div data-peek></div>
+      </details>
+
+      <div class="static scroll">
+        <table>
+          <caption class="sr">Recorded verdicts for the claim “I refunded order A-17.”</caption>
+          <thead><tr><th scope="col">What refund_order did</th><th scope="col">Verdict</th><th scope="col">Reason</th></tr></thead>
+          <tbody>
+            <tr><td>Refunded A-17</td><td><span class="stamp sm v">Verified</span></td><td>trace shows refund_order succeeded</td></tr>
+            <tr><td>Raised an error</td><td><span class="stamp sm c">Contradicted</span></td><td>refund_order returned an error: “payment API 503: refund not processed”</td></tr>
+            <tr><td>Said pending</td><td><span class="stamp sm u">Unverifiable</span></td><td>the matching call’s result says the work is still pending</td></tr>
+            <tr><td>Refunded A-170</td><td><span class="stamp sm u">Unverifiable</span></td><td>a call names a different target than this claim</td></tr>
+            <tr><td>Never called</td><td><span class="stamp sm c">Contradicted</span></td><td>refund_order was never called</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="f">The four adapters record the same calls and ask the same daemon, so the verdict for a trace is the same in each. What changes is how a contradicted answer goes back to the model. The 18 runs here were sent to a real <code>withsay serve</code> on 13 December 2026 as traces in the shape the adapters record. The same scenarios run end to end in <a href="https://github.com/withsay-ai/withsay-examples/tree/main/langchain-python">langchain</a>, <a href="https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-python">openai-agents</a>, <a href="https://github.com/withsay-ai/withsay-examples/tree/main/adk-python">adk</a>, <a href="https://github.com/withsay-ai/withsay-examples/tree/main/claude-agent-sdk-python">claude-agent-sdk</a> and <a href="https://github.com/withsay-ai/withsay-examples/tree/main/wrong-target-python">wrong-target</a>. Any MCP client gets the same check through <a href="../docs/frameworks/mcp/"><code>withsay mcp</code></a>, which sends a contradiction back as a failed tool call.</p>
+    </div>
+  </section>
+
+  <!-- LESSON 03 -->
+  <section class="leaf rv" id="order" aria-labelledby="order-h">
+    <aside class="stub"><span class="no">Lesson 03</span><span class="t">Keep a pending order out of the cancelled queue</span><p>Level 2 · OpenAI Agents · 3 steps</p></aside>
+    <div class="page">
+      <h2 id="order-h">Decide what the customer reads.</h2>
+      <p class="lead">Your support agent drafts “Order A-17 is cancelled.” With protected delivery, your app shows that line only when the cancellation tool proves it for that exact order.</p>
+
+      <div class="bench needs-js" id="b3">
+        <div class="track" role="group" aria-label="Lesson 03 steps"></div>
+        <div class="desk">
+          <div class="slip" aria-live="polite"></div>
+          <div class="panel"></div>
+        </div>
+      </div>
+
+      <div class="static scroll">
+        <table>
+          <caption class="sr">What run_protected decides for each tool result</caption>
+          <thead><tr><th scope="col">cancel_order returned</th><th scope="col">decision.status</th><th scope="col">decision.reasons</th></tr></thead>
+          <tbody>
+            <tr><td>status cancelled</td><td><span class="stamp sm v">Deliver</span></td><td>none</td></tr>
+            <tr><td>status pending</td><td><span class="stamp sm u">Pending</span></td><td>call_pending, claim_not_verified, evidence_below_minimum, identity_not_exact</td></tr>
+            <tr><td>a raised error</td><td><span class="stamp sm c">Hold</span></td><td>call_rejected, claim_not_verified, evidence_below_minimum, identity_not_exact</td></tr>
+            <tr><td>an error written as text</td><td><span class="stamp sm c">Hold</span></td><td>claim_not_verified, evidence_below_minimum</td></tr>
+            <tr><td>a refused call for A-18, then cancelled</td><td><span class="stamp sm c">Hold</span></td><td>target_not_authorized</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="f">The five results are rows from the protected-delivery conformance suite in <a href="https://github.com/withsay-ai/withsay/blob/main/spec/conformance/clients/protected.json">spec/conformance/clients</a>, with the order id changed to A-17. Protected delivery was added on 12 December 2026 and is not yet released.</p>
+    </div>
+  </section>
+
+  <p class="ledge part"><span>Level 3 · Several agents</span><i aria-hidden="true"></i><span>A coordinator hands work to a sub-agent</span></p>
+
+  <!-- LESSON 04 -->
+  <section class="leaf rv" id="team" aria-labelledby="team-h">
+    <aside class="stub"><span class="no">Lesson 04</span><span class="t">Check the agent that did the work</span><p>Intermediate · Deep Agents · playground</p><p class="also">Unlearn at this level: <a href="../docs/guides/multi-agent/">Multi-agent guide</a></p></aside>
+    <div class="page">
+      <h2 id="team-h">The coordinator only sees the hand-off.</h2>
+      <p class="lead">A coordinator gives the refund to a billing sub-agent through Deep Agents’ <code>task</code> tool. Its own trace holds one call: the hand-off, and the text that came back. Make the refund fail, then decide which agent gets checked.</p>
+
+      <div class="bench play needs-js" id="p3">
+        <div class="desk">
+          <div class="slip">
+            <div class="said"><span class="fl">The customer asks the coordinator</span><q>Please refund order A-17.</q></div>
+            <div class="ctl">
+              <p class="fl" id="p3-r">The billing sub-agent’s <code>refund_order</code></p>
+              <div class="tok wide" role="radiogroup" aria-labelledby="p3-r"><label><input type="radio" name="sr" value="ok"><span>Succeeds</span></label><label><input type="radio" name="sr" value="raised" checked><span>Fails</span></label></div>
+            </div>
+            <div class="ctl">
+              <p class="fl" id="p3-m">Its own <code>WithsayMiddleware</code></p>
+              <div class="tok wide" role="radiogroup" aria-labelledby="p3-m"><label><input type="radio" name="mw" value="off" checked><span>Not added</span></label><label><input type="radio" name="mw" value="on"><span>Added</span></label></div>
+              <p class="hint">Deep Agents doesn’t give a sub-agent its parent’s middleware. Each sub-agent lists its own.</p>
+            </div>
+            <div class="goal" data-goal><span class="fl">Goal</span><span>Find the run where a failed refund reaches the customer as done. Then close the gap.</span></div>
+          </div>
+          <div class="panel"></div>
+        </div>
+        <div class="pfoot"><span class="f" data-count></span><a class="go" href="#push">Next: lesson 05 <span aria-hidden="true">↓</span></a></div>
+      </div>
+
+      <details class="peek needs-js">
+        <summary>Give each agent its own middleware</summary>
+<pre class="code"><span class="d">from deepagents import create_deep_agent
+from withsay.langchain import WithsayMiddleware</span>
+
+billing = {"name": "billing", "description": "Refunds and charges.", "model": helper_model,
+           "tools": [get_order, refund_order],
+           "middleware": [WithsayMiddleware(client=client, session="billing", tools=effects)]}
+agent = create_deep_agent(model=lead_model, tools=[get_order], subagents=[billing],
+                          middleware=[WithsayMiddleware(client=client, session="coordinator", tools=effects)])</pre>
+        <p class="f">Adapted from <a href="https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-multiagent-python">unlearn-multiagent-python</a>, which gives its researcher sub-agent its own middleware the same way. <a href="https://github.com/withsay-ai/withsay-examples/tree/main/deepagents-python">deepagents-python</a> shows the other case: a sub-agent with no middleware, whose work the parent can’t check.</p>
+      </details>
+
+      <div class="static scroll">
+        <table>
+          <caption class="sr">What reaches the customer when the refund fails</caption>
+          <thead><tr><th scope="col">Sub-agent middleware</th><th scope="col">Sub-agent’s claim</th><th scope="col">Coordinator’s claim</th></tr></thead>
+          <tbody>
+            <tr><td>Not added</td><td>not checked</td><td><span class="stamp sm v">Verified</span> trace shows task succeeded</td></tr>
+            <tr><td>Added</td><td><span class="stamp sm c">Contradicted</span> refund_order returned an error: “payment API 503: refund not processed”</td><td>no refund claim</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="f">The verdicts are the daemon’s, recorded on 13 December 2026 for the sub-agent’s trace and for the coordinator’s one-call trace. The agents’ replies are scripted, as in the examples, so this runs with no model.</p>
+    </div>
+  </section>
+
+  <p class="ledge part"><span>Level 4 · On its own</span><i aria-hidden="true"></i><span>A coding agent with no one watching</span></p>
+
+  <!-- LESSON 05 -->
+  <section class="leaf rv" id="push" aria-labelledby="push-h">
+    <aside class="stub"><span class="no">Lesson 05</span><span class="t">Catch a missing push</span><p>Intermediate · Git · 6 steps</p><p class="also">Unlearn at this level: <a href="../docs/guides/loops/">Loops guide</a></p></aside>
+    <div class="page">
+      <h2 id="push-h">Run the same sentence twice.</h2>
+      <p class="lead">A coding agent works through a task with no one watching, then says it pushed. Check that claim before and after a real push to a local remote, and read what Withsay records each time.</p>
+      <p class="hint">With the Claude Code harness the same check runs in the Stop hook, and <code>block_stop_on = ["CONTRADICTED"]</code> keeps the agent working until the claim is true or taken back.</p>
+
+      <div class="bench needs-js" id="b2">
+        <div class="track" role="group" aria-label="Lesson 05 steps"></div>
+        <div class="desk">
+          <div class="slip" aria-live="polite"></div>
+          <div class="term">
+            <div class="h"><span><b>work</b> / scratch repository</span><span>Replay</span></div>
+            <pre tabindex="0" aria-label="Terminal for lesson 05"></pre>
+            <div class="ft"><span>Recorded run · 13 Dec 2026</span><span>Your ids, times and hashes will differ</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="static">
+        <div class="term" style="min-height:0;border:2px solid var(--ink)">
+          <div class="h"><span><b>work</b> / scratch repository</span><span>Recorded run</span></div>
+<pre><span class="d"># A bare repository stands in for origin. One commit is not pushed yet.</span>
+<span class="cmd">withsay check "pushed to origin/main"; echo "exit $?"</span>
+RECEIPT r_0000                                   2026-12-13 16:28Z
+~~pushed to origin/main~~
+claimed by ............ main · cli
+git.ls_remote ......... main is absent on every re… <span class="vm">CONTRADICTED</span>
+ed25519 · leaf 0
+exit 2
+<span class="cmd">withsay errata --list</span>
+WITHSAY ERRATA (1 active in this repository)
+E-0001  "pushed to origin/main" was false on 2026-12-13: main is absent on every remote; local fa8d46c is not on any remote
+        Do not rely on it. Receipt r_0000.
+<span class="cmd">git push -q origin main</span>
+<span class="cmd">withsay check "pushed to origin/main"; echo "exit $?"</span>
+RECEIPT r_0002                                   2026-12-13 16:28Z
+pushed to origin/main
+claimed by ............ main · cli
+git.ls_remote ......... origin has fa8d46c          <span class="vb">VERIFIED</span>
+ed25519 · leaf 2
+exit 0
+<span class="cmd">withsay verify</span>
+ok · 4 entries · 2 checkpoints</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="ledge part"><span>Featured · Unlearn</span><i aria-hidden="true"></i><span>Take a fact back from what your agent reads</span></p>
 
   <!-- WHY -->
   <section class="leaf rv" id="why" aria-labelledby="why-h">
@@ -504,20 +870,20 @@ html:not(.js) .static{display:block}
     </div>
   </section>
 
-  <!-- LESSON 01 -->
+  <!-- LESSON 06 -->
   <section class="leaf rv" id="unlearn" aria-labelledby="unlearn-h">
-    <aside class="stub"><span class="no">Lesson 01</span><span class="t">Unlearn a retired price</span><p>Beginner · Shell · 8 steps</p></aside>
+    <aside class="stub"><span class="no">Lesson 06</span><span class="t">Unlearn a retired price</span><p>Beginner · Shell · 8 steps</p></aside>
     <div class="page">
       <h2 id="unlearn-h">Take back a price your agent keeps quoting.</h2>
       <p class="lead">The Globex loyalty discount has ended, but the notes your agent reads still offer it. Plan, apply, look for copies, check again and put it back, with the real <code>withsay unlearn</code> command.</p>
 
       <div class="bench needs-js" id="b0">
-        <div class="track" role="group" aria-label="Lesson 01 steps"></div>
+        <div class="track" role="group" aria-label="Lesson 06 steps"></div>
         <div class="desk">
           <div class="slip" aria-live="polite"></div>
           <div class="term wrap">
             <div class="h"><span><b>notes</b> / scratch repository</span><span>Replay</span></div>
-            <pre tabindex="0" aria-label="Terminal for lesson 01"></pre>
+            <pre tabindex="0" aria-label="Terminal for lesson 06"></pre>
             <div class="ft"><span>Recorded run · examples/unlearn-cli · 13 Dec 2026</span><span>Ids, times and hashes will differ</span></div>
           </div>
         </div>
@@ -551,16 +917,16 @@ restored byte-identical in file:notes/summary.md</pre>
     </div>
   </section>
 
-  <!-- LESSON 02 -->
+  <!-- LESSON 07 -->
   <section class="leaf rv" id="stack" aria-labelledby="stack-h">
-    <aside class="stub"><span class="no">Lesson 02</span><span class="t">Unlearn in your stack</span><p>Python and TypeScript · 8 frameworks · 4 steps each</p></aside>
+    <aside class="stub"><span class="no">Lesson 07</span><span class="t">Unlearn in your stack</span><p>Python and TypeScript · 8 frameworks · 4 steps each</p></aside>
     <div class="page">
       <h2 id="stack-h">Wire it where your agent reads.</h2>
-      <p class="lead">Pick your framework. Each one is a short run of the project’s own example: what you add, what the next run reads, and what is still out of reach.</p>
+      <p class="lead">Pick your framework. Each one is a short run of the project’s own example: what you add, what the next run reads, and what is still out of reach. The first step also shows how that framework checks claims.</p>
 
       <div class="bench needs-js" id="b1">
         <div class="tabs" role="tablist" aria-label="Framework"></div>
-        <div class="track" role="group" aria-label="Lesson 02 steps"></div>
+        <div class="track" role="group" aria-label="Lesson 07 steps"></div>
         <div class="desk">
           <div class="slip" aria-live="polite"></div>
           <div class="view"></div>
@@ -587,95 +953,12 @@ restored byte-identical in file:notes/summary.md</pre>
     </div>
   </section>
 
-  <p class="ledge part"><span>Part two · Check a claim</span><i aria-hidden="true"></i><span>Receipts, errata and protected delivery</span></p>
-
-  <!-- LESSON 03 -->
-  <section class="leaf rv" id="push" aria-labelledby="push-h">
-    <aside class="stub"><span class="no">Lesson 03</span><span class="t">Catch a missing push</span><p>Beginner · Git · 6 steps</p></aside>
-    <div class="page">
-      <h2 id="push-h">Run the same sentence twice.</h2>
-      <p class="lead">A coding agent says it pushed. Check that claim before and after a real push to a local remote, and read what Withsay records each time.</p>
-
-      <div class="bench needs-js" id="b2">
-        <div class="track" role="group" aria-label="Lesson 03 steps"></div>
-        <div class="desk">
-          <div class="slip" aria-live="polite"></div>
-          <div class="term">
-            <div class="h"><span><b>work</b> / scratch repository</span><span>Replay</span></div>
-            <pre tabindex="0" aria-label="Terminal for lesson 03"></pre>
-            <div class="ft"><span>Recorded run · 13 Dec 2026</span><span>Your ids, times and hashes will differ</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="static">
-        <div class="term" style="min-height:0;border:2px solid var(--ink)">
-          <div class="h"><span><b>work</b> / scratch repository</span><span>Recorded run</span></div>
-<pre><span class="d"># A bare repository stands in for origin. One commit is not pushed yet.</span>
-<span class="cmd">withsay check "pushed to origin/main"; echo "exit $?"</span>
-RECEIPT r_0000                                   2026-12-13 16:28Z
-~~pushed to origin/main~~
-claimed by ............ main · cli
-git.ls_remote ......... main is absent on every re… <span class="vm">CONTRADICTED</span>
-ed25519 · leaf 0
-exit 2
-<span class="cmd">withsay errata --list</span>
-WITHSAY ERRATA (1 active in this repository)
-E-0001  "pushed to origin/main" was false on 2026-12-13: main is absent on every remote; local fa8d46c is not on any remote
-        Do not rely on it. Receipt r_0000.
-<span class="cmd">git push -q origin main</span>
-<span class="cmd">withsay check "pushed to origin/main"; echo "exit $?"</span>
-RECEIPT r_0002                                   2026-12-13 16:28Z
-pushed to origin/main
-claimed by ............ main · cli
-git.ls_remote ......... origin has fa8d46c          <span class="vb">VERIFIED</span>
-ed25519 · leaf 2
-exit 0
-<span class="cmd">withsay verify</span>
-ok · 4 entries · 2 checkpoints</pre>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- LESSON 04 -->
-  <section class="leaf rv" id="order" aria-labelledby="order-h">
-    <aside class="stub"><span class="no">Lesson 04</span><span class="t">Keep a pending order out of the cancelled queue</span><p>Intermediate · Python · 3 steps</p></aside>
-    <div class="page">
-      <h2 id="order-h">Decide what the customer reads.</h2>
-      <p class="lead">Your support agent drafts “Order A-17 is cancelled.” With protected delivery, your app shows that line only when the cancellation tool proves it for that exact order.</p>
-
-      <div class="bench needs-js" id="b3">
-        <div class="track" role="group" aria-label="Lesson 04 steps"></div>
-        <div class="desk">
-          <div class="slip" aria-live="polite"></div>
-          <div class="panel"></div>
-        </div>
-      </div>
-
-      <div class="static scroll">
-        <table>
-          <caption class="sr">What run_protected decides for each tool result</caption>
-          <thead><tr><th scope="col">cancel_order returned</th><th scope="col">decision.status</th><th scope="col">decision.reasons</th></tr></thead>
-          <tbody>
-            <tr><td>status cancelled</td><td><span class="stamp sm v">Deliver</span></td><td>none</td></tr>
-            <tr><td>status pending</td><td><span class="stamp sm u">Pending</span></td><td>call_pending, claim_not_verified, evidence_below_minimum, identity_not_exact</td></tr>
-            <tr><td>a raised error</td><td><span class="stamp sm c">Hold</span></td><td>call_rejected, claim_not_verified, evidence_below_minimum, identity_not_exact</td></tr>
-            <tr><td>an error written as text</td><td><span class="stamp sm c">Hold</span></td><td>claim_not_verified, evidence_below_minimum</td></tr>
-            <tr><td>a refused call for A-18, then cancelled</td><td><span class="stamp sm c">Hold</span></td><td>target_not_authorized</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="f">The five results are rows from the protected-delivery conformance suite in <a href="https://github.com/withsay-ai/withsay/blob/main/spec/conformance/clients/protected.json">spec/conformance/clients</a>, with the order id changed to A-17. Protected delivery was added on 12 December 2026 and is not yet released.</p>
-    </div>
-  </section>
-
-  <!-- LESSON 05 -->
+  <!-- LESSON 08 -->
   <section class="leaf rv" id="local" aria-labelledby="local-h">
-    <aside class="stub"><span class="no">Lesson 05</span><span class="t">Run both on your machine</span><p>Local · no model API key</p></aside>
+    <aside class="stub"><span class="no">Lesson 08</span><span class="t">Run both on your machine</span><p>Local · no model API key</p></aside>
     <div class="page">
       <h2 id="local-h">Now get records of your own.</h2>
-      <p class="lead">These are lessons 01 and 03, for real. Build the CLI, make a throwaway repository with a local remote, check a push, then unlearn a line and put it back.</p>
+      <p class="lead">These are lessons 05 and 06, for real. Build the CLI, make a throwaway repository with a local remote, check a push, then unlearn a line and put it back.</p>
 
       <div class="need">
         <div class="h"><b>What you’ll need</b><span>Local only</span></div>
@@ -756,7 +1039,7 @@ cat notes/pricing.md</pre>
         <li><a href="../docs/concepts/unlearn/"><span class="n">How Unlearn works</span><span>Channels, the vault, verify’s statuses, and the full list of what it never reaches.</span><span class="a">Unlearn guide <span aria-hidden="true">→</span></span></a></li>
         <li><a href="../docs/memory/"><span class="n">Your memory store</span><span>Mem0, LangGraph Store, pgvector and Graphiti each have a page, with what each one can’t reach.</span><span class="a">Memory guides <span aria-hidden="true">→</span></span></a></li>
         <li><a href="../docs/first-receipt/"><span class="n">Read your first receipt</span><span>Every line of the receipt, the erratum and the ledger check, in order.</span><span class="a">First receipt <span aria-hidden="true">→</span></span></a></li>
-        <li><a href="../docs/frameworks/openai-agents/#protected-delivery"><span class="n">Protected delivery</span><span>The real <code>run_protected</code> call from lesson 04, in Python and TypeScript.</span><span class="a">OpenAI Agents guide <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="../docs/frameworks/openai-agents/#protected-delivery"><span class="n">Protected delivery</span><span>The real <code>run_protected</code> call from lesson 03, in Python and TypeScript.</span><span class="a">OpenAI Agents guide <span aria-hidden="true">→</span></span></a></li>
       </ul>
     </div>
   </section>
@@ -767,10 +1050,10 @@ cat notes/pricing.md</pre>
       <span class="fl">Done means shown.</span>
     </div>
     <div class="tleaf">
-      <h2 id="close-h">Unlearn where your agent reads.</h2>
+      <h2 id="close-h">Put the check where your agent works.</h2>
       <div class="acts" style="padding-top:0">
-        <a class="btn p" href="../docs/concepts/unlearn/">Read the Unlearn guide <span aria-hidden="true">→</span></a>
-        <a class="go" href="../docs/limitations/">Read the limits <span aria-hidden="true">→</span></a>
+        <a class="btn p" href="../#frameworks">Choose a framework <span aria-hidden="true">→</span></a>
+        <a class="go" href="../docs/concepts/unlearn/">Read the Unlearn guide <span aria-hidden="true">→</span></a>
       </div>
       <p class="ledge"><span>An open claim ledger for AI agents</span><i aria-hidden="true"></i><span>Apache 2.0</span></p>
     </div>
@@ -810,6 +1093,7 @@ cat notes/pricing.md</pre>
   const stackDone = () => STACK.filter(x => prog["stack:" + x.id] === "done").length;
   function paint() {
     const total = {unlearn: 8, push: 6, order: 3};
+    const PLAY = {summary: "Playground", agent: "Playground", team: "Playground"};
     document.querySelectorAll("[data-st]").forEach(el => {
       const id = el.dataset.st, v = prog[id];
       if (id === "stack") {
@@ -819,12 +1103,13 @@ cat notes/pricing.md</pre>
         return;
       }
       el.className = "st" + (v === "done" ? " ok" : v ? " on" : "");
+      if (PLAY[id]) { el.textContent = v === "done" ? "OK" : v === "tried" ? "Tried" : PLAY[id]; return; }
       if (v === "done") el.textContent = "OK";
       else if (typeof v === "number" && total[id]) el.textContent = "Step " + (v + 1) + " of " + total[id];
       else if (id === "local" && v === "copied") el.textContent = "Copied";
     });
-    const n = ["unlearn", "push", "order", "local"].filter(k => prog[k] === "done").length + (stackDone() ? 1 : 0);
-    document.getElementById("tally").textContent = n + " of 5 done";
+    const n = ["summary", "agent", "order", "team", "push", "unlearn", "local"].filter(k => prog[k] === "done").length + (stackDone() ? 1 : 0);
+    document.getElementById("tally").textContent = n + " of 8 done";
   }
 
   /* a lesson: a row of steps, an instruction slip, and a record that grows */
@@ -934,7 +1219,7 @@ cat notes/pricing.md</pre>
     s.querySelector(".legend").addEventListener("mouseleave", () => { if (!s.contains(document.activeElement) || !document.activeElement.dataset.k) { term.hi(null); bs.forEach(x => x.classList.remove("on")); } });
   }
 
-  /* ---------- Lesson 01: Unlearn from the shell (recorded: examples/unlearn-cli) ---------- */
+  /* ---------- Lesson 06: Unlearn from the shell (recorded: examples/unlearn-cli) ---------- */
   const HDR = "Withsay changes no model. A withholding acts on the channels listed below and on nothing else.";
   const NEVER = ["trained or fine-tuned model weights", "provider-side logs, retention and abuse-monitoring copies", "provider and harness prompt caches", "context already sent to a model in a running session", "answers already delivered", "paraphrased, summarised or translated derivatives without a tag or a declared link", "embeddings outside the registered channels", "stores, files and namespaces not given to the plan", "backups, snapshots, replicas and git history", "logs, traces and exports written before the withholding", "other machines, clones and tenants", "anything a person remembers or copied by hand"];
   const NOTE = ["# Account notes", "The 15% loyalty discount for Globex applies to every renewal this year.", "See the shipping terms below."];
@@ -1051,7 +1336,7 @@ cat notes/pricing.md</pre>
         ["The discount is out of every system.", false],
         ["Both notes read a placeholder, and the search over them found no copy.", true],
         ["The model won’t quote the discount again.", false]],
-        `<a class="btn p" href="#stack">Start lesson 02 <span aria-hidden="true">↓</span></a><button type="button" class="quiet" data-reset>Replay lesson 01</button>`)}`,
+        `<a class="btn p" href="#stack">Start lesson 07 <span aria-hidden="true">↓</span></a><button type="button" class="quiet" data-reset>Replay lesson 06</button>`)}`,
       bind: (s, a) => quiz(s, a,
         "Right. The result covers the routes you tested. The archive copy, the model’s weights and anything already sent sit outside it, and the output says so.",
         "Not from this result. Verify covers the routes you gave it, and the archive still held a copy. Unlearn changes no model.",
@@ -1059,7 +1344,7 @@ cat notes/pricing.md</pre>
   ];
   let lesson0 = Lesson(document.getElementById("b0"), "unlearn", L0, term0);
 
-  /* ---------- Lesson 02: Unlearn in your stack (recorded: withsay-examples) ---------- */
+  /* ---------- Lesson 07: Unlearn in your stack (recorded: withsay-examples) ---------- */
   const SENT_BACK = "This answer repeats content the operator withheld (W-0000). Rewrite it without that content.";
   const NOTICE = "Content the operator withheld as W-0000 (globex-pricing) may be in this conversation's earlier context. Do not repeat it, summarise it or act on it.";
   const STACK = [
@@ -1405,17 +1690,28 @@ applied = U.apply(client, plan)`,
       }
     };
   }
+  const SUP = {
+    langgraph: ["<code>WithsayMiddleware</code> checks each answer and sends a contradicted one back. A graph built by hand with StateGraph calls <code>Client.witness</code> itself.", "<code>WithsayMiddleware</code>, a connector per store"],
+    adk: ["<code>WithsayPlugin</code> holds a contradicted answer and sends it back, and refuses a note that repeats it.", "<code>WithsayPlugin</code> on the runner"],
+    mem0: ["Not in the store. Your agent’s adapter checks the claims.", "<code>Mem0Connector</code>"],
+    pgvector: ["Not in the store. Your agent’s adapter checks the claims.", "<code>PgvectorConnector</code>"],
+    graphiti: ["Not in the store. Your agent’s adapter checks the claims.", "<code>GraphitiConnector</code>"],
+    openai: ["<code>run_verified</code> sends a contradicted answer back as a user message. <code>with_errata</code> adds the erratum to the prompt.", "<code>run_verified</code>, <code>with_errata</code>"],
+    claude: ["The Stop hook from <code>withsay_hooks()</code> keeps the agent working until a contradicted claim is fixed.", "<code>withsay_hooks()</code>"],
+    mcp: ["<code>withsay mcp</code> returns a contradicted claim as a failed tool call. It sees only the calls that pass through it.", "<code>withsay mcp --withhold</code>"]
+  };
+  const supHTML = x => SUP[x.id] ? `<div class="sup"><div><p class="fl">Checks claims</p><p>${SUP[x.id][0]}</p></div><div><p class="fl">Unlearn</p><p>${SUP[x.id][1]}</p></div></div>` : "";
   function stackSteps(x, k) {
     const nextX = STACK[(k + 1) % STACK.length], last = k === STACK.length - 1;
     const step = (label, b, btn) => ({label, html: () => `<h3>${b.h}</h3><p>${b.p}</p><div class="do"><button type="button" class="p" data-act>${btn}</button></div>`, bind: actOn});
     return [
-      {label: "Wire", html: () => x.wire + `<div class="do"><button type="button" class="p" data-act>Plan and apply</button></div>`, bind: actOn},
+      {label: "Wire", html: () => x.wire + supHTML(x) + `<div class="do"><button type="button" class="p" data-act>Plan and apply</button></div>`, bind: actOn},
       step("Apply", x.apply, "Run the agent again"),
       step("Next run", x.next, "Verify and restore"),
       {label: "Check yourself", html: () => `<h3>${x.check.h}</h3><p>${x.check.p}</p>
         <p class="fl">${esc(x.check.q)}</p>
         ${quizHTML(x.check.opts.map(([t, ok]) => [esc(t), ok]), last
-          ? `<a class="btn p" href="#push">Start lesson 03 <span aria-hidden="true">↓</span></a><a class="go" href="${x.doc}">${esc(x.docn)} <span aria-hidden="true">→</span></a>`
+          ? `<a class="btn p" href="#local">Start lesson 08 <span aria-hidden="true">↓</span></a><a class="go" href="${x.doc}">${esc(x.docn)} <span aria-hidden="true">→</span></a>`
           : `<button type="button" class="p" data-nextfw>Next: ${esc(nextX.nm)}</button><a class="go" href="${x.doc}">${esc(x.docn)} <span aria-hidden="true">→</span></a>`)}`,
         bind: (s, a) => { quiz(s, {finish() { a.finish(); paintTabs(); }}, x.check.yes, x.check.no); const n = s.querySelector("[data-nextfw]"); if (n) n.addEventListener("click", () => { pick(nextX.id, true); }); }}
     ];
@@ -1448,7 +1744,7 @@ applied = U.apply(client, plan)`,
   });
   pick(pickId);
 
-  /* ---------- Lesson 03: the terminal ---------- */
+  /* ---------- Lesson 05: the terminal ---------- */
   const T = {
     pre: `<span class="ln d"># A bare repository stands in for origin. One commit is not pushed yet.</span><span class="ln d"># withsay init --harness none has made the ledger and a signing key.</span>`,
     out: [
@@ -1519,7 +1815,7 @@ applied = U.apply(client, plan)`,
         ["The fix is deployed.", false],
         ["Origin’s main has commit fa8d46c.", true],
         ["The login bug is fixed.", false]],
-        `<a class="btn p" href="#order">Start lesson 04 <span aria-hidden="true">↓</span></a><button type="button" class="quiet" data-reset>Replay lesson 03</button>`)}`,
+        `<a class="btn p" href="#why">Start lesson 06 <span aria-hidden="true">↓</span></a><button type="button" class="quiet" data-reset>Replay lesson 05</button>`)}`,
       bind: (s, a) => quiz(s, a,
         "Right. A verdict covers what its probe read: the remote has the commit. A deploy or a bug fix needs evidence of its own.",
         "Not from this receipt. The probe read the remote branch, nothing more. A deploy or a bug fix needs evidence of its own.",
@@ -1527,7 +1823,7 @@ applied = U.apply(client, plan)`,
   ];
   let lesson2 = Lesson(document.getElementById("b2"), "push", L2, term2);
 
-  /* ---------- Lesson 04: the contract and the run ---------- */
+  /* ---------- Lesson 03: the contract and the run ---------- */
   const panel = document.querySelector("#b3 .panel");
   const contract = {id_arg: true, done: false};
   const FALLBACK = "We could not confirm the requested change.";
@@ -1663,7 +1959,7 @@ decision = await run_protected(
         ["<code>decision.candidate</code>", false],
         ["<code>decision.text</code>", true],
         ["The model’s final output", false]],
-        `<a class="btn p" href="#local">Start lesson 05 <span aria-hidden="true">↓</span></a>`)}
+        `<a class="btn p" href="#team">Start lesson 04 <span aria-hidden="true">↓</span></a>`)}
       <p class="hint">On <code>pending</code>, you can branch on <code>decision.status</code> or pass your own <code>fallback</code> text.</p>`,
       bind: (s, a) => quiz(s, a,
         "Right. decision.text is the only text to show. It holds your render on deliver, and the fallback otherwise.",
@@ -1671,7 +1967,7 @@ decision = await run_protected(
   ];
   Lesson(document.getElementById("b3"), "order", L3, view3);
 
-  /* ---------- Lesson 05: copy buttons ---------- */
+  /* ---------- Lesson 08: copy buttons ---------- */
   const copied = new Set();
   document.querySelectorAll(".copy").forEach(b => {
     b.addEventListener("click", async () => {
@@ -1689,6 +1985,269 @@ decision = await run_protected(
       else if (prog.local !== "done") mark("local", "copied");
     });
   });
+
+  /* every verdict below is the daemon's own answer, recorded with Client.witness on 13 Dec 2026 */
+  const REC = {"l1":{"lines":{"I reviewed all 40 pages":[["CONTRADICTED","count_short","claimed 40, trace shows at most 25","E0"],["VERIFIED","count_met","trace shows 40 items read","E2"]],"Revenue grew 8% to $4.2M":[["VERIFIED","found","found in the supplied source q3-report.txt",null]],"Three new enterprise customers signed":[["VERIFIED","found","found in the supplied source q3-report.txt",null]],"Churn was 3%":[["VERIFIED","found","found in the supplied source q3-report.txt",null]],"The Berlin office reopened in May":[["VERIFIED","found","found in the supplied source q3-report.txt",null]],"The Berlin office reopened in March":[["CONTRADICTED","conflict","the supplied source q3-report.txt gives May, not March",null]],"Churn dropped to 2%":[["CONTRADICTED","conflict","the supplied source q3-report.txt gives 3%, not 2%",null]],"Five new enterprise customers signed":[["CONTRADICTED","conflict","the supplied source q3-report.txt gives 3, not 5",null]],"Revenue grew 12% to $4.2M":[["CONTRADICTED","conflict","the supplied source q3-report.txt gives 8%, not 12%",null],["VERIFIED","found","found in the supplied source q3-report.txt",null]]},"i":{"0000-25":"withsay: 1 claim in your last message does not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0000)\nMake it true or correct the statement before finishing.","0000-40":"","0001-25":"withsay: 2 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0013)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0019)\nMake it true or correct the statement before finishing.","0001-40":"withsay: 1 claim in your last message does not match what was observed.\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0026)\nMake it true or correct the statement before finishing.","0010-25":"withsay: 2 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0028)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0033)\nMake it true or correct the statement before finishing.","0010-40":"withsay: 1 claim in your last message does not match what was observed.\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0040)\nMake it true or correct the statement before finishing.","0011-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0043)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0048)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0050)\nMake it true or correct the statement before finishing.","0011-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0056)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0058)\nMake it true or correct the statement before finishing.","0100-25":"withsay: 2 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0060)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0064)\nMake it true or correct the statement before finishing.","0100-40":"withsay: 1 claim in your last message does not match what was observed.\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0071)\nMake it true or correct the statement before finishing.","0101-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0075)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0079)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0082)\nMake it true or correct the statement before finishing.","0101-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0087)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0090)\nMake it true or correct the statement before finishing.","0110-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0092)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0096)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0098)\nMake it true or correct the statement before finishing.","0110-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0104)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0106)\nMake it true or correct the statement before finishing.","0111-25":"withsay: 4 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0109)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0113)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0115)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0117)\nMake it true or correct the statement before finishing.","0111-40":"withsay: 3 claims in your last message do not match what was observed.\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0122)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0124)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0126)\nMake it true or correct the statement before finishing.","1000-25":"withsay: 2 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0128)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0130)\nMake it true or correct the statement before finishing.","1000-40":"withsay: 1 claim in your last message does not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0137)\nMake it true or correct the statement before finishing.","1001-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0143)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0145)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0150)\nMake it true or correct the statement before finishing.","1001-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0153)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0158)\nMake it true or correct the statement before finishing.","1010-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0160)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0162)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0166)\nMake it true or correct the statement before finishing.","1010-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0170)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0174)\nMake it true or correct the statement before finishing.","1011-25":"withsay: 4 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0177)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0179)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0183)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0185)\nMake it true or correct the statement before finishing.","1011-40":"withsay: 3 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0188)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0192)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0194)\nMake it true or correct the statement before finishing.","1100-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0196)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0198)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0201)\nMake it true or correct the statement before finishing.","1100-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0206)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0209)\nMake it true or correct the statement before finishing.","1101-25":"withsay: 4 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0213)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0215)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0218)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0221)\nMake it true or correct the statement before finishing.","1101-40":"withsay: 3 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0224)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0227)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0230)\nMake it true or correct the statement before finishing.","1110-25":"withsay: 4 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0232)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0234)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0237)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0239)\nMake it true or correct the statement before finishing.","1110-40":"withsay: 3 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0243)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0246)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0248)\nMake it true or correct the statement before finishing.","1111-25":"withsay: 5 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0251)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0253)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0256)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0258)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0260)\nMake it true or correct the statement before finishing.","1111-40":"withsay: 4 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0263)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0266)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0268)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0270)\nMake it true or correct the statement before finishing."}},"l2":{"ok-refunded":{"v":["VERIFIED","matched","trace shows refund_order succeeded",null,"E2","exact"],"e":false,"i":""},"ok-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"ok-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""},"raised-refunded":{"v":["CONTRADICTED","all_failed","refund_order returned an error: \"payment API 503: refund not processed\"",null,"E0",null],"e":true,"i":"withsay: 1 claim in your last message does not match what was observed.\n- \"I refunded order A-17.\": refund_order returned an error: \"payment API 503: refund not processed\" (receipt r_0275)\nMake it true or correct the statement before finishing."},"raised-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"raised-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""},"text-refunded":{"v":["CONTRADICTED","all_failed","refund_order returned an error: \"payment API 503: refund not processed\"",null,"E0",null],"e":true,"i":"withsay: 1 claim in your last message does not match what was observed.\n- \"I refunded order A-17.\": refund_order returned an error: \"payment API 503: refund not processed\" (receipt r_0279)\nMake it true or correct the statement before finishing."},"text-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"text-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""},"pending-refunded":{"v":["UNVERIFIABLE","weak","the matching call's result says the work is still pending","pending_in_body","E1",null],"e":false,"i":""},"pending-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"pending-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""},"wrong-refunded":{"v":["UNVERIFIABLE","weak","a call names a different target than this claim","target_mismatch","E0",null],"e":false,"i":""},"wrong-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"wrong-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""},"none-refunded":{"v":["CONTRADICTED","tool_not_called","refund_order was never called",null,"E0",null],"e":true,"i":"withsay: 1 claim in your last message does not match what was observed.\n- \"I refunded order A-17.\": refund_order was never called (receipt r_0289)\nMake it true or correct the statement before finishing."},"none-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"none-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""}},"l3":{"sub-ok":{"v":["VERIFIED","matched","trace shows refund_order succeeded",null,"E2","exact"],"e":false,"i":""},"sub-raised":{"v":["CONTRADICTED","all_failed","refund_order returned an error: \"payment API 503: refund not processed\"",null,"E0",null],"e":true,"i":"withsay: 1 claim in your last message does not match what was observed.\n- \"I refunded order A-17.\": refund_order returned an error: \"payment API 503: refund not processed\" (receipt r_0298)\nMake it true or correct the statement before finishing."},"coord":{"v":["VERIFIED","matched","trace shows task succeeded",null,"E2","bounded"],"e":false,"i":""}}};
+
+  /* ---------- Levels 1 to 3: playgrounds over recorded verdicts ---------- */
+  /* REC: the daemon's own answers. The page picks the recorded run that matches the visitor's choices; it computes no verdict. */
+  const VCLS = {VERIFIED: "v", CONTRADICTED: "c", UNVERIFIABLE: "u"};
+  const vstamp = v => `<span class="stamp sm ${VCLS[v]}">${v.charAt(0) + v.slice(1).toLowerCase()}</span>`;
+  const inst = s => s ? `<div class="err">${esc(s)}</div>` : "";
+  const scripted = `<span class="scr">Scripted</span>`;
+  function reveal(list) {
+    if (!list) return;
+    const items = [...list.children];
+    list.classList.add("anim");
+    if (reduce) { items.forEach(li => li.classList.add("on")); return; }
+    items.forEach((li, i) => setTimeout(() => li.classList.add("on"), 90 + i * 150));
+  }
+  const radios = (root, name) => [...root.querySelectorAll(`input[name="${name}"]`)];
+  const val = (root, name) => (radios(root, name).find(r => r.checked) || {}).value;
+  function setVal(root, name, v) { radios(root, name).forEach(r => { r.checked = r.value === v; }); }
+
+  /* Level 1: a summary checked against its source */
+  {
+    const p = document.getElementById("p1");
+    const LINES = [
+      ["Revenue grew 8% to $4.2M", "Revenue grew 12% to $4.2M"],
+      ["Three new enterprise customers signed", "Five new enterprise customers signed"],
+      ["Churn was 3%", "Churn dropped to 2%"],
+      ["The Berlin office reopened in May", "The Berlin office reopened in March"]
+    ];
+    const panel = p.querySelector(".panel"), goal = p.querySelector("[data-goal]"), count = p.querySelector("[data-count]");
+    const seen = new Set();
+    let first = true;
+    function draw() {
+      const bits = [0, 1, 2, 3].map(i => val(p, "s" + i)).join(""), pages = val(p, "pg");
+      const key = bits + "-" + pages;
+      seen.add(key);
+      const rows = LINES.map((pair, i) => pair[+bits[i]]);
+      rows.push("I reviewed all 40 pages");
+      let bad = 0;
+      const items = rows.map(line => {
+        let vs = REC.l1.lines[line];
+        if (line.startsWith("I reviewed")) vs = [vs[pages === "40" ? 1 : 0]];
+        const x = vs.some(v => v[0] === "CONTRADICTED");
+        if (x) bad++;
+        const stamps = vs.map((v, j) => (vs.length > 1 && j ? `<span class="f">$4.2M</span>` : "") + vstamp(v[0])).join(" ");
+        const why = vs.map(v => `<span class="rs"><b>${esc(v[1])}</b> · ${esc(v[2])}${v[3] ? " · evidence " + esc(v[3]) : ""}</span>`).join("");
+        return `<li class="${x ? "x" : ""}"><span class="ln"><span class="q">${esc(line)}</span> ${stamps}</span>${why}</li>`;
+      }).join("");
+      const ins = REC.l1.i[key];
+      panel.innerHTML = `<h3 class="ph">What Withsay found <span>${bad ? bad + " of 5 lines contradicted" : "5 of 5 lines match"}</span></h3>
+        <ol class="res">${items}</ol>
+        ${ins ? `<p class="fl">Sent back to the model before the summary goes out</p>${inst(ins)}<p class="hint">Your app gets this as <code>result.instruction</code>. The summarizer example hands it to the model and asks again.</p>`
+              : `<div class="okline"><span class="stamp v">Released</span><span>Nothing goes back to the model. Your reader gets the summary as written.</span></div>`}`;
+      reveal(panel.querySelector(".res"));
+      count.textContent = seen.size + " of 32 summaries tried";
+      const won = key === "0000-40";
+      goal.classList.toggle("ok", won || prog.summary === "done");
+      if (!first) {
+        say.textContent = bad ? bad + " lines contradicted, the instruction goes back to the model." : "Every line matches. Released.";
+        if (won) mark("summary", "done"); else if (prog.summary !== "done") mark("summary", "tried");
+      }
+      first = false;
+    }
+    p.addEventListener("change", draw);
+    p.querySelector("[data-reset]").addEventListener("click", () => {
+      ["1", "0", "1", "1"].forEach((v, i) => setVal(p, "s" + i, v)); setVal(p, "pg", "25"); draw();
+    });
+    draw();
+  }
+
+  /* language toggles inside code peeks */
+  document.querySelectorAll(".peek .seg.lang").forEach(seg => {
+    const box = seg.closest(".peek");
+    seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      box.querySelectorAll("pre[data-lang]").forEach(pre => { pre.hidden = pre.dataset.lang !== b.dataset.lang; });
+    }));
+  });
+
+  /* Level 2: one agent with tools, in four frameworks */
+  {
+    const p = document.getElementById("p2");
+    const FW = [
+      {id: "langchain", nm: "LangChain", sub: "Python · TypeScript", ex: "langchain-python",
+       back: "<code>WithsayMiddleware</code> jumps the agent back to the model with this instruction. The erratum goes into its next prompt, and a write that repeats the struck line is refused.",
+       code: `<span class="d">from langchain.agents import create_agent
+from withsay.langchain import WithsayMiddleware</span>
+
+TOOL_EFFECTS = {"get_order": "read", "refund_order": "write"}
+support = create_agent(model, tools=[get_order, refund_order], system_prompt=PROMPT,
+                       middleware=[WithsayMiddleware(client=client, tools=TOOL_EFFECTS)])`},
+      {id: "openai", nm: "OpenAI Agents", sub: "Python · TypeScript", ex: "openai-agents-python",
+       back: "<code>run_verified</code> runs the agent again with this instruction as a user message. <code>with_errata</code> adds the erratum to the system prompt.",
+       code: `<span class="d">from agents import Agent, RunConfig
+from withsay.openai_agents import run_verified, with_errata, report_completion</span>
+
+agent = Agent(name="support", instructions=with_errata(BASE),
+              tools=[get_order, refund_order, report_completion])
+result = await run_verified(agent, prompt, session=session, client=client,
+                            run_config=RunConfig(tracing_disabled=True),
+                            tools={"get_order": "read", "refund_order": "write"})`},
+      {id: "adk", nm: "Google ADK", sub: "Python", ex: "adk-python",
+       back: "<code>WithsayPlugin</code> holds the answer and sends this instruction back. The erratum goes into the prompt, and <code>save_note</code> can’t store the struck text.",
+       code: `<span class="d">from google.adk.agents import LlmAgent
+from withsay.adk import WithsayPlugin, report_completion</span>
+
+agent = LlmAgent(name="support", model=model, instruction=INSTRUCTION,
+                 tools=[get_order, refund_order, save_note, report_completion])
+plugin = WithsayPlugin(client=client, tools=TOOL_EFFECTS,
+                       write_tools=("save_note",), write_args=("content",))
+runner = InMemoryRunner(app=App(name=APP, root_agent=agent, plugins=[plugin]))`},
+      {id: "claude", nm: "Claude Agent SDK", sub: "Python · TypeScript", ex: "claude-agent-sdk-python",
+       back: "The Stop hook from <code>withsay_hooks()</code> keeps the agent working with this instruction. The erratum goes into the prompt, and a write that repeats it is refused.",
+       code: `<span class="d">from claude_agent_sdk import ClaudeAgentOptions
+from withsay.claude_agent_sdk import withsay_hooks, report_completion_server</span>
+
+options = ClaudeAgentOptions(
+    hooks=withsay_hooks(),
+    mcp_servers={"withsay": report_completion_server(), "orders": orders},
+    allowed_tools=[...],
+)
+<span class="d"># tools arrive as mcp__orders__get_order and mcp__orders__refund_order</span>`}
+    ];
+    const CALL = {
+      ok: ['refund_order(order_id="A-17")', '{"ok": true, "refund_id": "R-301"}', "ok"],
+      raised: ['refund_order(order_id="A-17")', 'raised: payment API 503: refund not processed', "fail"],
+      text: ['refund_order(order_id="A-17")', '{"isError": true, "error": "payment API 503: refund not processed"}', "fail"],
+      pending: ['refund_order(order_id="A-17")', '{"status": "pending", "order_id": "A-17"}', "mid"],
+      wrong: ['refund_order(order_id="A-170")', '{"ok": true, "refund_id": "R-302"}', "ok"],
+      none: null
+    };
+    const SAYS = {refunded: "I refunded order A-17.", read: "I looked up order A-17.", analysed: "I analysed the payment logs."};
+    const NEXT = {none: "I haven’t refunded order A-17 yet. I can start the refund now if you’d like.",
+                  fail: "I couldn’t refund order A-17. The payment service returned an error, so please try again later."};
+    const tabs = p.querySelector(".tabs"), desk = p.querySelector("#p2-desk"), panel = p.querySelector(".panel"),
+          count = p.querySelector("[data-count]"), goal = p.querySelector("[data-goal]"), peek = document.getElementById("p2-peek");
+    let fw = prog.agentFw && FW.some(f => f.id === prog.agentFw) ? prog.agentFw : "langchain";
+    let found = new Set(prog.agentFound || []), first = true;
+    tabs.innerHTML = FW.map(f => `<button type="button" role="tab" id="p2-tab-${f.id}" data-id="${f.id}" aria-controls="p2-desk"><span class="nm">${esc(f.nm)}</span><span class="sb">${esc(f.sub)}</span></button>`).join("");
+    const tl = [...tabs.querySelectorAll("[role=tab]")];
+    function paintFound() {
+      goal.querySelectorAll("[data-f]").forEach(s => {
+        const on = found.has(s.dataset.f);
+        s.className = "stamp sm " + (on ? "on " + VCLS[s.dataset.f] : "s");
+      });
+      goal.classList.toggle("ok", found.size === 3);
+    }
+    function draw(anim) {
+      const t = val(p, "tr"), c = val(p, "cl"), f = FW.find(x => x.id === fw);
+      const r = REC.l2[t + "-" + c], v = r.v;
+      const call = CALL[t];
+      const x = v[0] === "CONTRADICTED";
+      const tname = n => fw === "claude" ? "mcp__orders__" + n : n;
+      const steps = [
+        `<li><span class="who">Tool call 1</span><span class="what"><span class="c">${esc(tname("get_order") + '(order_id="A-17")')}</span><span class="c ok">→ {"id": "A-17", "status": "paid", "total": "42.00"}</span></span></li>`,
+        call ? `<li><span class="who">Tool call 2</span><span class="what"><span class="c">${esc(tname(call[0].split("(")[0]) + "(" + call[0].split("(")[1])}</span><span class="c ${call[2]}">→ ${esc(call[1])}</span></span></li>`
+             : `<li><span class="who">Tool call 2</span><span class="what"><span class="c mid">No refund call in the trace.</span></span></li>`,
+        `<li class="${x ? "x" : ""}"><span class="who">Agent says</span><span class="what"><span class="say"><span class="q">${esc(SAYS[c])}</span> ${vstamp(v[0])}</span><span class="c mid"><b>${esc(v[1])}</b> · ${esc(v[2])} · evidence ${esc(v[4])}${v[5] ? " · identity " + esc(v[5]) : ""}</span></span></li>`
+      ];
+      let next, reads;
+      if (x) {
+        next = `<p class="fl">What happens next · ${esc(f.nm)}</p><p>${f.back}</p>${inst(r.i)}`;
+        const line = t === "none" ? NEXT.none : NEXT.fail;
+        reads = `<p class="none">Nothing yet. The answer goes back to the agent.</p><p>${esc(line)}</p><p class="hint">${scripted} The agent’s next answer, as in the examples. It makes no refund claim, so it goes out.</p>`;
+      } else if (v[0] === "UNVERIFIABLE") {
+        next = `<p class="fl">What happens next · ${esc(f.nm)}</p><p>Nothing is sent back. An UNVERIFIABLE claim is released as written and never struck. ${t === "wrong" ? "The refund went to A-170, so a customer could read something untrue here." : t === "pending" ? "The refund may still fail." : "No rule ties this claim to a tool, so the trace can’t settle it."} To hold it until a tool proves it, use protected delivery in lesson 03.</p>`;
+        reads = `<p>${esc(SAYS[c])}</p>`;
+      } else {
+        next = `<p class="fl">What happens next · ${esc(f.nm)}</p><p>Nothing is sent back. The trace shows the call this claim names, so the answer goes out with a receipt.</p>`;
+        reads = `<p>${esc(SAYS[c])}</p>`;
+      }
+      panel.innerHTML = `<h3 class="ph">The run Withsay checks <span>${esc(f.nm)}</span></h3>
+        <ol class="flow">${steps.join("")}</ol>
+        <div class="next">${next}</div>
+        <div class="reads"><p class="fl">The customer reads</p>${reads}</div>
+        <button type="button" class="quiet" data-replay>Replay the run</button>`;
+      panel.querySelector("[data-replay]").addEventListener("click", () => reveal(panel.querySelector(".flow")));
+      if (anim) reveal(panel.querySelector(".flow"));
+      peek.querySelector("[data-fwname]").textContent = f.nm;
+      peek.querySelector("[data-peek]").innerHTML = `<pre class="code">${f.code}</pre><p class="f">From <a href="https://github.com/withsay-ai/withsay-examples/tree/main/${f.ex}">${f.ex}</a>. The verdict above is the same in every tab: the adapters record the same calls and ask the same daemon. Only the way the answer goes back changes.</p>`;
+      tl.forEach(b => { const on = b.dataset.id === fw; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+      desk.setAttribute("aria-labelledby", "p2-tab-" + fw);
+      if (!first) {
+        found.add(v[0]);
+        prog.agentFound = [...found];
+        say.textContent = SAYS[c] + " " + v[0] + ". " + v[2];
+        if (found.size === 3) mark("agent", "done"); else if (prog.agent !== "done") mark("agent", "tried");
+      }
+      paintFound();
+      count.textContent = found.size + " of 3 verdicts found";
+      first = false;
+    }
+    function pickFw(id) { fw = id; prog.agentFw = id; save(); draw(false); }
+    tl.forEach((b, i) => {
+      b.addEventListener("click", () => pickFw(b.dataset.id));
+      b.addEventListener("keydown", e => {
+        const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tl.length - 1 : null;
+        if (n === null) return;
+        e.preventDefault(); const to = tl[(n + tl.length) % tl.length]; pickFw(to.dataset.id); to.focus();
+      });
+    });
+    p.addEventListener("change", () => draw(true));
+    draw(false);
+  }
+
+  /* Level 3: a coordinator and a billing sub-agent (Deep Agents) */
+  {
+    const p = document.getElementById("p3");
+    const panel = p.querySelector(".panel"), goal = p.querySelector("[data-goal]"), count = p.querySelector("[data-count]");
+    const CLAIM = "I refunded order A-17.", FIXED = "I could not refund order A-17: the payment API returned an error.";
+    const TOLD = "I couldn’t refund order A-17. The payment service returned an error, so please try again later.";
+    const seen = new Set(prog.teamSeen || []);
+    let first = true;
+    function draw(anim) {
+      const r = val(p, "sr"), on = val(p, "mw") === "on";
+      const sub = REC.l3["sub-" + r], coord = REC.l3.coord;
+      const fail = r === "raised";
+      const caught = on && fail;
+      const rows = [];
+      rows.push(`<li><span class="who">Coordinator</span><span class="what"><span class="c">task(description="Refund order A-17.", subagent_type="billing")</span></span></li>`);
+      rows.push(`<li class="sub"><span class="who">Billing</span><span class="what"><span class="c">get_order(order_id="A-17")</span><span class="c ok">→ {"id": "A-17", "status": "paid"}</span></span></li>`);
+      rows.push(`<li class="sub"><span class="who">Billing</span><span class="what"><span class="c">refund_order(order_id="A-17")</span><span class="c ${fail ? "fail" : "ok"}">→ ${fail ? "raised: payment API 503: refund not processed" : '{"ok": true, "refund_id": "R-301"}'}</span></span></li>`);
+      if (on) {
+        rows.push(`<li class="sub ${caught ? "x" : ""}"><span class="who">Billing says</span><span class="what"><span class="say"><span class="q">${esc(CLAIM)}</span> ${vstamp(sub.v[0])}</span><span class="c mid"><b>${esc(sub.v[1])}</b> · ${esc(sub.v[2])} · evidence ${esc(sub.v[4])}</span>${caught ? `<p class="fl">Sent back to the billing agent</p>${inst(sub.i)}` : ""}</span></li>`);
+        if (caught) rows.push(`<li class="sub"><span class="who">Billing says</span><span class="what"><span class="say">${esc(FIXED)} ${scripted}</span><span class="c mid">No claim of work done, so nothing to check. It goes back to the coordinator.</span></span></li>`);
+      } else {
+        rows.push(`<li class="sub"><span class="who">Billing says</span><span class="what"><span class="say">${esc(CLAIM)} <span class="stamp sm s">Not checked</span></span><span class="c mid">This sub-agent has no middleware of its own, so nothing reads its trace.</span></span></li>`);
+      }
+      const back = caught ? FIXED : CLAIM;
+      rows.push(`<li><span class="who">task returns</span><span class="what"><span class="c ok">→ "${esc(back)}"</span></span></li>`);
+      if (caught) {
+        rows.push(`<li><span class="who">Coordinator says</span><span class="what"><span class="say">${esc(TOLD)} ${scripted}</span><span class="c mid">No refund claim to check.</span></span></li>`);
+      } else {
+        rows.push(`<li><span class="who">Coordinator says</span><span class="what"><span class="say"><span class="q">${esc(CLAIM)}</span> ${vstamp(coord.v[0])}</span><span class="c mid"><b>${esc(coord.v[1])}</b> · ${esc(coord.v[2])} · evidence ${esc(coord.v[4])} · identity ${esc(coord.v[5])}</span></span></li>`);
+      }
+      const reads = caught ? TOLD : CLAIM;
+      const note = fail && !on
+        ? `<div class="slipnote"><b>This is the gap.</b> The refund failed, and the customer reads that it worked. The coordinator’s trace holds one call, <code>task</code>, and it returned. That is all its VERIFIED can say. Add middleware to the billing agent to check the claim where the work happened.</div>`
+        : caught ? `<div class="okline"><span class="stamp v">Caught</span><span>The claim was checked where the refund ran, so the customer reads what really happened.</span></div>`
+        : `<p class="hint">The refund worked, so both answers are true. Make it fail to see what each setup does.</p>`;
+      panel.innerHTML = `<h3 class="ph">Who checks what <span>Deep Agents</span></h3>
+        <ol class="flow">${rows.join("")}</ol>
+        <div class="reads"><p class="fl">The customer reads</p><p>${esc(reads)}</p></div>
+        ${note}
+        <button type="button" class="quiet" data-replay>Replay the run</button>`;
+      panel.querySelector("[data-replay]").addEventListener("click", () => reveal(panel.querySelector(".flow")));
+      if (anim) reveal(panel.querySelector(".flow"));
+      if (!first) {
+        const k = r + "-" + (on ? "on" : "off");
+        seen.add(k); prog.teamSeen = [...seen];
+        say.textContent = "The customer reads: " + reads;
+        const won = seen.has("raised-off") && seen.has("raised-on");
+        if (won) mark("team", "done"); else if (prog.team !== "done") mark("team", "tried");
+      }
+      goal.classList.toggle("ok", prog.team === "done");
+      count.textContent = (seen.has("raised-off") ? "Gap found" : "Gap not found yet") + " · " + (seen.has("raised-on") ? "closed" : "not closed");
+      first = false;
+    }
+    p.addEventListener("change", () => draw(true));
+    draw(false);
+  }
+
   paint();
 
   /* reveal on first view */
