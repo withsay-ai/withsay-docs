@@ -2015,7 +2015,7 @@ recorder.
 
 ### 21.6 Behaviour changes (old and new)
 
-A caller that opts into nothing sees no change from this section, except rows 9, E, F, G and H. The changes to withdrawal that every
+A caller that opts into nothing sees no change from this section, except rows 9, E, F, G, H and I. The changes to withdrawal that every
 caller sees are `unlearn.md` §21.5.
 
 | # | Change | Who sees it | Old ↔ new |
@@ -2029,6 +2029,7 @@ caller sees are `unlearn.md` §21.5.
 | F | An item found after a delete: `applied` when a conditional delete reported success, else `unknown` (§21.1) | LangGraph (default connector included), pgvector and Mem0 users, with `unlearn_reconcile` | Before, `failed`, also when the delete had happened |
 | G | Under stop, an `unlearn_scan` reply without `generation` refuses the write (§21.1) | New client with a daemon older than §20.1 | Before, the write went through unchecked |
 | H | A Deep Agents `task` call is recorded as pending and its trace as `partial` (§21.9) | Deep Agents users whose lead agent claims delegated work | Before, VERIFIED `matched` when the task description named the id, or CONTRADICTED `tool_not_called` when the claim named the sub-agent's tool |
+| I | A `write_tools` call whose text holds withheld content is refused (§21.10) | ADK, Claude Agent SDK and LangChain users with an active hold | Before, only a struck claim was refused there; `withheld="off"` keeps that |
 
 Unchanged on purpose: `run_verified` / `runVerified`; `decide` with no new argument (every existing `protected.json`
 row keeps its expectation); protocol number 1; the default LangGraph connector (still permissive, now pinned by a test
@@ -2077,6 +2078,20 @@ although the sub-agent's calls are not in it.
   rules do not change, and no conformance scenario changes.
 - To check the effect, check the agent that made the call: give the sub-agent its own middleware, or record its
   calls under the lead's session.
+
+### 21.10 Tool writes and withheld content
+
+Found at core `ddb6a9a`: the `write_tools` refusal of the ADK, Claude Agent SDK and LangChain adapters (Python and
+TypeScript) asks the daemon `reasserts` only, which compares struck claims. Text that holds a withheld subject is
+written through such a tool, while a guarded connector refuses the same text.
+
+- After `reasserts` finds nothing, the adapter sends the text to `unlearn_scan` with site `write_back`, as the
+  connectors' shared `refuse` does (§20.1). A hit refuses the call the way a struck claim does, and the tool result
+  is the notice text, never the withheld text.
+- The adapter's `withheld` option decides: `"block"` (and `None`) refuses, `"report"` lets the write through and
+  records the hit, `"off"` sends no scan. A scan that is incomplete, or a daemon without the op, follows
+  `on_incomplete` as the answer gate does.
+- A tool that is not in `write_tools`, and a write the adapter does not see, stay unchecked (`unlearn.md` §8).
 
 ### 21.8 Not settled by this text
 
