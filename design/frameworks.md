@@ -2040,6 +2040,11 @@ red, by design); release signing and registry jobs (stay off).
   `compare_and_set` is only as good as the caller's: a writer that goes around it is not excluded.
 - Delegation in the other adapters (OpenAI Agents hand-offs and agents as tools, ADK agent tools, the Claude Agent
   SDK's sub-agent tool) is not changed by §21.9. Each is probed first and gets the same rule only if it reproduces.
+- **A tool declared without `id_arg`.** The claim's id may be named by the call's result as well as its arguments
+  (§4.6), so a refund of `A-170` whose result mentions `A-17` verifies a claim about `A-17` (`bounded`, at most E2).
+  This is kept: creation tools return the id only in the result. A contract with `id_arg` reads that argument alone,
+  and protected delivery needs `exact` and E3. A wrong target that shares no characters with the claimed one
+  (`A-18`) is `weak` without a reason code; `target_mismatch` is given only when the old concatenated test finds the id.
 - `delivery_acked` records what the host reports. It does not show that a person received the text.
 - `MemoryOperations` is in one process and forgets on restart.
 - A process that evicts millions of sessions marks a growing share of new labels partial (the safe direction); restart
