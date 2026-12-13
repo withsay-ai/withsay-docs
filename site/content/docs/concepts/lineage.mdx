@@ -123,7 +123,7 @@ The bundle holds the document in both forms, the exact log line of each signed i
 
 ### Who the check trusted
 
-A check states what it did with the bytes it was given. It does not say whether the outcome a receipt records was true: a signature that verifies shows who signed the line and that it has not changed since.
+*Amended 2026-12-12.* A check states what it did with the bytes it was given. It does not say whether the outcome a receipt records was true: a signature that verifies shows who signed the line and that it has not changed since.
 
 ```sh
 withsay lineage --check-bundle ./bundle --key ./key.pub --require-key --json
@@ -146,7 +146,7 @@ A second reader of the ledger format, written in Node from the receipt specifica
 
 - What a model retains, or what a store or file holds now.
 - Whether a block, an injection or a refused write-back happened: those leave no record.
-- Whether the host acted on a decision, until the host says so with [`delivery_report`](/concepts/unlearn#what-the-host-did-with-a-reply); the page then draws a `declared` "host reported" node.
+- Whether the host acted on a decision, until the host says so with [`delivery_report`](/concepts/unlearn#what-the-host-did-with-a-reply); the page then draws a `declared` "host reported" node, and for `acted_on` or `not_acted_on` drops the gap beside that sighting.
 - Other ledger roots, machines or tenants.
 - Local evidence is unsigned: anyone who can write `index.sqlite` can change it. `--signed-only` leaves it out.
 - `seen again` and `checked against` are hash equalities: the first can join unrelated sessions, the second misses a one-byte change.

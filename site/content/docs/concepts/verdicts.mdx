@@ -14,9 +14,9 @@ A verdict says what was observed about one claim. A pure function computes it; n
 
 | Verdict | Meaning |
 | --- | --- |
-| <Stamp>VERIFIED</Stamp> | The observation agrees with the claim. |
+| <Stamp>VERIFIED</Stamp> | The stated evidence supports this claim. |
 | <Stamp>CONTRADICTED</Stamp> | The observation conflicts with the claim. Only this verdict creates an [erratum](/concepts/errata), and only this can be [struck](/concepts/strikes). |
-| <Stamp>UNVERIFIABLE</Stamp> | Nothing covers the claim, or the state could not be read (offline, no token, a timeout, no session-start snapshot, an incomplete trace). |
+| <Stamp>UNVERIFIABLE</Stamp> | We could not confirm this change: nothing covers the claim, or the state could not be read (offline, no token, a timeout, no session-start snapshot, an incomplete trace). |
 | <Stamp>STALE</Stamp> | A re-probe saw state different from the one recorded. |
 
 **A missing verdict is not a pass.** An agent that reports nothing gets no claim and no verdict, and protected delivery does not send its text. **A pending operation is not done**: `run_verified` does not treat `pending_in_body` as VERIFIED, and no erratum is written for it.
@@ -50,7 +50,7 @@ Probes never change the repository, the remote or the working tree. Fast ones ru
 
 ### Custom probes
 
-Any executable named `withsay-probe-<claim type>` on your `PATH` covers that claim type when no built-in probe does, for example `withsay-probe-deploy.live`. It reads one JSON line, `{"claim": {…}}`, on standard input and prints one:
+Any executable named `withsay-probe-<claim type>` on your `PATH` covers that claim type when no built-in probe does, for example `withsay-probe-deploy.live`. It reads one JSON line on standard input (`{"claim": {id, type, text_sha256, excerpt, hedged, object, source, extracted_by, state}}`) and prints one:
 
 ```json
 {"verdict":"VERIFIED","observed":{"version":"1.4.2"}}
@@ -82,7 +82,7 @@ Two limits remain, and the next sections say how to close them. Without a [tool 
 
 ## Which call names the claim
 
-A call names a claim's id when one string or number leaf of its arguments or result equals the id (`identity: "exact"`), contains it between non-alphanumeric characters or edges, or equals it on letters and digits alone, so `A17` stands for `A-17` (`identity: "bounded"`). Case is ignored.
+*Amended 2026-12-12.* A call names a claim's id when one string or number leaf of its arguments or result equals the id (`identity: "exact"`), contains it between non-alphanumeric characters or edges, or equals it on letters and digits alone, so `A17` stands for `A-17` (`identity: "bounded"`). Case is ignored.
 
 | Claim id | Call | Names it? |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ From the next release, `evidence` comes only from calls with the reported `ident
 
 ## Evidence levels
 
-Every verdict carries `evidence`, the strength of what supports the claim. Each level supports one sentence, and no stronger one.
+*Amended 2026-12-12.* Every verdict carries `evidence`, the strength of what supports the claim. Each level supports one sentence, and no stronger one.
 
 | Level | Meaning | The sentence it supports |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ A caller that needs more than "a call was made" sets `context.min_evidence` (`"E
 
 ## Tool contracts
 
-A value of the `tools` map is an effect word (`"read"`, `"write"`, `"unknown"`) or a contract the caller declares. Only `effect` is required.
+*Amended 2026-12-12.* A value of the `tools` map is an effect word (`"read"`, `"write"`, `"unknown"`) or a contract the caller declares. Only `effect` is required.
 
 ```json
 {"effect": "write", "operations": ["refund"], "id_arg": "order_id",
@@ -138,7 +138,7 @@ Contracts are not inferred from tool names: that would flip rows the conformance
 
 ## Reason codes
 
-A verdict may carry `reason_code`. It adds to `rule`: the rule names which row decided, the code names why. `TraceRule` has no new value, because it sits inside signed receipts and an older reader must still parse a newer ledger. All codes sit on a `weak` verdict (UNVERIFIABLE) except `duplicate_items`.
+*Amended 2026-12-12.* A verdict may carry `reason_code`. It adds to `rule`: the rule names which row decided, the code names why. `TraceRule` has no new value, because it sits inside signed receipts and an older reader must still parse a newer ledger. All codes sit on a `weak` verdict (UNVERIFIABLE) except `duplicate_items`.
 
 | `reason_code` | Meaning |
 | --- | --- |
@@ -164,6 +164,6 @@ A wrong contradiction costs more trust than a miss. A probe error (no network or
 | VERIFIED or CONTRADICTED | a re-probe sees changed state | STALE |
 | STALE | a re-probe agrees or conflicts | VERIFIED or CONTRADICTED |
 
-`withsay check` with no text re-probes the last session's VERIFIED and CONTRADICTED claims. If the state changed it records a STALE receipt, then the new verdict. At core `ddb6a9a` a re-probe that ends CONTRADICTED creates no erratum and a STALE claim is not probed again; the next release fixes both.
+`withsay check` with no text re-probes the last session's VERIFIED and CONTRADICTED claims. If the state changed it records a STALE receipt, then the new verdict.
 
 Next: [what did the checker see?](/concepts/coverage)

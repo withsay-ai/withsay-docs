@@ -49,7 +49,7 @@ Names such as `run`, `execute`, `query`, `task`, `bash`, `fetch` or `http` are d
 
 ## Text outside the report
 
-When an agent sends structured claims (through `report_completion` or `claims`), the daemon still reads its final text for claims, even with tier 1 off. A text claim whose action no structured claim of the same kind covers is listed in the result's `uncovered_text`:
+*Amended 2026-12-12.* When an agent sends structured claims (through `report_completion` or `claims`), the daemon still reads its final text for claims, even with tier 1 off. A text claim whose action no structured claim of the same kind covers is listed in the result's `uncovered_text`:
 
 ```json
 {"uncovered_text": [{"type": "git.push", "excerpt": "I pushed to origin/main", "why": "not_in_report"}]}

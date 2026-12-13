@@ -33,7 +33,7 @@ Exact bytes, hashing rules and test vectors are in [`spec/receipt-v0.1.md`](http
 <key dir>/key.pub          public key: "withsay-ed25519 <base64>"
 ```
 
-Plain files and SQLite are used so you can inspect everything without withsay installed. `index.sqlite` can be deleted; it is rebuilt from `entries.jsonl`.
+Plain files and SQLite are used so you can inspect everything without Withsay installed. `index.sqlite` can be deleted; it is rebuilt from `entries.jsonl`.
 
 ## Receipts
 
@@ -41,7 +41,7 @@ A receipt is an [in-toto Statement v1](https://github.com/in-toto/attestation) w
 
 ## Checkpoints
 
-The log is an RFC 6962 Merkle tree. A checkpoint is a [C2SP tlog-checkpoint](https://c2sp.org/tlog-checkpoint) in a C2SP signed note: the origin, the tree size, the root hash, and one extension line with the configuration hash, signed with the same key. A checkpoint is written at the end of every `withsay` run that appended an entry, so every entry is covered by a signed root as soon as the run finishes. `withsay verify -v` prints the verifier key string that standard transparency-log tools accept.
+The log is an RFC 6962 Merkle tree. A checkpoint is a [C2SP tlog-checkpoint](https://c2sp.org/tlog-checkpoint) signed note (origin, tree size, root hash, configuration hash), signed with the same key and written at the end of every run that appended an entry. `withsay verify -v` prints the verifier key string that standard transparency-log tools accept.
 
 ## Keys
 
@@ -92,7 +92,7 @@ No command repairs the log. Stay read-only until you know what is wrong:
 
 ## A bundle check and the key it trusts
 
-`withsay lineage --check-bundle DIR` repeats steps 1 and 2 for the receipts of one lineage, without the whole log, and says whose keys it used. See [who the check trusted](/concepts/lineage#who-the-check-trusted).
+*Amended 2026-12-12.* `withsay lineage --check-bundle DIR` repeats steps 1 and 2 for the receipts of one lineage, without the whole log, and says whose keys it used. See [who the check trusted](/concepts/lineage#who-the-check-trusted).
 
 Delivery is not observed by the ledger: see [what the host did with a reply](/concepts/unlearn#what-the-host-did-with-a-reply).
 

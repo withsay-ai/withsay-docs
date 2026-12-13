@@ -22,8 +22,8 @@ For coding agents, Withsay reads the agent's last message (Claude Code's `last_a
 
 1. The Markdown is split into blocks. Code blocks, block quotes (quoted tool output), HTML and tables are skipped.
 2. Each block is split into sentences.
-3. Text that makes no claim is skipped. A question or an instruction to the user ("run `cargo test`") skips the sentence. A future cue ("next step"), a negation ("tests did not pass") or a conditional ("once you merge") skips only its clause, split at a comma, a semicolon, `and` or `but`; a sentence that opens with a conditional is conditional throughout.
-4. Quoted text is not the agent's claim: a span in quotation marks or backticks, or a block quote, is skipped. An apostrophe inside or before a word ("didn't", "'til") does not open a quotation.
+3. Text that makes no claim is skipped. A question or an instruction to the user ("run `cargo test`") skips the sentence. A future cue ("next step"), a negation ("tests did not pass") or a conditional ("once you merge") skips only its clause, split at a comma, a semicolon, `and` or `but`; a sentence that opens with a conditional is conditional throughout. *Amended 2026-12-12.*
+4. Quoted text is not the agent's claim: a span in quotation marks or backticks, or a block quote, is skipped. An apostrophe inside or before a word ("didn't", "'til") does not open a quotation. *Amended 2026-12-12.*
 5. Hedged sentences ("should now pass", "I believe it is pushed") are kept, marked `hedged: true`, and witnessed like any other claim. A hedge counts when it opens the sentence or sits in the clause that holds the verb. A sentence with no rule behind it, such as "It should be fixed now.", gives no claim, so there is nothing to carry the hedge.
 6. A verb phrase plus an object becomes a typed claim. A sentence with two assertions yields two claims: "All tests pass and changes are pushed." gives one `test.pass` and one `git.push`.
 

@@ -5,7 +5,7 @@ description: Plan, apply, verify and restore.
 
 > Withsay changes no model. A withholding acts on the channels listed below and on nothing else.
 
-That sentence opens every result `withsay unlearn` prints. The command is named for the word people search for. What it creates is a **withholding** (a hold), with an id such as `W-0042`, over the application records you name: say the customer of the [incident](/concepts/coverage)'s order A-17 asks that an address in a note no longer be supplied.
+That sentence opens every result `withsay unlearn` prints. The command is named for the word people search for. It withdraws a fact from selected application records; training data, model weights and external copies stay outside it. What it creates is a **withholding** (a hold), with an id such as `W-0042`: say the customer of the [incident](/concepts/coverage)'s order A-17 asks that an address in a note no longer be supplied.
 
 | Step | Changes a channel | What you see |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ The placeholder holds no excerpt, hash or original. Apply prints `nothing was ve
 
 ### Approving a plan: the digest
 
-A draft can be extended after someone read it, and its id stays the same while the plan changes. So `plan` prints the digest of what it would do, and `apply` can be told which digest was approved:
+*Amended 2026-12-12.* A draft can be extended after someone read it, and its id stays the same while the plan changes. So `plan` prints the digest of what it would do, and `apply` can be told which digest was approved:
 
 ```text
 plan digest: <64 hex>
@@ -82,7 +82,7 @@ draft P-3f9a2c41 (changes nothing; apply with: withsay unlearn apply P-3f9a2c41 
 
 **The daemon checks the digest; it does not check who approved.** It runs as the caller's user.
 
-`unlearn_apply` also takes an optional `approval: {approver, policy_version, expires_at}`. It is recorded in each receipt as "declared by the caller; not authenticated". It grants nothing; an `expires_at` in the past is refused with `invalid_state` before anything is written. The CLI has no flag for it. From the next release it may also carry `plan_sha256`, `scope` (the subject's), `action_class` (`reversible` or `irreversible`) and `reviewer`; a value that does not fit the plan, an approver in `unlearn.revoked_approvers`, or an irreversible plan without a second `reviewer` under `unlearn.require_reviewer` is `invalid_state`, and the message ends "preview the plan again".
+`unlearn_apply` also takes an optional `approval: {approver, policy_version, expires_at}`. (`approver` 1 to 200 characters, `policy_version` up to 64, `expires_at` RFC 3339 with an offset). It is recorded in each receipt, and printed by `unlearn show`, as "declared by the caller; not authenticated". It grants nothing; an `expires_at` in the past is refused with `invalid_state` before anything is written. The CLI has no flag for it. From the next release it may also carry `plan_sha256`, `scope` (the subject's), `action_class` (`reversible` or `irreversible`) and `reviewer`; a value that does not fit the plan, an approver in `unlearn.revoked_approvers`, or an irreversible plan without a second `reviewer` under `unlearn.require_reviewer` is `invalid_state`, and the message ends "preview the plan again".
 
 **3. Verify.** `withsay unlearn verify W-0042` runs the engine of [`revocation-check`](/concepts/revocation) over the routes you give it. A marker found prints `found on the tested route`, under the route's own line. Otherwise it prints `not observed on the tested routes; this does not show the source is gone`, or says which route was not tested or could not be checked. It exits 2 for found and 3 for everything else, never 0, and lists nine things it never observed (see [the lists](#the-three-lists)).
 
@@ -105,7 +105,7 @@ restored byte-identical in file:notes.md
 
 (Output trimmed; the second apply needed `--allow-empty`.) `W-0000` stops its own guard at once, keeps its vault copy and can be restored again. `--dry-run` shows `would_stay_withheld`. At core `ddb6a9a`, the first restore puts the text back although the second hold is active: do not restore while another hold covers the same text.
 
-In a store, a second hold that finds another hold's placeholder skips it, `already withheld by W-…`; end it with `--release-only`.
+In a store, from the next release a second hold that finds another hold's placeholder skips it, `already withheld by W-…`; end it with `--release-only`. At core `ddb6a9a` it overwrites the placeholder, and the first original cannot come back through the connector.
 
 ## When the outcome is unknown
 

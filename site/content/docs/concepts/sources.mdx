@@ -9,7 +9,7 @@ Pass the document an answer was written from as `sources`, and Withsay checks ea
 
 | The summary says | Kind | Result |
 | --- | --- | --- |
-| Refunds issued in March were $4.2k. | exact value | VERIFIED `found` |
+| Refunds issued in March were $4.2k. | value, rounded | VERIFIED `found` |
 | The policy says "a refund is sent only after the order is paid". | misquote | CONTRADICTED `misquote` |
 | The Berlin office cleared 40 cases. | unsupported paraphrase | UNVERIFIABLE `absent` |
 
@@ -63,11 +63,11 @@ The count is checked only when exactly one table has a caption whose words are a
 
 ## Quotes
 
-A quote found word for word is VERIFIED. One that is not is CONTRADICTED only when it is a clear misquote: six or more words, one or two of them replaced, every other word equal and in order, in exactly one sentence of the source, and no other passage within three words of it. The receipt names the source and the sentence number, never the sentence.
+A quote found word for word is VERIFIED. It is CONTRADICTED only as a clear misquote: six or more words, one or two replaced, the rest equal and in order, in exactly one sentence, with no other passage within three words. The receipt names the source and sentence number, never the sentence.
 
-A quote with a word added or removed ("we will not raise prices" against "we will raise prices") stays UNVERIFIABLE: a change of length is where a negation hides, and a text matcher cannot tell which reading was meant. So does a quote that differs only by a contraction ("we're"), a number written another way ("twelve" and "12"), an inflection or a spelling variant ("organise"), or one marked as edited with `[ ]` or `…`.
+A word added or removed ("we will not raise prices" against "we will raise prices") stays UNVERIFIABLE, because a change of length is where a negation hides. So does a difference of contraction, number spelling, inflection or spelling variant, or a quote marked as edited with `[ ]` or `…`.
 
-The speaker matters too. "The CEO said "…"" is VERIFIED only by a quote the source gives plainly to the same speaker (the source's own words verify a quote you give to no one or to the document itself: "the report says"), and CONTRADICTED only by such a quote: never by one it gives to someone else ("A rival said"), frames as hypothetical ("If asked, she would say") or denies ("never said"). A summary that itself denies or hedges the quote ("did not say") is not checked.
+The speaker matters. "The CEO said "…"" is VERIFIED only by a quote the source gives plainly to that speaker (the source's own words verify a quote given to no one or to the document), and CONTRADICTED only by such a quote, never by one it gives to someone else, frames as hypothetical or denies. A summary that denies or hedges the quote is not checked.
 
 ## Through the MCP proxy
 
@@ -91,11 +91,10 @@ With `trace_sources`, every read in the trace that succeeded and returned a stri
 
 ## What it does not do
 
-- Count anything but the rows of one table, or read tables in formats other than Markdown.
-- Match paraphrases or synonyms ("revenue rose" and "sales increased" are different words).
+- Count anything but the rows of one Markdown table.
+- Match paraphrases or synonyms ("revenue rose" and "sales increased").
 - Read units other than percent and money, or relative dates ("last month").
-- Contradict a quote with a word added or removed.
-- Check a document the agent read only in part. Pass the whole document; the agent's own reading is a [tool-trace](/concepts/coverage) claim ("read 40 pages" against its page reads).
+- Check a document the agent read only in part. Pass the whole document; the agent's own reading is a [tool-trace](/concepts/coverage) claim.
 
 The [summarizer example](https://github.com/withsay-ai/withsay-examples/tree/main/summarizer-python) runs the whole story offline: witness, block, trace, strike, receipt.
 
