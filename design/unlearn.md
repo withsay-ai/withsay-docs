@@ -779,7 +779,7 @@ A caller that changes nothing sees no change, except rows 1 to 4, A and B.
 
 | # | Change | Who sees it | Old ↔ new |
 | --- | --- | --- | --- |
-| 1 | A connector exception during `remove` or `restore` is reported `unknown`, not `failed` / `not_restored` | SDK callers that read action states | new client + old daemon: today's states are sent. Old client + new daemon: unchanged |
+| 1 | A connector exception that reaches `_act`, or one raised at or after the mutating call in the four built-in connectors, is reported `unknown`, not `failed` / `not_restored`; one raised before that call in a built-in connector keeps today's state | SDK callers that read action states | new client + old daemon: today's states are sent. Old client + new daemon: unchanged |
 | 2 | A restore whose text another active hold still covers is not put back (`still_withheld`) | Anyone restoring under two overlapping holds | It was a reappearance of withheld text; no option turns it off. Old clients see an action that is neither acted nor pending; they list it under "looked at" |
 | 3 | A replayed `apply` settles actions that are still pending | Callers retrying with the same `operation_id` | Before, the retry did nothing and the hold stayed partial; a replay of a fully successful apply answered `partly_applied` |
 | 4 | First open of a root rebuilds `index.sqlite` once (schema 3) | Every existing root | as schema 2 in PR #12 |
