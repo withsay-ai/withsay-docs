@@ -124,9 +124,11 @@ print(decision.text)           # "We could not confirm the requested change."
 
 - A write contract needs `id_arg` and `done`, or `run_protected` raises `ValueError` before the model runs.
 - A call to a contracted write tool whose id argument is not the target of an intent for that tool is refused before the tool runs.
-- Targets are compared byte for byte.
+- Targets are compared byte for byte, and `run_protected` raises `ValueError` where the daemon would not: two targets of one tool that differ only in case, punctuation or characters outside ASCII, a target with no ASCII letter or digit, or two tool names that are one to it. A function tool named `mcp__<server>__<tool>` beside a contract for `<tool>` is refused too.
+- A report the daemon cannot read (for example a `count` given as a string) holds the answer with `check_incomplete`.
 - The daemon must report `tool_contracts`, `min_evidence` and `evidence_levels`. Without them, or when it cannot be reached, the decision is `hold` and the model is not run.
 - Each run has its own trace. A successful call from an earlier run of the conversation does not count.
+- With a `session`, the run's calls are added to the trace `run_verified` keeps for it, so a later turn is not contradicted for work this one did. In TypeScript a run that fails or stops for an approval before its check leaves that trace partial instead.
 
 ### What it does not cover
 

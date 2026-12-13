@@ -147,6 +147,8 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 - A tool that reports success falsely.
 - A result about another record. The `done` condition is read without checking that the result describes the record claimed, so a call for one order whose result says another is cancelled counts as proof for the first.
 - A later return that is not done. It does not revoke an earlier success of the same tool on the same record.
+- Targets and tool names the daemon reads as one: two targets of a tool that differ only in case, punctuation or characters outside ASCII are refused, as is a target with no ASCII letter or digit, two tool names that differ only that way or by an `mcp__<server>__` prefix, and a tool named that way over a contracted one.
+- In TypeScript, the calls of a run that fails or stops for an approval before its check are not added to the session's trace, which then reports partial coverage.
 
 `run_verified` is unchanged: an UNVERIFIABLE answer is released.
 

@@ -186,7 +186,7 @@ That is the first line of every result of `withsay unlearn`. The command is name
 
 A withholding works on the application layer. It replaces a subject, in the channels you give it, with a placeholder. It checks answers for the subject, signs what it did, and keeps what it replaced in a local vault so the channel can be put back.
 
-**The subject** is declared by you: an id, the text or its hash, 1 to 16 markers (each 12 to 512 characters after case and punctuation are folded), optional version tags, a scope and a list of derived files. No marker is derived from a document automatically.
+**The subject** is declared by you: an id, the text or its hash, 1 to 16 markers (each 12 to 512 characters after case and punctuation are folded), optional version tags (at most 4096 bytes each), a scope and a list of derived files. No marker is derived from a document automatically.
 
 **Channels** are a closed list: `file` and `instructions` (acted on by the daemon), `store` and `vector` (a memory store, acted on by a connector in your process and reported), `context` and `tool_result` (rewritten only when you ask), `output` (an answer, sent back), and `transcript`, `checkpoint`, `log`, `ledger` and `history`, which Withsay can see and never edits. A memory store is acted on by its connector; Withsay signs that the report was made and what the read-back was, as `applied_reported`, never as something it observed.
 

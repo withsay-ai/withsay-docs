@@ -67,7 +67,7 @@ Common pitfalls:
 
 - The match is exact and literal, and covers the whole ledger root. No scope is compared. Two withholdings on one tag are two separate holds: releasing one leaves the other.
 - The daemon must report the `version_guard` capability. Against an older daemon the version is not sent. The text is checked as before, and the write goes through unless `on_incomplete="stop"`, which raises `WithsayIncomplete("the daemon cannot check source versions")`.
-- `source_version` must be a non-empty string. Any other value counts as an incomplete check: refused under `"stop"`, written under `"proceed"`. The daemon accepts at most 64 versions of 1 to 512 bytes of UTF-8 in one request.
+- `source_version` must be a non-empty string. Any other value counts as an incomplete check: refused under `"stop"`, written under `"proceed"`. The daemon accepts at most 64 versions of 1 to 4096 bytes of UTF-8 in one request, and refuses a declared tag over 4096 bytes. When the text is too large to check (over 4 MiB, or a request over 8 MiB), the version is still checked alone.
 - The policy `withheld: off` turns the version check off, as it does the text check.
 - A withholding declared between the check and the write is not refused. LangGraph's `put` under `"stop"` checks again after writing and raises `WithsayIncomplete`, naming the key it wrote, which then needs review. No other writer checks again, and under `"proceed"` nothing does.
 
