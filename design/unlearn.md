@@ -643,7 +643,8 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   | restore | equals the vault original | `Restored` | `restored_reconciled` |
   | restore | equals the placeholder | back to restore-pending; returned in `pending` with its original | none |
   | restore | anything else, item present | `NotRestored("conflict: changed since it was read")` | `not_restored` |
-  | restore | absent, or `available: false` | stays `unknown` | none |
+  | restore | the action was a delete, `available: true`, `present: false` | back to restore-pending; returned in `pending` with its original | none |
+  | restore | not a delete and absent; or `available: false` | stays `unknown` | none |
 
   `declare` with `declared_by` settles an action that stays unknown; it is signed with
   `observed.declared: "by the operator; not observed"` (rule `reconciled_declared` in the apply phase, `restore_declared` in the restore phase). The read-back text is hashed and
