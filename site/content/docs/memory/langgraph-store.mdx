@@ -80,7 +80,7 @@ applied = U.apply(client, plan, [mem0_connector, store_guard])
 
 ## What was run
 
-Every behaviour above was shown on in-memory doubles; not run against the live provider. `langgraph` was not installed where this was written, so no real `BaseStore` was used. A recheck keeps an item's `source_version` tag.
+The strike, undo, restore, recheck and `on_incomplete` cases run on test doubles and on LangGraph's `InMemoryStore` (`langgraph-checkpoint` 4.3.2). The `compare_and_set`, overlapping-writer and withheld `source_version` cases run on test doubles only. No persistent or hosted store was used. A recheck keeps an item's `source_version` tag.
 
 ## Example
 

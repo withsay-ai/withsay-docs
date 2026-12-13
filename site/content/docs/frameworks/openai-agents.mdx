@@ -136,6 +136,8 @@ print(decision.text)           # "We could not confirm the requested change."
 - An action performed in an earlier run of the same conversation: it must be performed again or confirmed by your code.
 - A tool result longer than 4,096 characters: the trace cuts it, so `done` cannot be read and the answer is held.
 - A tool that reports success falsely.
+- A result about another record: `done` is read without checking that the result describes the record claimed, so a call for one order whose result says another is cancelled counts as proof for the first.
+- A later return that is not done: it does not revoke an earlier success of the same tool on the same record.
 
 ## Limits
 

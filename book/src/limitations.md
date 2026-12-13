@@ -154,7 +154,7 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 
 - A LangGraph `BaseStore` has no conditional write. Without a `compare_and_set` of your own, the connector either refuses to mutate (`require_conditional=True`) or keeps a window between read and write in which another writer's edit can be lost. A writer that goes around your `compare_and_set` is not excluded.
 - Mem0 and Graphiti have no conditional write here.
-- The pgvector predicates have not been run against PostgreSQL.
+- The pgvector predicates have not been run against PostgreSQL. On plain sqlite, `CAST(x AS jsonb)` is not a JSON cast, so the metadata predicate compares nothing.
 
 ### Session state
 
@@ -164,7 +164,7 @@ A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial cov
 
 An engineering review of 12 December 2026 raised 36 findings; the response is `docs/design/review-response.md`.
 
-- **Not run against live providers.** No finding about a memory connector was run against a real store. Every connector behaviour (undo with several corrections, restore with metadata edited during a hold, `on_incomplete`, the recheck version tag) was shown on in-memory doubles. A live-provider matrix is an owner action and is not done.
+- **Not run against live providers.** No finding about a memory connector was run against a persistent or hosted store; the one real store used is LangGraph's `InMemoryStore`. Every connector behaviour (undo with several corrections, restore with metadata edited during a hold, `on_incomplete`, the recheck version tag) was shown on in-memory doubles. A live-provider matrix is an owner action and is not done.
 - **No independent cryptographic audit** of the receipt and bundle formats. A check inside this repository is not one.
 - **No customer traffic.** Nothing here was measured on a customer's agents, and no usability test with first-time users has been run.
 - **Rekor against a local fake only.** Submission to the real log has not been done.
@@ -173,7 +173,7 @@ An engineering review of 12 December 2026 raised 36 findings; the response is `d
 - **`on_incomplete="stop"` and `require_plan_digest` default to off.** `profile = "strict"` (or `WITHSAY_PROFILE=strict`) turns on `require_plan_digest` in the daemon and makes the Python and TypeScript clients default `on_incomplete` to `"stop"` through `health.profile`; see [Configuration](configuration.md#defaults-profile). No default was changed; making `strict` the default is the owner's decision (O14), and it is one line, `DEFAULT_PROFILE` in `crates/withsay-core/src/config.rs`.
 - **The daemon binds a plan digest and checks no approver.** An `approval` sent with an apply is the caller's declaration, recorded as declared by the caller and not authenticated; it is not an authorisation.
 - **A delivery report is the host's word.** `delivery_report` records what the host says it did with a reply. Withsay.ai did not observe it, the daemon cannot tell who the host is, and the `reporter` is a declaration too.
-- **Graphiti and pgvector** have not had the undo, restore and `on_incomplete` changes of the Mem0 and LangGraph Store connectors (not merged in this tree).
+- **Graphiti and pgvector.** Their connectors follow the same strike, undo, restore, recheck and `on_incomplete` rules as the Mem0 and LangGraph Store connectors and pass the same shared fixtures. They have only run against in-memory doubles: no graph database and no PostgreSQL was used.
 
 Integration limits from the review:
 

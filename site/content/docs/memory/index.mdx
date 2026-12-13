@@ -123,7 +123,9 @@ With `on_incomplete="stop"` (`onIncomplete: 'stop'` in TypeScript), Mem0's `add`
 | `write_interception` | `fixture-only`, and the connector's `put` only |
 | `retrieval_coverage` | `unsupported`: `reprobe` never sets `complete` |
 
-The table is what was exercised as of 12 December 2026. Every cell is **fixture-only**: shown on test doubles or an in-memory store, not on a production provider.
+On the pgvector connector the values are the same, except that `conditional_mutation` is `fixture-only`.
+
+The next table is what was exercised as of 12 December 2026. Every exercised cell is **fixture-only**: shown on test doubles or an in-memory store, not on a production provider.
 
 | Connector | Tested with | Guarded write refuses a withheld tag | Conditional remove and restore |
 | --- | --- | --- | --- |
@@ -135,4 +137,4 @@ The table is what was exercised as of 12 December 2026. Every cell is **fixture-
 
 ## What the connectors were run against
 
-*Amended 2026-12-12.* Every behaviour on these pages was shown on in-memory doubles; not run against the live provider. The doubles are read from each package's source, and the connectors never import the package. Mem0's OSS `Memory` and platform `MemoryClient`, LangGraph stores other than the in-memory one, Graphiti with a graph database and pgvector on PostgreSQL have not been run here. Running them is an owner action that is not done.
+*Amended 2026-12-12.* Every behaviour on these pages was shown on in-memory doubles; not run against the live provider. The LangGraph Store strike, undo, restore, recheck and `on_incomplete` cases also run on LangGraph's `InMemoryStore`. The doubles are read from each package's source, and the connectors never import the package. Mem0's OSS `Memory` and platform `MemoryClient`, LangGraph stores other than the in-memory one, Graphiti with a graph database and pgvector on PostgreSQL have not been run here. Running them is an owner action that is not done.

@@ -127,6 +127,8 @@ No probe produces E4 today. Without a tool contract a trace gives at most `E2`. 
 | Tool contracts | Name the id argument and what a completed result looks like, so a trace can reach `E3`. | By themselves, nothing: they change verdicts, not delivery. |
 | `run_protected` (OpenAI Agents) | Shows your rendered text only when each operation you named is VERIFIED at `E3` or higher, with an exact id match, from a call made in this run. | Write tools without a contract, hosted tools, handoffs, streaming, durable idempotency. |
 
+When a run calls more than one tool whose contract has a `done` condition, have your instructions tell the model to put `tool` in each claim. `run_protected` does not take a claim without it as proof of an intent's call, and holds the answer with `claim_not_verified`.
+
 An answer that says a write happened, with no tool call and no `report_completion`, shows the difference. `run_verified` releases it, because a claim read from the text is UNVERIFIABLE at tier 0 (file writes aside). `run_protected` holds it:
 
 ```python

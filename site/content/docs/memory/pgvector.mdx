@@ -25,11 +25,11 @@ guard.undo()                         # restore rows whose erratum has since been
 
 ```sql
 SELECT "id", "text", "meta" FROM T [WHERE "k" = %s AND … AND "id" > %s] ORDER BY "id" LIMIT %s
-UPDATE T SET "text" = %s, "meta" = %s WHERE "id" = %s AND "text" = %s AND "meta" = CAST(%s AS jsonb) [AND "k" = %s …]
+UPDATE T SET "text" = %s, "meta" = %s WHERE "id" = %s AND "text" = %s AND CAST("meta" AS jsonb) = CAST(%s AS jsonb) [AND "k" = %s …]
 INSERT INTO T ("c1", …) VALUES (%s, …)
 ```
 
-The `UPDATE` is a compare-and-set on the text and on the metadata as it was read. Withdrawing and restoring a withheld record use the same predicates, on `DELETE` too, and add `CAST("embedding" AS text) = %s` (your `vector_column`) when one is set. `to_json` (default `json.dumps` with `allow_nan=False`) builds the metadata parameter; pass `psycopg.types.json.Jsonb` or `psycopg2.extras.Json` if your driver refuses a string for a `jsonb` column.
+The `UPDATE` is a compare-and-set on the text and on the metadata as it was read. Withdrawing and restoring a withheld record use the same predicates, on `DELETE` too, and add `CAST("embedding" AS text) = %s` (your `vector_column`) when one is set. `to_json` (default `json.dumps` with `allow_nan=False`) builds the metadata parameter; pass `psycopg.types.json.Jsonb` or `psycopg2.extras.Json` if your driver refuses a string for a `jsonb` column. On a database where `CAST(x AS jsonb)` is not a JSON cast (plain sqlite turns both sides into a number), the metadata predicate compares nothing; the text predicate still applies.
 
 ## Limits
 
