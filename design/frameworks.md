@@ -1870,6 +1870,10 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
   `operation` is not this run's), **`stale_evidence`** (its `trace_sha256` is not `result.trace_sha256`, or
   `recorded_at` is before `started_at`). Each one holds; `text` is the fallback. `Decision` gains
   `evidence: str` and `trace: Mapping | None` (restricted diagnostics, never shown).
+- `run_protected` passes `decide` the label it sends to `witness` (with `session=None`, the label it generates for the
+  run). `Decision` gains `session: str | None` and `started_at: str | None`. `reconcile_evidence` and `resolve_pending`
+  take both from the decision they are given; a decision without a session holds `receipt_mismatch` under
+  `receipt_required`.
 - Daemon: `witness` `context.evidence: "receipt_required"` and `context.operation` (1 to 64 of `A-Za-z0-9._-`).
   A result that could not be recorded carries `recorded: false` and `record_error: "<kind>"`. The same
   `(session, operation, claim hash, trace_sha256)` recorded before returns that receipt with `replayed: true` on the
@@ -1884,10 +1888,11 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
 - `reconcile_evidence(client, decision, *, intents, contracts, render, fallback=FALLBACK) -> Decision`: sends the
   kept trace again with the same operation and decides again. It never calls a tool or the model.
 - Fixture rows added to `spec/conformance/clients/protected.json` (new optional row keys `evidence`, `receipts`,
-  `started_at`): recorded with receipt (deliver), unrecorded (hold `recording_failed`), recorded flag without receipt
+  `started_at`, `session`; `session` is passed to `decide`): recorded with receipt (deliver), unrecorded (hold `recording_failed`), recorded flag without receipt
   (hold `missing_receipt`), mixed batch (one item without receipt: hold, `partial` not added, `missing_receipt`),
-  delayed acknowledgment (first unrecorded, then the reconciled result delivers), stale evidence, mismatched claim.
-  The existing rows carry no `evidence` key and keep their expectations.
+  delayed acknowledgment (first unrecorded, then the reconciled result delivers), stale evidence, mismatched claim,
+  and `receipt_required` with matching receipts and no `session` (hold `receipt_mismatch`). The must-deliver rows carry
+  the same `session` in the row and in each receipt entry. The existing rows carry no `evidence` key and keep their expectations.
 
 ### 21.3 Protected action (F06)
 
@@ -2026,7 +2031,3 @@ Each needs a decision before the code that depends on it. Until then no name or 
 5. §21.4 says the defaults keep today's behaviour, and two rotated filters do not: §20.4 never empties its filter, so
    there an evicted label always starts partial. After a rotation drops it, it would start with full coverage. Whether
    the rotation applies without `max_bytes` needs a decision.
-6. `run_protected` takes `session=None` by default. The label it then gives `decide` is not stated; with none, every
-   `receipt_required` run without a session holds `receipt_mismatch`. `reconcile_evidence` and `resolve_pending`, which
-   decide again, take no `session` either. A `protected.json` row has no key that carries it, so the rows of §21.2 that
-   must deliver under `receipt_required` cannot be written with the keys listed there.
