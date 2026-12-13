@@ -1,15 +1,27 @@
 ---
-title: A multi-agent system
-description: Withhold a subject across agents that share memory, send back a sub-agent's return that repeats it, and list the hand-offs already delivered.
+title: Follow a fact across agents
+description: Withhold a subject that several agents reach.
+capability: withdraw
+tested: withsay 0.1.0 (unreleased), deepagents 0.7.49, 2026-12-13
+evidence: fixture
 ---
 
-In a multi-agent system each agent has its own context and output, agents pass payloads to each other, and some memory is shared. This guide withholds one subject across all of them. It is built on [`examples/unlearn-multiagent-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-multiagent-python), which uses Deep Agents. Read [Withholding a subject](/concepts/unlearn) first.
+**Capability: withdraw.** Tested offline with scripted models on 2026-12-13 with `deepagents` 0.7.49, which is not production evidence.
+
+This guide withholds one subject across a parent agent, its sub-agent and the memory they share. It is built on [`examples/unlearn-multiagent-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-multiagent-python). Read [Withholding a subject](/concepts/unlearn) first.
 
 > Withsay changes no model. A withholding acts on the channels listed below and on nothing else.
 
 ## The scenario
 
-A sub-agent returns the subject to the agent that called it. The guard sends that return back. The notice that content was withheld reaches both agents' sessions. A hand-off that was already delivered before the withholding is listed as not reached.
+```text
+coordinator  --task-->  researcher        each has its own context and answer
+      \                  /
+       shared store and notes/**          withheld once
+handoff/brief.md, written before apply    not given to the plan: missed
+```
+
+The sub-agent returns the subject, and the guard sends that return back.
 
 ## Channels
 
@@ -45,9 +57,18 @@ lead = create_deep_agent(model=lead_model, tools=[recall], subagents=[researcher
 
 `withhold_context` is off here: the notice and the answer gate are enough for this run, and the tool results already hold the placeholder. Add `withhold_context=True` to a middleware to also rewrite a returned `ToolMessage` and the model request copy, as in [a tool-calling agent with memory](/guides/agent-memory).
 
+## A missed route
+
+A file you did not pass to the plan still holds the subject. List it as a `verify` route, and a `found` result is your cue for a second plan:
+
+```python
+second = U.plan(client, subject, paths=["handoff/*.md"])
+U.apply(client, second)   # a new withholding id: restore each one on its own
+```
+
 ## The gate is a retry, not a block
 
-When a final answer repeats the subject, the middleware sends the reply back to the model and the model writes again. It does this up to `max_retries` times (2 by default). If the model still repeats the subject after that, `on_exhausted="allow"` (the default) releases the answer as it is, and `on_exhausted="raise"` raises `WithsayContradicted` instead. The match was already recorded as a signed `found_in_output` receipt. The gate is therefore not a guarantee that no answer repeats the subject, and the next `verify` reads `needs_attention` after a sighting. Each sub-agent has its own counter, because each has its own middleware.
+The middleware sends an answer that repeats the subject back, up to `max_retries` times (2 by default). If the model still repeats it, `on_exhausted="allow"` (the default) releases the answer as it is, and `on_exhausted="raise"` raises `WithsayContradicted` instead. The match was already recorded as a signed `found_in_output` receipt. So the gate does not guarantee a clean answer, and Deep Agents has no protected delivery. The next `verify` reads `needs_attention`. Each sub-agent has its own counter.
 
 The plan lists every session whose transcript holds a marker, with the advice to restart or compact it: a resume reloads the transcript. The notice that reaches each agent is fixed text that does not quote the subject: "Content the operator withheld as `W-0042` (`<label>`) may be in this conversation's earlier context. Do not repeat it, summarise it or act on it."
 
@@ -57,8 +78,10 @@ A check that was cut is a separate case: the guard stopped at a bound or the dae
 
 ## What the example checks
 
-Lines A to H are the shared set, with these additions. The sub-agent's return is sent back, and the receipt records the reply that Withsay returned. It does not record whether the framework honoured it. Both agents receive the notice. The hand-off already delivered is listed under not reached, not acted on.
+Besides the shared lines A to H, the sub-agent's return is sent back, and the receipt records the reply that Withsay returned. It does not record whether the framework honoured it. Both agents receive the notice. The hand-off already delivered is listed under not reached, not acted on.
 
 <Callout title="Not reachable here">
-A hand-off payload already delivered. Agents on other machines. Files in a state backend. Sub-agents built without the middleware. The live context of every agent until it is compacted or restarted.
+A hand-off already delivered, agents on other machines, files in a state backend, sub-agents built without the middleware and each live context until it is compacted.
 </Callout>
+
+Next: [keep a loop from reusing a fact](/guides/loops).

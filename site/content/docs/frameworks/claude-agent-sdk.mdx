@@ -1,16 +1,28 @@
 ---
-title: Claude Agent SDK
-description: Hook callbacks and an in-process report_completion tool for the Claude Agent SDK, in Python and TypeScript.
+title: Check tool outcomes in hooks
+description: Claude Agent SDK hooks, Python and TypeScript.
+capability: retry
+tested: claude-agent-sdk 0.2.191, @anthropic-ai/claude-agent-sdk 0.3.341, 2026-12-13
+evidence: fixture
 ---
 
-The adapter is a set of hook callbacks plus one in-process MCP server with the `report_completion` tool. It is the same Stop gate as withsay's Claude Code hooks, run inside your process.
+**Capability: retry**, not prevention, for `claude-agent-sdk` 0.2.191 (Python) and `@anthropic-ai/claude-agent-sdk` 0.3.341 (TypeScript). Tested with recorded hook inputs on 2026-12-13, which is not production evidence.
 
-- **Trace.** `PreToolUse` and `PostToolUse` / `PostToolUseFailure` record every tool call of the session.
-- **Gate.** At `Stop` and `SubagentStop`, the claims from `report_completion` are checked against the recorded calls. A contradiction answers `{"decision": "block", "reason": …}`, which sends the agent back with the correction.
-- **Errata.** On `UserPromptSubmit` (and `SessionStart` in TypeScript), the session's active errata are added to the model's input.
-- **Write-back refusal.** On `PreToolUse`, a `Write` or `Edit` that would write a struck claim back is denied before it runs; the tool's result is the erratum text. In Python, `write_tools` adds other tools; in TypeScript, every tool you mark `"write"` in `tools` gets the same refusal.
+The adapter is a set of hook callbacks plus an in-process MCP server with the `report_completion` tool: the Stop gate of withsay's Claude Code hooks, run inside your process. They run in this order:
 
-Tested with `claude-agent-sdk` 0.2.191 (Python) and `@anthropic-ai/claude-agent-sdk` 0.3.341 (TypeScript).
+```text
+UserPromptSubmit     active errata join the model's input (also SessionStart in TypeScript)
+PreToolUse           records the call; a Write or Edit of refused text is denied
+  refund_order runs  <- the action happens here
+PostToolUse(Failure) records the result
+Stop, SubagentStop   checks report_completion against the record: send back or release
+```
+
+The check runs after the refund. It can correct the sentence, not undo the refund. To stop a call, use the SDK's permissions or your own `PreToolUse` hook.
+
+`tools` takes `read` or `write` here, not a [contract](/concepts/verdicts#tool-contracts), so nothing pins which argument is the id: a result that mentions the id can also match. Where the record matters, compare it in your own code.
+
+**Refused writes.** A `Write` or `Edit` that repeats a struck claim is denied before it runs. In Python, `write_tools` names the tools; in TypeScript, every tool you mark `"write"` in `tools` is covered. From the next release, text that holds an active withholding's marker is refused too; `withheld="report"` lets it through and `"off"` sends no scan.
 
 ## Install
 
@@ -85,12 +97,14 @@ for await (const msg of query({ prompt: 'Refund order A-17.', options })) {
 | `resumed` | `False` | Set it when you attach the hooks to a session that already ran: the trace is then marked partial. Python cannot detect a resumed session itself. |
 | `write_tools`, `write_args` (Python) | `("Write", "Edit")`, `("content", "new_string")` | Which tools get write-back refusal, and which argument holds the text. |
 
-`on_incomplete="stop"` (`onIncomplete: 'stop'`) blocks a Stop whose check was cut, as a contradicted answer is blocked, while retries remain. After them the hook raises `WithsayIncomplete`, and the CLI decides what a hook error does, so this adapter cannot promise the answer is held. See [When a check was cut](/frameworks#when-a-check-was-cut).
+`on_incomplete="stop"` (`onIncomplete: 'stop'`) blocks a Stop whose check was cut while retries remain. After them Python raises `WithsayIncomplete` and TypeScript answers `continue: false`; the CLI decides what follows, so this adapter cannot promise the answer is held. See [When a check was cut](/frameworks#when-a-check-was-cut).
 
-`on_exhausted="raise"` is not supported: a hook cannot raise into the caller, so the Python adapter raises `ValueError` when it is given. The default client uses a 5 s timeout, because tier 1 can probe for up to 1.5 s before recording.
+**A contradicted answer is released once retries run out** (`max_retries`, 2 by default); the erratum stays active. `on_exhausted="raise"` is not supported: a hook cannot raise into the caller, so the Python adapter raises `ValueError` when it is given. The default client uses a 5 s timeout, because tier 1 can probe for up to 1.5 s before recording.
 
 ## Limits
 
+- No protected delivery: only the [OpenAI Agents adapter](/frameworks/openai-agents#protected-delivery) has it.
+- From the next release, Python records an `Agent` or `Task` call as pending: a sub-agent's return is not proof of its work.
 - The slow test re-run probe is not available through callbacks (there is no background rewake). To get it, load withsay's Claude Code hooks file, `plugins/claude-code/hooks/hooks.json`, through the SDK's settings.
 - Python has no `SessionStart` event, so errata are injected at the first `UserPromptSubmit`.
 - On newer Claude Code versions a subagent's last message may hold only its closing text, so `SubagentStop` may see fewer claims.
@@ -107,17 +121,14 @@ plan = unlearn.plan(client, subject, [store], paths=["notes/**"], recovery=True)
 applied = unlearn.apply(client, plan, [store])
 ```
 
-The plan names every session whose transcript holds a marker and says to restart it: a resumed session reloads the transcript. [`examples/unlearn-claude-agent-sdk-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-claude-agent-sdk-python) replays recorded hook inputs against a real daemon: `WITHSAY_BIN=/path/to/withsay uv run main.py`. It shows the live session's answer sent back by the Stop hook and the second answer released, and it prints a line stating that the live context was not rewritten.
+The plan names every session whose transcript holds a marker and says to restart it: a resumed session reloads the transcript. [`examples/unlearn-claude-agent-sdk-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-claude-agent-sdk-python) replays recorded hook inputs against a real daemon and prints that the live context was not rewritten.
 
 <Callout title="Not reachable here">
-
-- The context a live session already holds, until it is restarted or compacted.
-- The live transcript: found and listed, never edited.
-- Tool results on their way to the model.
-- Tokens already streamed, and answers already delivered.
-
+The context and transcript a live session already holds, tool results on their way to the model, streamed tokens and delivered answers.
 </Callout>
 
 ## Example
 
 [`examples/claude-agent-sdk-python`](https://github.com/withsay-ai/withsay-examples/tree/main/claude-agent-sdk-python) and [`examples/claude-agent-sdk-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/claude-agent-sdk-typescript) replay recorded hook inputs into the real callbacks, against a real daemon, with no network and no API key. The SDK's own agent loop is not run offline, because it starts the Claude Code CLI.
+
+Next: [what the checker saw](/concepts/coverage).
