@@ -131,6 +131,42 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 - Mem0: `history` rows keep the replaced text, and an OSS restore leaves `withsay_withheld` set to null. `reprobe` never claims a route is complete. See [Mem0](/memory/mem0#withholding-a-subject).
 - MCP and OpenTelemetry: `--withhold` covers text results of `tools/call` only; an `--otel-file` is found and never edited. See [MCP proxy](/frameworks/mcp#withholding-a-subject) and [OpenTelemetry GenAI](/frameworks/opentelemetry#withholding-a-subject).
 
+## Version checks, protected delivery, conditional writes and session state
+
+*Added 2026-12-12; unreleased.*
+
+### Source versions
+
+- A withheld `source_version` is refused only by the LangGraph Store `put`, the pgvector `insert` and Mem0's `add`. A writer that goes around them is not checked, and a derivative without a tag or a marker is not found. Graphiti is not checked for tags.
+- The match is literal and covers the whole ledger root. No scope is compared.
+- A withholding declared between the check and the write is not refused. Only LangGraph's recheck under `on_incomplete="stop"` reports it.
+- A daemon without the `version_guard` capability cannot check versions. The write goes through unless `on_incomplete="stop"`.
+- No policy revision is returned with a check.
+- The first run of a newer binary on an existing root rebuilds `index.sqlite` once from the log, which takes longer on a large ledger. Declarations appended afterwards by an older binary have no tag entries until the index is rebuilt.
+
+### Protected delivery
+
+[`run_protected`](/frameworks/openai-agents#protected-delivery) (OpenAI Agents adapters) does not cover:
+
+- A write tool with no contract: it is treated as a read.
+- Hosted tools, handoffs and streaming.
+- Durable idempotency: the operation id is not stored, and nothing stops your code from running an operation twice.
+- An action performed in an earlier run of the same conversation: it must be performed again or confirmed by your code.
+- A tool result longer than 4,096 characters: the answer is held, because the `done` condition cannot be read.
+- A tool that reports success falsely.
+
+`run_verified` is unchanged: an UNVERIFIABLE answer is released.
+
+### Overlapping writers
+
+- A LangGraph `BaseStore` has no conditional write. Without a `compare_and_set` of your own, the connector either refuses to mutate (`require_conditional=True`) or keeps a window between read and write in which another writer's edit can be lost. A writer that goes around your `compare_and_set` is not excluded.
+- Mem0 and Graphiti have no conditional write here.
+- The pgvector predicates have not been run against PostgreSQL.
+
+### Session state
+
+A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial coverage. More than 1,024 session labels evicts the least recently used.
+
 ## What the December 2026 review covered and did not
 
 An engineering review of 12 December 2026 raised 36 findings. This repository's response to it is `docs/design/review-response.md`. What the work behind these pages did and did not cover:

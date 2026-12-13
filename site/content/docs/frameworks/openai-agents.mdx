@@ -1,9 +1,9 @@
 ---
 title: OpenAI Agents SDK
-description: An output guardrail, dynamic instructions with errata, and a run_verified loop for the OpenAI Agents SDK, in Python and TypeScript.
+description: An output guardrail, errata instructions, a run_verified loop and protected delivery for the OpenAI Agents SDK, in Python and TypeScript.
 ---
 
-The adapter has four parts:
+The adapter has four parts for checking an answer, and an opt-in [protected delivery](#protected-delivery) call:
 
 - **`report_completion`**, a ready-made function tool to add to the agent's `tools`.
 - **`with_errata(BASE)`**, dynamic instructions: your base prompt plus any contradiction still standing for the session, on every model call.
@@ -96,9 +96,51 @@ When a tool raises, the SDK's default handler replaces the error with a fixed st
 - `on_incomplete="stop"` (`onIncomplete: 'stop'`) trips the guardrail on an answer whose check was cut. `run_verified` sends it back and, after `max_retries`, raises `WithsayIncomplete`; outside `run_verified` the loop is yours. See [When a check was cut](/frameworks#when-a-check-was-cut).
 - The [common options](/frameworks#options-every-adapter-takes) apply.
 
+## Protected delivery
+
+*Added 2026-12-12; unreleased.* `run_verified` releases an answer unless something is contradicted (or, with `on_incomplete="stop"`, unchecked). `run_protected` (`runProtected` in TypeScript) holds it unless the evidence is there. You state the operations you authorised, a [contract](/concepts/verdicts#tool-contracts) for each tool, and the text to show on success. The model's own final text is never the text to show.
+
+Here the model answers "Order #W1 is cancelled." without calling a tool or `report_completion`:
+
+```python
+from withsay.openai_agents import run_protected, run_verified
+from withsay.protected import Intent
+
+contracts = {"cancel_order": {"effect": "write", "id_arg": "order_id",
+                              "done": {"path": "status", "equals": ["cancelled"]}}}
+
+result = await run_verified(agent, "Cancel order #W1.", client=client, tools=contracts,
+                            strict=True, on_exhausted="raise")
+print(result.final_output)     # released: nothing was contradicted
+
+decision = await run_protected(agent, "Cancel order #W1.", client=client, contracts=contracts,
+                               intents=[Intent(operation_id="op-7", tool="cancel_order", target="#W1")],
+                               render=lambda items: f"Order {items[0].intent.target} is cancelled.")
+assert decision.status == "hold" and "no_report" in decision.reasons
+print(decision.text)           # "We could not confirm the requested change."
+```
+
+`Decision.status` is `deliver`, `hold`, `pending` or `corrected`. `reasons` says why it was not delivered, `items` gives the state of each intent (`succeeded`, `rejected`, `pending`, `unknown`, `not_attempted`), and `text` is the only text to show. `candidate` keeps the model's answer for diagnosis; do not show it.
+
+- A write contract needs `id_arg` and `done`, or `run_protected` raises `ValueError` before the model runs.
+- A call to a contracted write tool whose id argument is not the target of an intent for that tool is refused before the tool runs.
+- Targets are compared byte for byte.
+- The daemon must report `tool_contracts`, `min_evidence` and `evidence_levels`. Without them, or when it cannot be reached, the decision is `hold` and the model is not run.
+- Each run has its own trace. A successful call from an earlier run of the conversation does not count.
+
+### What it does not cover
+
+- A write tool with no contract: it is treated as a read.
+- Hosted tools, handoffs (an agent with handoffs is refused) and streaming.
+- Durable idempotency: `operation_id` is not stored, and nothing stops your code from running an operation twice.
+- An action performed in an earlier run of the same conversation: it must be performed again or confirmed by your code.
+- A tool result longer than 4,096 characters: the trace cuts it, so `done` cannot be read and the answer is held.
+- A tool that reports success falsely.
+
 ## Limits
 
-- No write-back refusal: this adapter cannot stop a tool before it runs.
+- `run_verified` and the guardrail cannot stop a tool before it runs. `run_protected` refuses one thing: a contracted write to a target no intent names.
+- No write-back refusal for memory: that is the [memory connectors](/memory).
 - Streaming (`Runner.run_streamed`, `stream: true`) and agents with a structured `output_type` are not supported.
 - Output guardrails run only on the final agent of a handoff chain.
 

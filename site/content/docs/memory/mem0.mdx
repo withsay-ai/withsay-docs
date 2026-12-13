@@ -59,7 +59,7 @@ await guard.undo();                           // restore memories whose erratum 
 
 Withsay changes no model; a withholding acts on the channels you give it and on nothing else. Read [Withholding a subject](/concepts/unlearn) first.
 
-`Mem0Connector` becomes a channel `store:mem0:<name>`. `remove` writes the daemon's placeholder with `memory.update` and sets the metadata key `withsay_withheld`; Mem0 re-embeds the text. With `mode: 'delete'` (Python: `act="delete"`) it calls `memory.delete`, in that store only, and a restore re-adds the text with `infer=False` under a new id, reported as `restored_new_id`. A connector's guarded `add` refuses a text that repeats a withheld subject. The connector acts and reports; the daemon signs the report as `applied_reported`, with the read-back.
+`Mem0Connector` becomes a channel `store:mem0:<name>`. `remove` writes the daemon's placeholder with `memory.update` and sets the metadata key `withsay_withheld`; Mem0 re-embeds the text. With `mode: 'delete'` (Python: `act="delete"`) it calls `memory.delete`, in that store only, and a restore re-adds the text with `infer=False` under a new id, reported as `restored_new_id`. A connector's guarded `add` refuses a text that repeats a withheld subject, and an `add` whose metadata carries a `source_version` that is a tag of an active withholding ([what this needs](/memory#writes-that-carry-a-source-version)). Removing and restoring read and then write; there is no conditional write, so keep a single writer for the scope meanwhile. The connector acts and reports; the daemon signs the report as `applied_reported`, with the read-back.
 
 ```ts
 const sales = new Mem0Connector(memory, { filters: { user_id: 'u1' }, session, client });

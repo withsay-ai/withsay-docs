@@ -1,9 +1,29 @@
 ---
 title: Memory connectors
-description: Strike false claims where agents remember them, in Mem0, Graphiti, a LangGraph Store or a pgvector table, refuse to store them again, and undo.
+description: Withdraw, check and restore selected application records in Mem0, Graphiti, a LangGraph Store or a pgvector table.
 ---
 
-An agent's memory keeps a false claim alive long after the run that made it. A memory connector finds the items in a memory store that repeat an active [erratum](/concepts/errata), strikes them in place, refuses to write the claim back, and restores the item once the erratum is withdrawn.
+Withdraw, check and restore selected application records. A connector works inside the store scope you name. It does two jobs:
+
+- **Strike false claims.** An agent's memory keeps a false claim alive long after the run that made it. The connector finds the items that repeat an active [erratum](/concepts/errata), strikes them in place, refuses to write the claim back, and restores the item once the erratum is withdrawn.
+- **Withhold a subject.** With [`withsay unlearn`](/concepts/unlearn), the connector replaces or deletes the matching records, refuses a guarded write of the subject while the withholding is active, checks the store again, and restores.
+
+## What is covered and what is not
+
+Covered, for records that go through a connector:
+
+- Withdrawing, checking and restoring the items the connector finds in its scope.
+- Refusing a guarded write whose text repeats an active erratum or a withheld marker.
+- Refusing a guarded write whose `source_version` is a tag of an active withholding, even when the text holds no marker. See [Writes that carry a source version](#writes-that-carry-a-source-version) for the writers and the daemon this needs.
+
+Not covered:
+
+- A writer that goes to the store directly, around the connector.
+- Bulk imports and migrations that do not call the guarded write.
+- Backups, snapshots and replicas.
+- Summaries and other derivatives that carry no tag, no marker and no declared link.
+- The provider's own history, for example Mem0's `history` rows.
+- Earlier vectors: an index entry the store did not re-embed, or a vector column the connector was not given.
 
 Every connector has the same shape:
 
@@ -11,6 +31,7 @@ Every connector has the same shape:
 guard.strike(apply=False)   # dry run: what would be struck (the default)
 guard.strike(apply=True)    # rewrite each matching item's text with the STRUCK / ERRATUM marker; never delete
 guard.add(...)              # the guarded write (add, put, insert, add_episode): WithsayStruck if it repeats an erratum
+                            # or a withheld subject
 guard.undo()                # restore items whose erratum has since been withdrawn
 ```
 
@@ -40,6 +61,36 @@ Common pitfalls:
 - Errata whose excerpt is stored hashed (`privacy.store_excerpts = false`, or a redaction match) are never matched.
 - The connectors talk to `withsay serve`, so a daemon must be running.
 
+## Writes that carry a source version
+
+*Added 2026-12-12; unreleased.* While a withholding is active, `LangGraphStoreConnector.put` (the value's `source_version` key), the pgvector connector's `insert` (the `source_version` key of the metadata) and Mem0's guarded `add` (`metadata`, Python and TypeScript) send that version to the daemon, and raise `WithsayStruck` when it is a tag of the withholding. The text is not needed: an empty text with a withheld version is refused too. Graphiti's writes are not checked for tags, and `check(text)` on pgvector is given no version.
+
+- The match is exact and literal, and covers the whole ledger root. No scope is compared. Two withholdings on one tag are two separate holds: releasing one leaves the other.
+- The daemon must report the `version_guard` capability. Against an older daemon the version is not sent. The text is checked as before, and the write goes through unless `on_incomplete="stop"`, which raises `WithsayIncomplete("the daemon cannot check source versions")`.
+- `source_version` must be a non-empty string. Any other value counts as an incomplete check: refused under `"stop"`, written under `"proceed"`. The daemon accepts at most 64 versions of 1 to 512 bytes of UTF-8 in one request.
+- The policy `withheld: off` turns the version check off, as it does the text check.
+- A withholding declared between the check and the write is not refused. LangGraph's `put` under `"stop"` checks again after writing and raises `WithsayIncomplete`, naming the key it wrote, which then needs review. No other writer checks again, and under `"proceed"` nothing does.
+
+## Writers that overlap
+
+*Added 2026-12-12; unreleased.* A store that other writers change at the same time needs a conditional write. Without one, a `remove` or `restore` reads the item and then writes it, and an edit made between the two can be overwritten.
+
+| Connector | What you can do |
+| --- | --- |
+| LangGraph Store | A LangGraph `BaseStore` has no conditional write. Pass your own `compare_and_set` if your store can do one, or `require_conditional=True` to refuse every strike, undo, remove and restore. See [Overlapping writers](/memory/langgraph-store#overlapping-writers). |
+| pgvector | The `UPDATE` and `DELETE` also compare the metadata, and the vector when `vector_column` is set, with what was read. A row that changed is skipped as `changed`. |
+| Mem0, Graphiti | No conditional write. Keep a single writer for the scope while you withdraw or restore. |
+
+A conflict writes nothing, and the recovery copy stays in the vault.
+
+## Recovery limits
+
+- Restoring a withheld record needs the recovery copy in the vault. A plan made with `--no-recovery` keeps none and cannot restore.
+- Restore is refused where the record changed since apply, or where the store rewrote the placeholder.
+- A record removed by delete comes back under a new id on stores that assign ids.
+- Apply is not atomic across stores. A crash leaves a journal and the state `partly_applied`.
+- Backups, history rows and old vectors are not rewritten by a withdrawal, and not by a restore.
+
 ## Several corrections on one item
 
 *Amended 2026-12-12; Mem0 and LangGraph Store.* An item that restates two errata is struck under both. Every line of the original is marked `STRUCK <first id>: <line>`, and one `ERRATUM <id>: <reason>; receipt sha256:<12 hex>…` line follows for each correction, in id order. Alongside the existing keys the item keeps:
@@ -57,7 +108,21 @@ An item is left as it is, and reported `changed`, when its text no longer hashes
 
 *Amended 2026-12-12.* A guarded write calls the daemon twice: `reasserts` for the errata, and `unlearn_scan` for withheld content. By default a daemon error is logged once and the write goes through. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`.
 
-With `on_incomplete="stop"` (`onIncomplete: 'stop'` in TypeScript), Mem0's `add` and LangGraph Store's `put` raise `WithsayIncomplete` before writing when the check of the text did not run in full and found nothing: a daemon error, a daemon without `unlearn_scan`, a scan cut at a bound, or any guard warning. A text that does repeat an erratum or withheld content still raises `WithsayStruck`. The default is `"proceed"`, or `"stop"` when the daemon reports the `strict` profile and no argument is given; an explicit argument always wins ([Defaults profile](/cli#defaults-profile)).
+With `on_incomplete="stop"` (`onIncomplete: 'stop'` in TypeScript), Mem0's `add` and LangGraph Store's `put` raise `WithsayIncomplete` before writing when the check of the text did not run in full and found nothing: a daemon error, a daemon without `unlearn_scan`, a scan cut at a bound, or any guard warning. So does a write that carries a `source_version` the daemon cannot check. A text that does repeat an erratum or withheld content still raises `WithsayStruck`. The default is `"proceed"`, or `"stop"` when the daemon reports the `strict` profile and no argument is given; an explicit argument always wins ([Defaults profile](/cli#defaults-profile)).
+
+## Connector support
+
+*Added 2026-12-12; unreleased.* The LangGraph Store and pgvector connectors have a `SUPPORT` mapping on each instance, with the keys `discovery`, `conditional_mutation`, `recovery_fidelity`, `version_propagation`, `write_interception` and `retrieval_coverage`, and the values `enforced`, `fixture-only` and `unsupported`. Read it from your own instance. On the LangGraph connector `conditional_mutation` is `enforced` only when you pass `compare_and_set`, and that is as strong as your function.
+
+The table is what was exercised as of 12 December 2026. Every cell is **fixture-only**: shown on test doubles or an in-memory store, not on a production provider.
+
+| Connector | Tested with | Guarded write refuses a withheld tag | Conditional remove and restore |
+| --- | --- | --- | --- |
+| LangGraph Store | `langgraph-checkpoint 4.3.2` | fixture-only: `put` | fixture-only: with your `compare_and_set` |
+| pgvector | DB-API 2.0, `%s` placeholders (psycopg 3, psycopg2); not run against PostgreSQL | fixture-only: `insert` | fixture-only: text, metadata and vector predicates |
+| Mem0, Python | `mem0ai 2.2.1`; not run live | fixture-only: `add` | none |
+| Mem0, TypeScript | fakes of `mem0ai` 3.3.1; not run live | fixture-only: `add` | none |
+| Graphiti | fakes of `graphiti-core` 0.32.1; not run live | none | none |
 
 ## What the connectors were run against
 

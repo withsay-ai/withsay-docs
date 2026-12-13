@@ -5,11 +5,10 @@
 // Keys and artifacts (docs/design/enterprise-demo.md section 6, tests D2 to D4): step keys are well formed and unique, a
 // closed-list example (DEMO_KEYS, as in examples/record.py) holds exactly its list, its story and the recording name the same
 // keys in the same order and every keyed step resolved something; every artifact has a unique key, a path under public/, the
-// sha256 and size of the file on disk, and a pack holds what section 4 lists, its SHA256SUMS hold, and no absolute path,
-// user name or email.
+// sha256 and size of the file on disk, and a pack holds what section 4 lists, its SHA256SUMS hold, and no absolute path
+// or email. The account that runs the check is not searched for: a generic user name is an ordinary word.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { isDeepStrictEqual } from 'node:util';
@@ -24,6 +23,7 @@ const dir = arg ? path.resolve(arg) : fs.existsSync(path.join(dataDir, 'index.js
 const fixture = !fs.existsSync(path.join(dir, 'index.json'));
 const schemaFile = path.join(repo, 'spec', 'recording', 'recording.schema.json');
 const examplesDir = process.env.EXAMPLES_DIR ?? path.join(repo, 'examples'); // EXAMPLES_DIR: for tests only
+const publicDir = process.env.PUBLIC_DIR ?? path.join(site, 'public'); // PUBLIC_DIR: for tests only
 
 // zero verdict counts carry no information; ignore them on both sides
 const norm = (e) => ({ ...e, verdicts: Object.fromEntries(Object.entries(e.verdicts ?? {}).filter(([, n]) => n > 0)) });
@@ -89,15 +89,13 @@ function checkPack(where, file) {
     if (m) listed.add(m[2]);
   }
   for (const n of names) if (n !== 'SHA256SUMS' && !n.endsWith('/') && !listed.has(n)) bad(where, `SHA256SUMS does not list ${n}`);
-  const user = os.userInfo().username;
   for (const [n, body] of z) {
     if (/^(\/|[A-Za-z]:|.*\.\.)/.test(n)) bad(where, `pack entry name ${n} is not a relative path`);
     const text = body.toString('utf8');
     for (const re of PRIVATE) {
       const m = text.match(re);
-      if (m) bad(where, `pack file ${n} holds ${re.source.startsWith('[') ? 'an email' : 'an absolute path'}: ${m[0]}`);
+      if (m) bad(where, `pack file ${n} holds ${re === EMAIL ? 'an email' : 'an absolute path'}: ${m[0]}`);
     }
-    if (user.length >= 4 && new RegExp(`\\b${user.replace(/[^\w]/g, '\\$&')}\\b`).test(text)) bad(where, `pack file ${n} holds the user name`);
   }
 }
 
@@ -127,7 +125,7 @@ function checkKeysAndArtifacts(file, r) {
     if (!/^[0-9a-f]{64}$/.test(a.sha256)) bad(at, 'sha256 is not 64 lower-case hex digits');
     if (/^\/|\.\./.test(a.path)) bad(at, `path ${a.path} is not relative to public/`);
     if (fixture) continue; // the fixtures name files that are not on disk
-    const p = path.join(site, 'public', a.path);
+    const p = path.join(publicDir, a.path);
     if (!fs.existsSync(p)) {
       bad(at, `file public/${a.path} is missing`);
       continue;
@@ -179,8 +177,9 @@ if (!fs.existsSync(dir)) {
 }
 const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'index.json').sort();
 const recs = new Map();
-// no absolute path outside <root>, no user name, no email (the recorder checks the same)
-const PRIVATE = [/(?<![\w<.])\/(?:Users|home|private|tmp|var|root)\//, /[\w.+-]+@[\w-]+\.[\w.-]+/];
+// no absolute path outside <root>, no email. A Windows profile path may be JSON-escaped, so one or two backslashes.
+const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/;
+const PRIVATE = [/(?<![\w<.])\/(?:Users|home|private|tmp|var|root)\//, /\b[A-Za-z]:\\{1,2}Users\\{1,2}[^\\"\s]+/, EMAIL];
 
 for (const f of files) {
   const file = path.join(dir, f);
@@ -200,14 +199,14 @@ for (const f of files) {
     if (r.steps.length === 0) bad(f, 'has no steps');
     checkKeysAndArtifacts(f, r);
     if (r.output.length > 400) bad(f, `${r.output.length} output lines, over 400`);
-    if (r.lineage) for (const rel of [r.lineage.html, r.lineage.json]) if (!fixture && !fs.existsSync(path.join(site, 'public', rel))) bad(f, `lineage file public/${rel} is missing`);
+    if (r.lineage) for (const rel of [r.lineage.html, r.lineage.json]) if (!fixture && !fs.existsSync(path.join(publicDir, rel))) bad(f, `lineage file public/${rel} is missing`);
   } catch (e) {
     bad(f, e.message);
   }
   if (Buffer.byteLength(text) > 200 * 1024) bad(f, 'larger than 200 KB');
   for (const re of PRIVATE) {
     const m = text.match(re);
-    if (m) bad(f, `holds ${re.source.startsWith('[') ? 'an email' : 'an absolute path'}: ${m[0]}`);
+    if (m) bad(f, `holds ${re === EMAIL ? 'an email' : 'an absolute path'}: ${m[0]}`);
   }
 }
 

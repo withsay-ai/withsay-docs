@@ -6,7 +6,7 @@
     "build": "npm run check:first-receipt && node scripts/build-demo.mjs && next build",
     "check:first-receipt": "python3 ../../scripts/usability/first_receipt_timer.py --check",
     "build:demo": "node scripts/build-demo.mjs",
-    "test:demo": "node --test demo/tests/demo.test.mjs",
+    "test:demo": "node --test demo/tests/demo.test.mjs demo/tests/check-recordings.test.mjs",
     "dev": "next dev",
     "start": "next start",
     "types:check": "next typegen && tsc --noEmit",

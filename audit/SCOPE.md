@@ -54,7 +54,7 @@ signature, a fixed key order, a byte-for-byte re-encoding check), not whether DS
 
 `make_pack.sh` writes `audit-pack.tar`. Every member keeps its path in the repository, so a member can be compared with
 the checkout by path. `MANIFEST.sha256` is the first member and lists the SHA-256 and path of every other member.
-`check_pack.py` re-hashes a tar, or an extracted pack, against that manifest, and with `--tree` against a checkout.
+`check_pack.py` re-hashes a tar, or an extracted pack, against that manifest, with `--tree` against a checkout, and with `--rev` against the commits the manifest states. `make_pack.sh` refuses to pack bytes that differ from the pinned revision unless it is given `--dev`, which labels the pack non-release.
 
 | Paths in the tar | Content |
 | --- | --- |
@@ -64,7 +64,7 @@ the checkout by path. `MANIFEST.sha256` is the first member and lists the SHA-25
 | `crates/*/src/`, `crates/*/Cargo.toml`, `Cargo.lock` | The source files named in the table above, copied unchanged, and the dependency pins |
 | `crates/*/tests/` | The existing ledger, anchor and bundle tests and the mutation tests with their helper |
 | `scripts/audit/` | The two scripts |
-| `MANIFEST.sha256` | One line per member, and comment lines with the revision and the size of the Rust source in scope |
+| `MANIFEST.sha256` | One line per member, and comment lines with the revision, the submodule commits it pins, any non-release label and the size of the Rust source in scope |
 
 ## Size of the code in scope
 

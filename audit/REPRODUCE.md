@@ -114,8 +114,19 @@ seed in the directory name.
 
 ```
 sh scripts/audit/make_pack.sh audit-pack.tar
-python3 scripts/audit/check_pack.py audit-pack.tar --tree .
+python3 scripts/audit/check_pack.py audit-pack.tar --tree . --rev
 ```
+
+`make_pack.sh` packs only the pinned revision: `HEAD` for a core file, and for a file of a submodule (`docs/`) the
+commit that `HEAD` pins. When a member differs from that, or its submodule is checked out at another commit, it lists
+what differs, writes no pack and exits 1. It also exits 1 when a submodule that holds a member is not checked out, its
+pinned commit is not available, or a listed member is missing. `sh scripts/audit/make_pack.sh --dev audit-pack.tar`
+packs differing files anyway: the manifest then says `# pack: non-release` and has one `# differs: <path>` line for
+each, and that pack is not a release pack.
+
+`check_pack.py --rev` reads the revision and the submodule commits from the manifest and compares every member with its
+content at those commits, in the `--tree` checkout (the current directory without `--tree`). A commit that is not
+available there is a failure.
 
 `check_pack.py` re-hashes every member against `MANIFEST.sha256` and, with `--tree`, against the file of the same path
 in a checkout. It prints the hash of the manifest itself. A match shows the bytes are the bytes named; it does not show

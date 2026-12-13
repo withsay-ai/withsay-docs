@@ -13,11 +13,35 @@ guard = LangGraphStoreConnector(store, namespace=("memories", "u1"), text_key="t
                                 client=Client())
 report = guard.strike(apply=False)    # dry run: what would be struck
 guard.strike(apply=True)              # store.put(...) with the STRUCK / ERRATUM marker; never delete
-guard.put(namespace, key, value)      # store.put, or WithsayStruck if the value's text repeats an erratum
+guard.put(namespace, key, value)      # store.put, or WithsayStruck: erratum or withheld text, or a withheld source_version
 guard.undo()                          # restore items whose erratum has since been withdrawn
 ```
 
 An item's value is your own dict, so you name where the text is: `text_key="text"`, or a dotted path such as `"content.content"` (LangMem's shape). `namespace` is a non-empty prefix and bounds what a strike can touch.
+
+## Overlapping writers
+
+*Added 2026-12-12; unreleased.* A LangGraph `BaseStore` has no conditional write, so by default the connector reads an item and then writes it. An edit made by another writer between the two can be lost. Two options change that:
+
+```python
+guard = LangGraphStoreConnector(store, namespace=("memories", "u1"), text_key="text",
+                                compare_and_set=my_compare_and_set,   # your store's atomic write
+                                require_conditional=True)             # never fall back to read-then-write
+```
+
+`compare_and_set(namespace, key, expected, value, index) -> bool` is yours to supply, for a store that can do it atomically against every writer:
+
+- `expected` is the store's own item object as `search` or `get` returned it, or `None` for "the key must be absent".
+- `value` is the dict to put, or `None` to delete.
+- Return `True` when you applied it, and `False` when the current item is not `expected`. Compare the store's revision (for example `updated_at`), not the value: a delete followed by a re-create with the same value is a conflict.
+
+With it, every write of `strike`, `undo`, `remove` and `restore` goes through your function. On `False`, `remove` reports `skipped` and `restore` reports `not_restored`, both with `conflict: changed since it was read`, and `strike` and `undo` report the item `changed`. Nothing is written and the recovery copy stays in the vault. The protection is only as good as your function, and does not exclude a writer that goes around it.
+
+With `require_conditional=True` and no `compare_and_set`, `strike(apply=True)`, `undo`, `remove` and `restore` write nothing and say `this store offers no conditional write`. With neither, the connector keeps the read-then-write window.
+
+## Source versions
+
+*Added 2026-12-12; unreleased.* A value with a `source_version` key that is a tag of an active withholding is refused by `guard.put`, even when its text says nothing withheld. Under `on_incomplete="stop"`, `put` also checks again after writing: if a withholding became active in between, it raises `WithsayIncomplete` naming the namespace and key, and that record needs review. Under `"proceed"` this window is not seen. See [Writes that carry a source version](/memory#writes-that-carry-a-source-version).
 
 ## Limits
 
@@ -27,7 +51,7 @@ An item's value is your own dict, so you name where the text is: `text_key="text
 - `on_incomplete="stop"` makes `guard.put` raise `WithsayIncomplete` when the check of the text was cut or did not run in full. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`.
 - On a store with an index, every connector `put` re-embeds the item through the store's own embedder, using the connector's `index` argument (default `None`, the store's configured fields). On `InMemoryStore`, `index=False` keeps the old embedding, so a query that matches the claim still finds the struck item.
 - `ttl` is never sent. On a store with a default TTL, an item stored to never expire gets that default when it is struck or restored, and may later be deleted. Do not strike on a store with a TTL until you have checked this.
-- Before each write the item is re-read and skipped as `changed` if it is missing or its value differs. `get` then `put` is not atomic.
+- Before each write the item is re-read and skipped as `changed` if it is missing or its value differs. Without `compare_and_set`, `get` then `put` is not atomic.
 - Only `guard.put` is guarded. `store.put`, `aput` and `batch` called directly, and the store you hand to a graph (`compile(store=...)`), are not.
 - Sync only. Calling the connector from inside a running event loop on an async-only store is untested.
 - One `text_key` per connector; make one connector per value shape. A key that itself contains `.` cannot be named.
@@ -36,7 +60,7 @@ An item's value is your own dict, so you name where the text is: `text_key="text
 
 Withsay changes no model; a withholding acts on the channels you give it and on nothing else. Read [Withholding a subject](/concepts/unlearn) first.
 
-`LangGraphStoreConnector` becomes a channel `store:langgraph:<namespace>`. `remove` re-`put`s the value with `text_key` set to the placeholder and the top-level key `withsay_withheld`. With `act="delete"` it calls `store.delete`, in that store only, and a restore `put`s the same key, so the id does not change. `restore` `put`s the current value with the original text back at `text_key` and `withsay_withheld` dropped, so a key a person edited during the hold is kept and the outcome names it. After `act="delete"` there is nothing to merge with, and the stored original value is put back. Compare-and-set is `get` then `put`, which is not atomic. `reprobe` runs your search (default `store.search(namespace, query=...)`) and never sets `complete`. A guarded `guard.put` refuses the subject.
+`LangGraphStoreConnector` becomes a channel `store:langgraph:<namespace>`. `remove` re-`put`s the value with `text_key` set to the placeholder and the top-level key `withsay_withheld`. With `act="delete"` it calls `store.delete`, in that store only, and a restore `put`s the same key, so the id does not change. `restore` `put`s the current value with the original text back at `text_key` and `withsay_withheld` dropped, so a key a person edited during the hold is kept and the outcome names it. After `act="delete"` there is nothing to merge with, and the stored original value is put back. Without `compare_and_set`, the check is `get` then `put`, which is not atomic (see [Overlapping writers](#overlapping-writers)). `reprobe` runs your search (default `store.search(namespace, query=...)`) and never sets `complete`. A guarded `guard.put` refuses the subject.
 
 ```python
 store_guard = LangGraphStoreConnector(store, namespace=("ops", "u1"), text_key="text", session="ops-1", client=client)
