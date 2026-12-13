@@ -128,7 +128,7 @@ print(decision.text)           # "We could not confirm the requested change."
 - A report the daemon cannot read (for example a `count` given as a string) holds the answer with `check_incomplete`.
 - The daemon must report `tool_contracts`, `min_evidence` and `evidence_levels`. Without them, or when it cannot be reached, the decision is `hold` and the model is not run.
 - Each run has its own trace. A successful call from an earlier run of the conversation does not count.
-- With a `session`, the run's calls are added to the trace `run_verified` keeps for it, so a later turn is not contradicted for work this one did. In TypeScript a run that fails or stops for an approval before its check leaves that trace partial instead.
+- With a `session`, the run's calls are added to the trace `run_verified` keeps for it, so a later turn is not contradicted for work this one did. Its `report_completion` calls are not added. In TypeScript a run that fails or stops for an approval before its check leaves that trace partial instead.
 
 ### What it does not cover
 
