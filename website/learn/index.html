@@ -2234,15 +2234,16 @@ options = ClaudeAgentOptions(
         <button type="button" class="quiet" data-replay>Replay the run</button>`;
       panel.querySelector("[data-replay]").addEventListener("click", () => reveal(panel.querySelector(".flow")));
       if (anim) reveal(panel.querySelector(".flow"));
+      const k = r + "-" + (on ? "on" : "off");
+      seen.add(k);
       if (!first) {
-        const k = r + "-" + (on ? "on" : "off");
-        seen.add(k); prog.teamSeen = [...seen];
+        prog.teamSeen = [...seen];
         say.textContent = "The customer reads: " + reads;
         const won = seen.has("raised-off") && seen.has("raised-on");
         if (won) mark("team", "done"); else if (prog.team !== "done") mark("team", "tried");
       }
       goal.classList.toggle("ok", prog.team === "done");
-      count.textContent = (seen.has("raised-off") ? "Gap found" : "Gap not found yet") + " · " + (seen.has("raised-on") ? "closed" : "not closed");
+      count.textContent = seen.has("raised-on") ? (seen.has("raised-off") ? "Gap found and closed" : "Gap closed") : seen.has("raised-off") ? "Gap found · now close it" : "Make the refund fail";
       first = false;
     }
     p.addEventListener("change", () => draw(true));
