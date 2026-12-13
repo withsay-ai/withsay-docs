@@ -1,13 +1,12 @@
 ---
-title: Extraction accuracy
-description: How a measured figure for claim extraction will be produced and published, and what exists today.
+title: Read extraction results honestly
+description: No measured figure exists yet.
 ---
 
 withsay finds claims in an assistant message with fixed rules, not a model. How often those rules find the claims a
 reader would find, and how often they report one that is not there, has not been measured on real messages.
 
-In short, no measured figure has been published. This page does not state a precision, a recall or an agreement figure
-for the extractor, and nothing else in these docs should be read as one.
+No measured figure has been published: no precision, recall or agreement figure, and nothing else in these docs is one.
 
 ## What exists
 
@@ -22,9 +21,23 @@ The tools are in `tools/extract-eval/` in the repository. They are tools, not re
 | Harness | `crates/withsay-extract/examples/eval.rs` runs the extractor over a file of items and reports precision, recall and F1 per claim type with counts and a Wilson interval, plus every false positive and false negative with its text. |
 | Seed set | About 130 invented items, labelled `synthetic-seed`, that exercise the format and the tools. |
 
+## Synthetic seed diagnostics
+
 The seed set was written inside this project, not by independent annotators, to cover negation, future wording, quotation, structured
 and unstructured text and paraphrases the rules do not match. A table computed from it tests that the harness counts
 correctly. It is not a measurement of the extractor and is not published here.
+
+## Human-labelled results
+
+None exist. A report on them must state:
+
+- **Exclusions.** The unit is one sentence and one claim type. A span flagged negated, future, conditional or quoted is not counted as a gold claim.
+- **Held-out projects.** Whole projects are held out with a recorded seed, so no project is on both sides.
+- **Intervals.** Precision and recall carry a 95% Wilson interval. For `k` successes in `n` trials, with `p = k/n` and `z = 1.96`:
+
+```text
+(p + z²/2n ± z·sqrt(p(1-p)/n + z²/4n²)) / (1 + z²/n)
+```
 
 ## How a figure will be produced
 
@@ -33,12 +46,9 @@ correctly. It is not a measurement of the extractor and is not published here.
    projects. Two annotators label an overlapping part of the set.
 3. The agreement tool is run on the overlap and the disagreements are settled by a third reader. Agreement is reported
    with the figures.
-4. The split tool holds out whole projects with a recorded seed. The rules are not changed after the held-out side has
-   been scored.
-5. The harness is run on the held-out side. The report carries a scope block (where it ran, which extractor, which
-   items) and a list of what it does not establish.
-6. The report is published with the items' origin, the seed, the annotator count and the agreement figures. Until step 6
-   has happened, this page says so.
+4. The split tool holds out projects. The rules are not changed after the held-out side has been scored.
+5. The harness is run on the held-out side. The report carries a scope block and a list of what it does not establish.
+6. The report is published with the items' origin, the seed, the annotator count and the agreement figures. Until then, this page says none exists.
 
 ## What a figure would and would not mean
 

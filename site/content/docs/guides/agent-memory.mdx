@@ -1,11 +1,33 @@
 ---
-title: A tool-calling agent with memory
-description: Withhold one subject from two memory stores and a memory file in a single plan, refuse a write-back, and restore across both stores.
+title: Choose a memory operation
+description: Correct, strike, withdraw or restore, and what undoes each.
+capability: withdraw
+tested: mem0ai 2.2.1 and langgraph-checkpoint 4.3.2 on fakes, 2026-12-12
+evidence: fixture
 ---
 
-An agent with tools and memory reads from stores and files, calls tools, and writes new facts back. This guide withholds one subject across all of them in one plan. It is built on [`examples/unlearn-agent-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-agent-python), which uses a LangChain `create_agent` agent with a Mem0 fake and a LangGraph Store fake together. Read [Withholding a subject](/concepts/unlearn) first.
+Pick the operation before you touch a store. The example runs offline on fakes, needs a built `withsay` binary (`WITHSAY_BIN`) and writes to a temporary directory.
 
-> Withsay changes no model. A withholding acts on the channels listed below and on nothing else.
+> Withsay changes no model. A withholding acts on the channels it lists and on nothing else.
+
+```text
+Is the stored statement false?
+  yes: record a correction, then strike the items that repeat it.
+  no:  must the application stop using it?
+         no:  leave the store alone.
+         yes: withdraw it (plan, apply, verify). Restore puts it back.
+```
+
+| Operation | What changes | How to reverse it |
+| --- | --- | --- |
+| Record a [correction](/concepts/errata) | The ledger | Withdraw the erratum |
+| Strike, `strike(apply=True)` | The item's text is marked; nothing is deleted | `undo`, after the erratum is withdrawn |
+| Withdraw with a placeholder | The item or file span | `restore`, if a recovery copy was kept |
+| Withdraw with `act="delete"` | The item, in that store | `restore` adds it again; a store that assigns ids gives a new one |
+| Withdraw planned with `--no-recovery` | As above | None |
+| `restore --release-only` | The guard stops; placeholders stay | A later `restore` can still put a kept copy back |
+
+A write whose reply was lost, and two holds on one item, have their own rules [from the next release](/memory#unknown-outcomes-and-overlapping-holds).
 
 ## The scenario
 
@@ -47,7 +69,7 @@ agent = create_agent(model, tools=[recall, read_notes, crm_lookup, remember], mi
 
 The constructor arguments of each connector are listed on its page: [Mem0](/memory/mem0), [LangGraph Store](/memory/langgraph-store). Each connector's guarded `add` or `put` already refuses a text that repeats a withheld subject, with no further change to your code. The middleware's `withheld` argument is `"block"`, `"report"` or `"off"`; `None` uses the daemon's policy, which is `block`.
 
-A connector does the write and reports it. The daemon signs the report as `applied_reported` together with the read-back, and does not claim to have written to a store itself. `restore(client, applied.id, [mem0, graph])` puts back the earlier text in each store. The LangGraph Store item comes back with its earlier value. On OSS Mem0 the metadata is not byte-for-byte: `Memory.update` merges metadata and cannot drop a key, so `withsay_withheld` stays on the item after a restore. The text is exact, the other metadata keys are as they were, and the action's `why` in the result says that the key stays. On the Mem0 platform client the connector sends the exact original metadata, and whether the platform merges or replaces it is not confirmed here.
+The daemon signs the connector's report as `applied_reported` with the read-back; it does not claim to have written to a store. `restore(client, applied.id, [mem0, graph])` puts the text back. OSS Mem0 keeps the `withsay_withheld` key: see [Mem0](/memory/mem0#withholding-a-subject).
 
 ## What `withhold_context` rewrites
 
@@ -64,8 +86,10 @@ The write-back is refused in the connector, or where a write passes the post-wri
 
 ## What the example checks
 
-Lines A to H are the shared set, with these additions. The plan lists both stores and the file as channels it found. A write-back of the subject is refused. The tool result the model reads holds the placeholder when `withhold_context=True`. Restore returns the file and the text of both stores as they were; Mem0 keeps `withsay_withheld`.
+The plan lists both stores and the file. A write-back of the subject is refused with `WithsayStruck`, which is the failure to expect: drop the write. The tool result holds the placeholder under `withhold_context=True`. Restore returns the file and the text of both stores.
 
 <Callout title="Not reachable here">
 A tool that reads the source of truth again, such as an API or a database: withhold the subject there, not here. Mem0's `history` rows keep the old text, and a store's own consolidation can rewrite a placeholder. Checkpointer state already saved is seen by a verify that resumes it; nothing edits it.
 </Callout>
+
+Next: [Use a scoped LangGraph store](/memory/langgraph-store).

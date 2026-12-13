@@ -1,11 +1,26 @@
 ---
-title: Live matrix
-description: What the live-provider modules run, how to start them, and what a recorded row does and does not mean.
+title: See which providers were tested
+description: Backend, language, version, date and gaps.
 ---
 
-The memory connectors are exercised in this repository against strict test doubles of each provider. The live modules run the same paired cases through the provider's own store instead. They are skipped, with the reason stated, unless their variables are set, so a plain test run never contacts a provider and never needs an account.
+The memory connectors are exercised in this repository against strict test doubles of each provider. The live modules run the same paired cases through the provider's own store instead, so a plain test run never contacts a provider.
 
-Nothing here is a statement about which providers work. The `live run` column of [Version labels](/compatibility) reads `not run` for every row until a results file is read in.
+Nothing here is a statement about which providers work. As of 2026-12-13 no live run is recorded; the claims on this page are owned by the withsay-ai maintainers.
+
+| Backend | Language | Connector read from | Live test date | Missing evidence |
+| --- | --- | --- | --- | --- |
+| `mem0-oss` | Python, TypeScript | `mem0ai` 2.2.1, 3.3.1 | none | A recorded run |
+| `mem0-platform` | Python, TypeScript | `mem0ai` 2.2.1, 3.3.1 | none | An account key and a recorded run |
+| `langgraph-inmemory` | Python | `langgraph-checkpoint` 4.3.2 | none | A recorded row |
+| `langgraph-sqlite` | Python | not recorded | none | A recorded row |
+| `graphiti` | Python | `graphiti-core` 0.32.1 | none | Neo4j and a recorded run |
+| `pgvector` | Python | PostgreSQL 16 in the [client tests](/memory/pgvector#two-connections) | none | A recorded live row |
+
+The `live run` column of [Version labels](/compatibility) is the record. Its states:
+
+- `not run`: nothing ran, including when every case was skipped.
+- `held` or `failed`: at least one case ran. Skipped cases are counted, with their reasons.
+- **Expired**: the row names a provider version or a connector revision you do not use. The tool does not mark this; read such a row as `not run`.
 
 ## The cases
 
@@ -21,7 +36,7 @@ The write guard cases (5) are not run for Graphiti, which writes through a langu
 
 ## Starting them
 
-`tools/live-stores/README.md` lists the variables each module reads. `tools/live-stores/run.sh` starts a local PostgreSQL with pgvector and a local Neo4j with Docker, runs the Python modules that need them, and stops them. It never sets the variables for a hosted provider: the Mem0 platform module spends account quota and sends the planted text to that account, so it needs `WITHSAY_LIVE_MEM0_PLATFORM` and `MEM0_API_KEY` from you.
+A module is skipped, with the reason stated, unless its variables are set. `tools/live-stores/README.md` lists them. `tools/live-stores/run.sh` starts a local PostgreSQL with pgvector and a local Neo4j with Docker, runs the Python modules that need them, and stops them. It never sets the variables for a hosted provider: the Mem0 platform module spends account quota and sends the planted text to that account, so it needs `WITHSAY_LIVE_MEM0_PLATFORM` and `MEM0_API_KEY` from you.
 
 `.github/workflows/live-matrix.yml` runs the modules nightly and on request and uploads `live-results.json`. A job for a hosted provider runs only when its secret exists in the repository. The jobs that need no account (the in-memory and SQLite LangGraph stores, and the pgvector and Neo4j containers the workflow starts) run only when the repository variable `LIVE_MATRIX_LOCAL` is `true`.
 
