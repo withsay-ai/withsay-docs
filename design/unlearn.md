@@ -678,6 +678,8 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   # Applied, Restored, Reconciled gain: unresolved: tuple[int, ...] = (); conflicts: Mapping[str, int] = {}; replan: str | None = None
   ```
 
+  `acted` in `Applied` and `Restored` leaves out the states `intent`, `unknown` and `still_withheld` as well as
+  today's `skipped`, `failed`, `pending` and `not_restored`; they are listed under `looked_at`.
   On a replay the SDK now settles the returned `pending` actions; it never dispatches an `unknown` action again
   before `reconcile` moved it back to pending. `read` is added to the LangGraph, pgvector, Mem0 and Graphiti
   connectors.
