@@ -1960,8 +1960,10 @@ async def ack_delivery(client, decision, *, sink: str, delivered_sha256: str, ou
 - `ack_delivery` → daemon op **`delivery_ack`** `{"operation", "response_sha256", "sink", "outcome"}`: a signed
   receipt, rule `delivery_acked`. `delivered_sha256` unlike `decision.response_sha256` is recorded as
   `outcome: "mismatch"` and raised. The same `(operation, sink, response_sha256, outcome)` again is `replayed`.
-  `delivery_ack` needs at least one receipt recorded for `operation`; otherwise `invalid_state`. The `delivery_acked`
-  receipt takes the claim type of that receipt and verdict UNVERIFIABLE (`observed.reported: "by the host; not
+  `delivery_ack` needs at least one receipt recorded for `operation`; otherwise `invalid_state`. Receipts carry an
+  operation only under `receipt_required` (§21.2), so `ack_delivery` raises `ValueError` before any daemon call for a
+  decision whose `evidence` is not `receipt_required`. The `delivery_acked` receipt takes the claim type of the
+  earliest receipt recorded for the operation and verdict UNVERIFIABLE (`observed.reported: "by the host; not
   observed"`).
 - `assurance="high"` requires `classify="all"`, `evidence="receipt_required"`, an `operations` store and `params`
   on every intent; a missing one is `ValueError`.
