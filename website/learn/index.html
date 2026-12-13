@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn Withsay | An interactive tutorial for checking agent claims</title>
+<meta name="description" content="Check a coding agent's push against Git, decide what a customer reads when a cancellation fails, waits or succeeds, then run the same check on your machine. In the browser, with nothing to install.">
+<link rel="canonical" href="https://withsay.ai/learn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="withsay.ai">
+<meta property="og:url" content="https://withsay.ai/learn/">
+<meta property="og:title" content="Learn Withsay: strike your first claim">
+<meta property="og:description" content="Two lessons in the browser, then the same check on your machine. No model API key.">
+<meta property="og:image" content="https://withsay.ai/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An agent says an order was cancelled. The tool reports pending, so the app tells the customer the request is still processing.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F5F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M5 15 14 46 23 23 32 46 41 15' fill='none' stroke='%2315171A' stroke-width='8' stroke-miterlimit='2'/%3E%3Cpath d='M45.5 60 59.5 4' stroke='%23D7381E' stroke-width='6.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;500;700;800&family=Sometype+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+(function(){var d=document.documentElement;d.className+=" js";try{var t=localStorage.getItem("withsay-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}})();
+</script>
+<style>
+/* Learn Withsay, built from the brand guide (brand.html v1.0) and the homepage it sits beside.
+   Same receipt book: leaves with stubs, 2px ink for structure, dashed only where a record meets its stub or a claim meets the world.
+   A lesson is a workbench: the instruction slip on the left, the record it produces on the right.
+   Ink is what was said. Carbon blue is what the world shows. Vermilion is a strike and nothing else. Yellow is "not yet". */
+:root{color-scheme:light;--paper:#F5F5F0;--sheet:#FCFCF8;--ink:#15171A;--rule:#C9CCC4;--mute:#565B63;--blue:#23408E;--verm:#D7381E;--verm-t:#B42C15;--yel:#EFE3A6;--on-yel:#15171A;
+--sans:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif;--mono:"Sometype Mono","SFMono-Regular",Menlo,Consolas,monospace;
+--g:clamp(20px,4vw,44px);--w:min(calc(100% - 2 * var(--g)),1180px);--stub:minmax(150px,214px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#101214;--sheet:#171A1D;--ink:#E8E8E2;--rule:#3A3D42;--mute:#A3A8AF;--blue:#8FA9F5;--verm:#FF5A3C;--verm-t:#FF7C64;--yel:#E6CF6A}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#101214;--sheet:#171A1D;--ink:#E8E8E2;--rule:#3A3D42;--mute:#A3A8AF;--blue:#8FA9F5;--verm:#FF5A3C;--verm-t:#FF7C64;--yel:#E6CF6A}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd,figure,ul,ol,pre,fieldset{margin:0}
+fieldset{border:0;padding:0}
+legend{padding:0}
+ul,ol{padding:0;list-style:none}
+p{max-width:62ch}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+::selection{background:var(--blue);color:var(--paper)}
+code{font:400 .88em var(--mono);white-space:nowrap}
+.w{width:var(--w);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* type, from the guide's scale */
+h2{font:800 clamp(1.9rem,4.6vw,3.1rem)/1.02 var(--sans);letter-spacing:-.035em;text-wrap:balance;max-width:18ch}
+h3{font:700 1.15rem/1.2 var(--sans);letter-spacing:-.01em}
+.lead{font-size:1.18rem;line-height:1.42;max-width:50ch}
+.fl{font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.f{font:400 .8rem/1.6 var(--mono);color:var(--mute)}
+.mute{color:var(--mute)}
+.go{color:var(--blue);font-weight:700;text-decoration:none;display:inline-flex;gap:.35em;align-items:baseline}
+.go:hover{text-decoration:underline}
+.go span{transition:transform .14s linear}
+.go:hover span{transform:translateX(3px)}
+.page p a:not(.go),.page td a,.f a{color:var(--blue)}
+
+/* wordmark and symbol */
+.lk{display:inline-flex;align-items:center;gap:.3em;color:var(--ink);text-decoration:none}
+.lk svg{width:1.15em;height:1.15em;flex:none}
+.wm{font:300 1em/1 var(--sans);letter-spacing:-.045em;white-space:nowrap;display:inline-flex;align-items:baseline}
+.wm b{font-weight:800;position:relative;letter-spacing:-.055em}
+.wm b::after{content:"";position:absolute;left:-.05em;right:-.06em;top:.53em;height:.09em;min-height:2px;background:var(--verm);transform:rotate(-4deg);transform-origin:left}
+.wm i{font:inherit;font-style:normal}
+.sym .mw,.sym .sk{stroke-dasharray:1;stroke-dashoffset:0}
+
+/* stamps and buttons */
+.stamp{display:inline-block;white-space:nowrap;font:700 .74rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border:2px solid currentColor}
+.stamp.v{color:var(--blue)}.stamp.c{color:var(--verm-t)}.stamp.u{background:var(--yel);color:var(--on-yel);border-color:var(--on-yel)}.stamp.s{color:var(--mute)}.stamp.k{color:var(--ink)}
+.stamp.sm{font-size:.7rem;padding:3px 5px;vertical-align:.1em}
+.btn,button{font:700 .78rem/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:0;padding:13px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:40px;transition:background-color .14s linear,color .14s linear,border-color .14s linear}
+.btn:hover,button:hover{background:var(--ink);color:var(--paper)}
+.btn.p,button.p{background:var(--ink);color:var(--paper)}
+.btn.p:hover,button.p:hover{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.btn:active,button:active{transform:translateY(1px)}
+button:disabled,button:disabled:hover{color:var(--mute);border-color:var(--rule);background:var(--paper);cursor:not-allowed;transform:none}
+.seg{display:flex}
+.seg button{margin-right:-2px;font-weight:500;text-transform:none;letter-spacing:0;background:var(--paper);justify-content:center}
+.seg button:last-child{margin-right:0}
+.seg button[aria-pressed="true"],.seg button:hover{background:var(--ink);color:var(--paper)}
+.quiet{background:transparent;border-color:transparent;color:var(--mute);padding-left:0;padding-right:0;font-weight:500}
+.quiet:hover{background:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+/* evidence rows with dotted leaders */
+.r{display:flex;gap:8px;align-items:baseline;font:400 .8rem/1.6 var(--mono);padding:3px 0}
+.r i{flex:1;border-bottom:1px dotted var(--mute);transform:translateY(-4px);min-width:16px}
+.r>span:last-child{text-align:right}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink)}
+.top .w{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;padding:14px 0}
+.top .lk{font-size:1.45rem}
+.top nav{display:flex;gap:4px 22px}
+.top nav a{font:500 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--mute);padding:8px 0}
+.top nav a:hover,.top nav a[aria-current="page"]{color:var(--ink)}
+.top nav a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+
+/* hero */
+.hero{padding:clamp(28px,4.4vw,56px) 0 clamp(48px,7vw,84px)}
+.ledge{max-width:none;display:flex;gap:12px;align-items:baseline;padding-bottom:clamp(28px,5vw,56px)}
+.ledge i{flex:1;border-bottom:1px dotted var(--mute);transform:translateY(-4px)}
+.ledge span{font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.ledge span:first-child{color:var(--ink)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,5.4vw,64px);align-items:start}
+.l{display:grid;gap:24px;align-content:start;padding-top:8px}
+h1{font:800 clamp(3rem,6.2vw,5.2rem)/.94 var(--sans);letter-spacing:-.045em;text-wrap:balance}
+.strike{position:relative;white-space:nowrap}
+.strike::after{content:"";position:absolute;left:-.03em;right:-.03em;top:.53em;height:.075em;min-height:3px;background:var(--verm);transform:rotate(-3deg);transform-origin:left}
+.acts{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;padding-top:8px}
+
+/* course card: the syllabus as a ticket, with a stub column for the lesson number */
+.course{background:var(--sheet);border:2px solid var(--ink)}
+.course .hd{display:flex;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:2px solid var(--ink);font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.course .hd span{color:var(--mute);font-weight:500}
+.course ol{display:grid}
+.course li+li{border-top:1px solid var(--rule)}
+.course a{display:grid;grid-template-columns:64px minmax(0,1fr);text-decoration:none;color:var(--ink)}
+.course .no{border-right:2px dashed var(--rule);padding:18px 0 18px 20px;font:500 .8rem/1.3 var(--mono);letter-spacing:.06em}
+.course .bd{padding:16px 20px 16px 18px;display:grid;gap:6px}
+.course .ti{font:700 1.1rem/1.25 var(--sans);letter-spacing:-.01em}
+.course a:hover .ti{text-decoration:underline;text-underline-offset:3px}
+.course .r{padding:0;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.course .st{color:var(--mute)}
+.course .st.on{color:var(--ink)}
+.course .st.ok{color:var(--blue);font-weight:700}
+.course .ft{display:flex;justify-content:space-between;gap:12px;padding:9px 20px;border-top:2px solid var(--ink);font:500 .7rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.cap{font:400 .8rem/1.6 var(--mono);color:var(--mute);margin-top:12px}
+
+/* stub and leaf */
+.leaf{display:grid;grid-template-columns:var(--stub) minmax(0,1fr);position:relative}
+.leaf::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px solid var(--ink);transform-origin:left}
+.stub{padding:26px 22px 30px 0;border-right:2px dashed var(--rule);display:flex;flex-direction:column;gap:14px}
+.stub .no{font:500 .8rem/1 var(--mono);letter-spacing:.06em}
+.stub .t{font:800 1.45rem/1.02 var(--sans);letter-spacing:-.03em}
+.stub p{font:400 .8rem/1.5 var(--mono);color:var(--mute)}
+.page{padding:26px 0 clamp(56px,8vw,96px) clamp(20px,3.4vw,40px);display:grid;gap:24px;align-content:start;min-width:0}
+
+/* the workbench */
+.bench{container-type:inline-size;border:2px solid var(--ink);background:var(--sheet)}
+.track{display:flex;border-bottom:2px solid var(--ink);overflow-x:auto;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track button{flex:1 0 auto;border:0;border-right:1px solid var(--rule);background:var(--sheet);color:var(--mute);font:500 .7rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:12px 14px;min-height:44px;justify-content:flex-start;gap:8px}
+.track button:last-child{border-right:0}
+.track button b{font-weight:700;color:var(--ink)}
+.track button:hover{background:var(--ink);color:var(--paper)}
+.track button:hover b{color:var(--paper)}
+.track button[aria-current="step"]{background:var(--ink);color:var(--paper)}
+.track button[aria-current="step"] b{color:var(--paper)}
+.track button.done b::after{content:" · OK";color:var(--blue)}
+.track button.done[aria-current="step"] b::after,.track button.done:hover b::after{color:inherit}
+.track button:disabled,.track button:disabled:hover{background:var(--sheet);color:var(--rule);border-color:var(--rule);border-width:0 1px 0 0}
+.track button:disabled b{color:var(--rule)}
+.desk{display:grid;grid-template-columns:1fr}
+@container (min-width:820px){.desk{grid-template-columns:minmax(280px,.78fr) minmax(0,1.22fr)}.desk>.slip{border-right:2px dashed var(--ink);border-bottom:0}}
+.slip{padding:22px 22px 24px;display:grid;gap:16px;align-content:start;border-bottom:2px dashed var(--ink)}
+.slip .k{display:flex;justify-content:space-between;gap:12px}
+.slip h3{font-size:1.35rem;line-height:1.15;letter-spacing:-.02em}
+.slip p{font-size:1rem;line-height:1.5}
+.slip .do{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding-top:4px}
+.said{border-left:2px solid var(--ink);padding:2px 0 2px 14px;display:grid;gap:4px}
+.said q{font:500 1.15rem/1.35 var(--sans);letter-spacing:-.01em;quotes:"“" "”"}
+.legend{border-top:1px solid var(--rule)}
+.legend button{width:100%;display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:4px 14px;text-align:left;align-items:baseline;border:0;border-bottom:1px solid var(--rule);background:transparent;padding:10px 0;min-height:0;font:400 .9rem/1.45 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink)}
+.legend button code{font-size:.74rem;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+.legend button:hover,.legend button.on{background:transparent;color:var(--ink)}
+.legend button:hover code,.legend button.on code{color:var(--blue);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.slipnote{background:var(--yel);color:var(--on-yel);border:2px solid var(--on-yel);font:400 .8rem/1.55 var(--mono);padding:11px 14px}
+.slipnote b{font-weight:700;letter-spacing:.06em}
+.hint{font:400 .8rem/1.6 var(--mono);color:var(--mute)}
+
+/* the terminal: always ink, same columns as a receipt */
+.term{background:#15171A;color:#E8E8E2;display:flex;flex-direction:column;min-height:420px}
+.term .h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid #3A3D42;font:500 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#A3A8AF}
+.term .h b{color:#E8E8E2;font-weight:700}
+.term pre{font:400 .78rem/1.75 var(--mono);padding:16px 18px 18px;overflow-x:auto;white-space:pre;tab-size:2;flex:1}
+.term pre:focus-visible{outline-offset:-3px}
+.term .ln{display:block}
+.term .d{color:#A3A8AF}
+.term .cmd{color:#E8E8E2}
+.term .cmd::before{content:"$ ";color:#A3A8AF}
+.term .vm{color:#FF7C64}
+.term .vb{color:#8FA9F5}
+.term .ln.hi{background:#2A2E35;outline:1px solid #8FA9F5;outline-offset:0}
+.term .cur{display:inline-block;width:.6em;height:1.1em;vertical-align:-.2em;background:#E8E8E2}
+.term .cur.blink{animation:none}
+.term .ft{display:flex;justify-content:space-between;gap:12px;padding:9px 18px;border-top:1px solid #3A3D42;font:500 .68rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#A3A8AF}
+
+/* lesson 02: code you write, and the run it produces */
+pre.code{background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:14px 16px;font:400 .76rem/1.75 var(--mono);overflow-x:auto;white-space:pre}
+pre.code .d{color:var(--mute)}
+pre.code .opt{display:block;margin:0 -16px;padding:0 16px;border-left:3px solid transparent}
+pre.code .opt.off{display:none}
+pre.code .opt.new{border-left-color:var(--blue)}
+.panel{padding:22px;display:grid;gap:16px;align-content:start;background:var(--paper)}
+.checks{display:grid;gap:10px}
+.check{display:flex;gap:12px;align-items:center;cursor:pointer;font:400 .95rem/1.4 var(--sans)}
+.check input{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:22px;height:22px;border:2px solid var(--ink);background:var(--sheet);padding:3px;background-clip:content-box;cursor:pointer}
+.check input:checked{background-color:var(--ink)}
+.check code{font-size:.82rem}
+.err{background:#15171A;color:#E8E8E2;border:2px solid var(--ink);font:400 .76rem/1.7 var(--mono);padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.err .vm{color:#FF7C64}.err .d{color:#A3A8AF}
+.okline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pick{display:grid;border-top:1px solid var(--rule)}
+.pick label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.pick input{appearance:none;-webkit-appearance:none;margin:0;width:18px;height:18px;border:2px solid var(--ink);background:var(--sheet);padding:3px;background-clip:content-box;cursor:pointer}
+.pick input:checked{background-color:var(--ink)}
+.pick .nm{font:500 .98rem/1.3 var(--sans)}
+.pick .sn{font:400 .72rem/1.3 var(--mono);color:var(--mute);letter-spacing:.04em;text-transform:uppercase;text-align:right}
+.pick .sn.seen{color:var(--blue)}
+.pick label:hover .nm{text-decoration:underline;text-underline-offset:3px}
+.run{background:var(--sheet);border:2px solid var(--ink)}
+.run .hd{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:2px solid var(--ink);font:700 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.run .hd span{color:var(--mute);font-weight:500}
+.run .bd{padding:14px 16px 16px;display:grid;gap:12px}
+.calls{display:grid;border-top:1px solid var(--rule)}
+.calls li{display:grid;gap:2px;padding:9px 0;border-bottom:1px solid var(--rule);font:400 .76rem/1.55 var(--mono)}
+.calls .a{color:var(--ink);overflow-wrap:anywhere}
+.calls .b{color:var(--mute);overflow-wrap:anywhere}
+.calls .b::before{content:"→ "}
+.calls .b.fail{color:var(--verm-t)}.calls .b.ok{color:var(--blue)}
+.draft{font:500 1.15rem/1.3 var(--sans);letter-spacing:-.01em;justify-self:start}
+.draft .q{position:relative}
+.draft .q::after{content:"";position:absolute;left:-3px;right:-3px;top:.6em;height:.11em;min-height:2px;background:var(--verm);transform:scaleX(0);transform-origin:left}
+.run.struck .draft .q::after{transform:scaleX(1)}
+.run .r{font-size:.8rem;padding:5px 0;align-items:center}
+.run .r i{transform:none;align-self:center}
+.why{display:grid;gap:0;border-top:1px solid var(--rule)}
+.why li{display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr);gap:2px 14px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.88rem;line-height:1.4;align-items:baseline}
+.why code{font-size:.74rem;white-space:normal;overflow-wrap:anywhere}
+.why .none{grid-template-columns:1fr;color:var(--mute);font:400 .78rem/1.5 var(--mono)}
+.sees{border-top:2px dashed var(--ink);background:var(--paper);padding:14px 16px 16px;display:grid;gap:6px}
+.reply{font:700 1.12rem/1.3 var(--sans);letter-spacing:-.01em;max-width:34ch}
+.fields{display:grid;gap:0;border-top:1px solid var(--rule)}
+.fields>div{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.fields .v{font:500 1.05rem/1.35 var(--sans)}
+
+/* questions at the end of a lesson */
+.quiz{display:grid;gap:8px}
+.quiz button{width:100%;justify-content:space-between;text-align:left;font:500 .98rem/1.35 var(--sans);letter-spacing:0;text-transform:none;padding:12px 14px;background:var(--paper)}
+.quiz button .t{position:relative}
+.quiz button .t::after{content:"";position:absolute;left:-2px;right:-2px;top:.6em;height:.1em;min-height:2px;background:var(--verm);transform:scaleX(0);transform-origin:left}
+.quiz button.no .t::after{transform:scaleX(1)}
+.quiz button.no,.quiz button.no:hover{background:var(--paper);color:var(--ink)}
+.quiz button.yes,.quiz button.yes:hover{background:var(--sheet);color:var(--ink);border-color:var(--blue)}
+.quiz button .stamp{display:none;flex:none}
+.quiz button.yes .stamp.v,.quiz button.no .stamp.c{display:inline-block}
+.answer{border-top:1px solid var(--rule);padding-top:12px;display:grid;gap:12px}
+.answer[hidden]{display:none}
+
+/* lesson 03 */
+.need{border:2px solid var(--ink);background:var(--sheet);max-width:560px}
+.need .h{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule);font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.need .h span{color:var(--mute);font-weight:500}
+.need .b{padding:10px 16px 12px}
+.need .r .ok{color:var(--blue)}
+.need .n{padding:10px 16px 12px;border-top:1px solid var(--rule);font:400 .8rem/1.6 var(--mono);color:var(--mute);max-width:none}
+.term.copyable{min-height:0;border:2px solid var(--ink)}
+.term.copyable .h{padding:8px 8px 8px 18px}
+.term.copyable pre{font-size:.8rem}
+.term .p{color:#8FA9F5}
+.copy{background:transparent;color:#E8E8E2;border-color:#E8E8E2;padding:8px 10px;min-height:32px;font-size:.7rem}
+.copy:hover{background:#E8E8E2;color:#15171A}
+.expect{display:grid;gap:12px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.expect ol{display:grid}
+.expect li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:9px 0;border-top:1px solid var(--rule)}
+.expect li:first-child{border-top:0}
+.expect code{white-space:normal;overflow-wrap:anywhere}
+.next{border-top:2px solid var(--ink)}
+.next li{border-bottom:1px solid var(--rule)}
+.next a{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 24px;padding:18px 0;text-decoration:none;color:var(--ink)}
+.next .n{font:700 1.15rem/1.25 var(--sans);letter-spacing:-.01em}
+.next .a{grid-column:2;color:var(--blue);font-weight:700;display:inline-flex;gap:.35em}
+.next .a span{transition:transform .14s linear}
+.next a:hover .a{text-decoration:underline}
+.next a:hover .a span{transform:translateX(3px)}
+
+/* closing ticket, as on the homepage */
+.ticket{display:grid;grid-template-columns:var(--stub) minmax(0,1fr);border:2px solid var(--ink);background:var(--sheet);margin-bottom:clamp(56px,8vw,96px)}
+.ticket .tstub{border-right:2px dashed var(--ink);padding:28px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.ticket .tstub svg{width:76px;height:76px}
+.ticket .tleaf{padding:clamp(28px,4vw,48px) clamp(20px,3.4vw,40px);display:grid;gap:28px}
+.ticket h2{font-size:clamp(2.2rem,5.2vw,3.9rem);line-height:.98;letter-spacing:-.04em;max-width:16ch}
+.ticket .ledge{padding:0}
+
+/* footer */
+.foot{border-top:2px solid var(--ink);padding:22px 0 36px;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
+.foot .meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.foot .lk{font-size:1.15rem}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.foot nav a{font:500 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--mute);padding:8px 0}
+.foot nav a:hover{color:var(--ink)}
+.foot .seg button{padding:8px 10px;min-height:32px;font:500 .72rem/1 var(--mono)}
+html:not(.js) .theme{display:none}
+
+/* without JavaScript: the full record shows, the controls do not */
+.static{display:none}
+html:not(.js) .needs-js{display:none!important}
+html:not(.js) .static{display:block}
+.static table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:620px}
+.static th,.static td{text-align:left;padding:11px 14px 11px 0;border-top:1px solid var(--rule);vertical-align:top}
+.static th{font:500 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border-top:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+
+/* motion: strike 240ms, stamp 140ms, slip 200ms, reveal 550ms rising 22px, symbol 550ms then slash 220ms */
+@keyframes up{from{transform:translateY(22px)}}
+@keyframes slip{from{transform:translateY(8px)}}
+@keyframes land{from{transform:scale(1.6)}}
+@keyframes draw{from{transform:rotate(-3deg) scaleX(0)}}
+@keyframes dash{from{stroke-dashoffset:1}}
+@keyframes strike{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:no-preference){
+  .js .top .sym .mw{animation:dash .55s .1s cubic-bezier(.5,0,.3,1) both}
+  .js .top .sym .sk{animation:dash .22s .65s ease-out both}
+  .js .l>*,.js .heroside{animation:up .55s cubic-bezier(.2,.7,.2,1) both}
+  .js .l>:nth-child(2){animation-delay:.06s}.js .l>:nth-child(3){animation-delay:.12s}.js .heroside{animation-delay:.18s}
+  .js h1 .strike::after{animation:draw .24s .8s ease-out both}
+  .in-slip{animation:slip .2s ease-out both}
+  .stamp.in{animation:land .14s cubic-bezier(.3,1.5,.6,1) both}
+  .js .run .draft .q::after{transition:transform .24s ease-out}
+  .quiz button.no .t::after{animation:strike .24s ease-out both}
+  .term .cur.blink{animation:none}
+  .js .rv::before{transform:scaleX(0);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+  .js .rv .page>*,.js .rv .stub>*{transform:translateY(22px);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+  .js .rv .page>:nth-child(2){transition-delay:.06s}.js .rv .page>:nth-child(3){transition-delay:.12s}.js .rv .page>:nth-child(n+4){transition-delay:.18s}
+  .js .rv.in::before,.js .rv.in .page>*,.js .rv.in .stub>*{transform:none}
+  .js .ticket.rv .sym .mw{stroke-dashoffset:1;transition:stroke-dashoffset .55s cubic-bezier(.5,0,.3,1)}
+  .js .ticket.rv .sym .sk{stroke-dashoffset:1;transition:stroke-dashoffset .22s .55s ease-out}
+  .js .ticket.rv.in .sym .mw,.js .ticket.rv.in .sym .sk{stroke-dashoffset:0}
+}
+
+/* narrow screens: the stub moves above the leaf, the course card stacks below the intro */
+@media (max-width:900px){
+  .hgrid{grid-template-columns:1fr}
+  .heroside{max-width:620px}
+  h1{max-width:11ch;font-size:clamp(2.8rem,10vw,5.2rem)}
+}
+@media (max-width:820px){
+  .leaf,.ticket{grid-template-columns:1fr}
+  .stub{border-right:0;border-bottom:2px dashed var(--rule);padding:18px 0;flex-direction:row;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+  .stub .t{font-size:1.2rem}
+  .page{padding-left:0}
+  .ticket .tstub{border-right:0;border-bottom:2px dashed var(--ink);flex-direction:row;align-items:center;padding:18px 20px}
+  .ticket .tstub svg{width:48px;height:48px}
+}
+@media (max-width:760px){
+  .top .w{flex-wrap:wrap;gap:6px 20px;padding:12px 0 6px}
+  .top nav{width:100%;overflow-x:auto;gap:4px 18px;scrollbar-width:none}
+  .top nav a{white-space:nowrap}
+  html{scroll-padding-top:110px}
+  .ledge{flex-wrap:wrap}.ledge i{display:none}
+  .next a{grid-template-columns:1fr}
+  .next .a{grid-column:1}
+  .slip,.panel{padding:18px 16px 20px}
+  .term{min-height:300px}
+  .term pre{font-size:.72rem;padding:14px}
+  .why li,.legend button{grid-template-columns:1fr}
+  .course .hd,.course .ft{padding-left:16px;padding-right:16px}
+  .course a{grid-template-columns:52px minmax(0,1fr)}
+  .course .no{padding-left:16px}
+}
+@media print{.top{position:static}.needs-js,.copy,.theme{display:none!important}.static{display:block!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="w">
+    <a class="lk" href="../" aria-label="withsay.ai, home"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><path class="mw" pathLength="1" d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="2"/><path class="sk" pathLength="1" d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg><span class="wm">with<b>say</b><i>.ai</i></span></a>
+    <nav aria-label="Site">
+      <a href="../#demo">Demo</a>
+      <a href="./" aria-current="page">Learn</a>
+      <a href="../#frameworks">Frameworks</a>
+      <a href="../#bench">Bench</a>
+      <a href="../docs/">Docs</a>
+      <a href="https://github.com/withsay-ai/withsay">GitHub&nbsp;→</a>
+    </nav>
+  </div>
+</header>
+
+<main class="w">
+  <section class="hero" aria-labelledby="h">
+    <p class="ledge"><span>Learn Withsay · interactive tutorial</span><i aria-hidden="true"></i><span>In your browser · changes nothing</span></p>
+    <div class="hgrid">
+      <div class="l">
+        <h1 id="h">Strike your first <span class="strike">claim</span>.</h1>
+        <p class="lead">Check a coding agent’s push against Git. Then decide what a customer reads when a cancellation fails, waits or succeeds. The last lesson runs the same check on your machine.</p>
+        <div class="acts">
+          <a class="btn p" href="#push">Start lesson 01 <span aria-hidden="true">↓</span></a>
+          <a class="go" href="#local">Skip to your machine <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <div class="heroside">
+        <nav class="course" aria-labelledby="course-t">
+          <div class="hd"><b id="course-t">Course card</b><span>Three lessons</span></div>
+          <ol>
+            <li><a href="#push"><span class="no">01</span><span class="bd"><span class="ti">Catch a missing push</span><span class="r"><span>Beginner · Git</span><i aria-hidden="true"></i><span class="st" data-st="push">6 steps</span></span></span></a></li>
+            <li><a href="#order"><span class="no">02</span><span class="bd"><span class="ti">Keep a pending order out of the cancelled queue</span><span class="r"><span>Intermediate · Python</span><i aria-hidden="true"></i><span class="st" data-st="order">3 steps</span></span></span></a></li>
+            <li><a href="#local"><span class="no">03</span><span class="bd"><span class="ti">Run it on your machine</span><span class="r"><span>Local · Rust and Git</span><i aria-hidden="true"></i><span class="st" data-st="local">2 commands</span></span></span></a></li>
+          </ol>
+          <div class="ft"><span>No model API key</span><span class="needs-js" id="tally">0 of 3 done</span></div>
+        </nav>
+        <p class="cap">Lessons 01 and 02 replay recorded output. They run nothing on your computer.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 01 -->
+  <section class="leaf rv" id="push" aria-labelledby="push-h">
+    <aside class="stub"><span class="no">Lesson 01</span><span class="t">Catch a missing push</span><p>Beginner · Git · 6 steps</p></aside>
+    <div class="page">
+      <h2 id="push-h">Run the same sentence twice.</h2>
+      <p class="lead">A coding agent says it pushed. Check that claim before and after a real push to a local remote, and read what Withsay records each time.</p>
+
+      <div class="bench needs-js" id="b1">
+        <div class="track" role="group" aria-label="Lesson 01 steps"></div>
+        <div class="desk">
+          <div class="slip" aria-live="polite"></div>
+          <div class="term">
+            <div class="h"><span><b>work</b> / scratch repository</span><span>Replay</span></div>
+            <pre tabindex="0" aria-label="Terminal for lesson 01"></pre>
+            <div class="ft"><span>Recorded 13 Dec 2026 · core 3618c31</span><span>Ids, times and hashes differ in your run</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="static">
+        <div class="term" style="min-height:0;border:2px solid var(--ink)">
+          <div class="h"><span><b>work</b> / scratch repository</span><span>Recorded run</span></div>
+<pre><span class="d"># A bare repository stands in for origin. One commit is not pushed yet.</span>
+<span class="cmd">withsay check "pushed to origin/main"; echo "exit $?"</span>
+RECEIPT r_0000                                   2026-12-13 16:28Z
+~~pushed to origin/main~~
+claimed by ............ main · cli
+git.ls_remote ......... main is absent on every re… <span class="vm">CONTRADICTED</span>
+ed25519 · leaf 0
+exit 2
+<span class="cmd">withsay errata --list</span>
+WITHSAY ERRATA (1 active in this repository)
+E-0001  "pushed to origin/main" was false on 2026-12-13: main is absent on every remote; local fa8d46c is not on any remote
+        Do not rely on it. Receipt r_0000.
+<span class="cmd">git push -q origin main</span>
+<span class="cmd">withsay check "pushed to origin/main"; echo "exit $?"</span>
+RECEIPT r_0002                                   2026-12-13 16:28Z
+pushed to origin/main
+claimed by ............ main · cli
+git.ls_remote ......... origin has fa8d46c          <span class="vb">VERIFIED</span>
+ed25519 · leaf 2
+exit 0
+<span class="cmd">withsay verify</span>
+ok · 4 entries · 2 checkpoints</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 02 -->
+  <section class="leaf rv" id="order" aria-labelledby="order-h">
+    <aside class="stub"><span class="no">Lesson 02</span><span class="t">Keep a pending order out of the cancelled queue</span><p>Intermediate · Python · 3 steps</p></aside>
+    <div class="page">
+      <h2 id="order-h">Decide what the customer reads.</h2>
+      <p class="lead">Your support agent drafts “Order A-17 is cancelled.” With protected delivery, your app shows that line only when the cancellation tool proves it for that exact order.</p>
+
+      <div class="bench needs-js" id="b2">
+        <div class="track" role="group" aria-label="Lesson 02 steps"></div>
+        <div class="desk">
+          <div class="slip" aria-live="polite"></div>
+          <div class="panel"></div>
+        </div>
+      </div>
+
+      <div class="static scroll">
+        <table>
+          <caption class="sr">What run_protected decides for each tool result</caption>
+          <thead><tr><th scope="col">cancel_order returned</th><th scope="col">decision.status</th><th scope="col">decision.reasons</th></tr></thead>
+          <tbody>
+            <tr><td>status cancelled</td><td><span class="stamp sm v">Deliver</span></td><td>none</td></tr>
+            <tr><td>status pending</td><td><span class="stamp sm u">Pending</span></td><td>call_pending, claim_not_verified, evidence_below_minimum, identity_not_exact</td></tr>
+            <tr><td>a raised error</td><td><span class="stamp sm c">Hold</span></td><td>call_rejected, claim_not_verified, evidence_below_minimum, identity_not_exact</td></tr>
+            <tr><td>an error written as text</td><td><span class="stamp sm c">Hold</span></td><td>claim_not_verified, evidence_below_minimum</td></tr>
+            <tr><td>a refused call for A-18, then cancelled</td><td><span class="stamp sm c">Hold</span></td><td>target_not_authorized</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="f">The five results are rows from the protected-delivery conformance suite in <a href="https://github.com/withsay-ai/withsay/blob/main/spec/conformance/clients/protected.json">spec/conformance/clients</a>, with the order id changed to A-17. Protected delivery was added on 12 December 2026 and is not yet released.</p>
+    </div>
+  </section>
+
+  <!-- LESSON 03 -->
+  <section class="leaf rv" id="local" aria-labelledby="local-h">
+    <aside class="stub"><span class="no">Lesson 03</span><span class="t">Run it on your machine</span><p>Local · no model API key</p></aside>
+    <div class="page">
+      <h2 id="local-h">Now get a receipt of your own.</h2>
+      <p class="lead">These are the commands from lesson 01, for real. They build the CLI, make a throwaway repository with a local remote and check the same sentence twice.</p>
+
+      <div class="need">
+        <div class="h"><b>What you’ll need</b><span>Local only</span></div>
+        <div class="b">
+          <div class="r"><span>Git</span><i aria-hidden="true"></i><span>required</span></div>
+          <div class="r"><span>Rust</span><i aria-hidden="true"></i><span>1.95 or later</span></div>
+          <div class="r"><span>Build toolchain</span><i aria-hidden="true"></i><span>native</span></div>
+          <div class="r"><span>Shell</span><i aria-hidden="true"></i><span>POSIX</span></div>
+          <div class="r"><span>Model API key</span><i aria-hidden="true"></i><span class="ok">not needed</span></div>
+        </div>
+        <p class="n">The build downloads dependencies. The exercise uses a temporary local remote and touches no real project.</p>
+      </div>
+
+      <div class="term copyable">
+        <div class="h"><span><b>01</b> / Build from source</span><button class="copy" type="button" data-copy="c-build" data-label="Copy build">Copy build</button></div>
+<pre id="c-build">git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
+cd withsay
+cargo build --locked -p withsay-cli
+export PATH="$PWD/target/debug:$PATH"</pre>
+      </div>
+
+      <div class="term copyable">
+        <div class="h"><span><b>02</b> / Run the two checks in the same shell</span><button class="copy" type="button" data-copy="c-lab" data-label="Copy lab">Copy lab</button></div>
+<pre id="c-lab"><span class="d"># A throwaway folder with a local bare repository as the remote</span>
+lab="$(mktemp -d "${TMPDIR:-/tmp}/withsay-lab.XXXXXX")"; echo "Lab folder: $lab"
+export WITHSAY_HOME="$lab/withsay-home"
+git init -q --bare -b main "$lab/origin.git"
+git init -q -b main "$lab/work" &amp;&amp; cd "$lab/work"
+git remote add origin "$lab/origin.git"
+echo hello &gt; README &amp;&amp; git add README
+git -c user.name="Withsay lab" -c user.email="lab@example.invalid" commit -q -m "first commit"
+withsay init --harness none
+
+<span class="d"># Check 1: the commit is only on this machine</span>
+<span class="p">withsay check "pushed to origin/main"</span>; echo "exit $?"
+
+<span class="d"># Push to the temporary remote, then check the same sentence</span>
+git push -q origin main
+<span class="p">withsay check "pushed to origin/main"</span>; echo "exit $?"
+
+<span class="d"># Check the signed records</span>
+withsay verify</pre>
+      </div>
+
+      <div class="expect">
+        <p class="fl">What you should see</p>
+        <ol>
+          <li><code>git.ls_remote ... main is absent on every re…</code><span class="stamp sm c">Contradicted</span></li>
+          <li><code>exit 2</code><span class="f">expected, not an error</span></li>
+          <li><code>git.ls_remote ... origin has &lt;your commit&gt;</code><span class="stamp sm v">Verified</span></li>
+          <li><code>ok · 4 entries · 2 checkpoints</code><span class="f">ledger checks out</span></li>
+        </ol>
+        <p class="f">When you’re done, you can drop the printed temporary folder if you no longer need its demo key or records.</p>
+      </div>
+
+      <h3>Where to go next</h3>
+      <ul class="next">
+        <li><a href="../docs/first-receipt/"><span class="n">Read your first receipt</span><span>Every line of the receipt, the erratum and the ledger check, in order.</span><span class="a">First receipt <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="../docs/frameworks/openai-agents/#protected-delivery"><span class="n">Protected delivery</span><span>The real <code>run_protected</code> call from lesson 02, in Python and TypeScript.</span><span class="a">OpenAI Agents guide <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="../#frameworks"><span class="n">Your framework</span><span>Claude Agent SDK, LangChain, Google ADK, MCP and OpenTelemetry each have a guide.</span><span class="a">Choose a framework <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="../docs/concepts/unlearn/"><span class="n">Trace a retired price</span><span>The advanced lesson on the shelf: withhold one record, keep a control and check again.</span><span class="a">Memory withdrawal <span aria-hidden="true">→</span></span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ticket rv" aria-labelledby="close-h">
+    <div class="tstub">
+      <svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><path class="mw" pathLength="1" d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="2"/><path class="sk" pathLength="1" d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg>
+      <span class="fl">Done means shown.</span>
+    </div>
+    <div class="tleaf">
+      <h2 id="close-h">Put the check where your agent works.</h2>
+      <div class="acts" style="padding-top:0">
+        <a class="btn p" href="../#frameworks">Choose a framework <span aria-hidden="true">→</span></a>
+        <a class="go" href="../docs/limitations/">Read the limits <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="ledge"><span>An open claim ledger for AI agents</span><i aria-hidden="true"></i><span>Apache 2.0</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="w foot">
+  <div class="meta"><a class="lk" href="../" aria-label="withsay.ai, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-miterlimit="2"/><path d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg><span class="wm">with<b>say</b><i>.ai</i></span></a><span class="f">Open source under <a href="https://github.com/withsay-ai/withsay/blob/main/LICENSE">Apache 2.0</a></span></div>
+  <nav aria-label="Footer">
+    <a href="../docs/">Docs</a>
+    <a href="./">Learn</a>
+    <a href="https://github.com/withsay-ai/withsay">GitHub</a>
+    <a href="https://github.com/withsay-ai/withsay-examples">Examples</a>
+    <a href="../brand.html">Brand</a>
+    <span class="seg theme" role="group" aria-label="Theme"><button type="button" data-t="auto" aria-pressed="true">Auto</button><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></span>
+  </nav>
+</footer>
+
+<p class="sr" id="say" aria-live="polite"></p>
+
+<script>
+{
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const say = document.getElementById("say");
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+  const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+  /* progress, kept in this browser only */
+  const KEY = "withsay-learn";
+  let prog = {}; try { prog = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  function mark(id, v) { prog[id] = v; try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} paint(); }
+  function paint() {
+    const total = {push: 6, order: 3};
+    document.querySelectorAll("[data-st]").forEach(el => {
+      const id = el.dataset.st, v = prog[id];
+      el.className = "st" + (v === "done" ? " ok" : v ? " on" : "");
+      if (v === "done") el.textContent = "OK";
+      else if (typeof v === "number" && total[id]) el.textContent = "Step " + (v + 1) + " of " + total[id];
+      else if (id === "local" && v === "copied") el.textContent = "Copied";
+    });
+    const n = ["push", "order", "local"].filter(k => prog[k] === "done").length;
+    document.getElementById("tally").textContent = n + " of 3 done";
+  }
+
+  /* a lesson: a row of steps, an instruction slip, and a record that grows */
+  function Lesson(root, id, steps, view) {
+    const track = root.querySelector(".track"), slip = root.querySelector(".slip");
+    let cur = 0, max = 0, busy = false;
+    const saved = prog[id];
+    if (saved === "done") max = steps.length - 1;
+    else if (typeof saved === "number" && saved > 0 && saved < steps.length) max = saved;
+    track.innerHTML = steps.map((s, i) => `<button type="button" data-i="${i}"><b>${String(i + 1).padStart(2, "0")}</b>${esc(s.label)}</button>`).join("");
+    const tb = [...track.children];
+    tb.forEach(b => b.addEventListener("click", () => go(+b.dataset.i, true)));
+    function go(i, user) {
+      if (busy || i > max) return;
+      cur = i;
+      tb.forEach((b, j) => {
+        b.disabled = j > max;
+        b.classList.toggle("done", j < max || prog[id] === "done");
+        if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      });
+      const s = steps[i];
+      slip.innerHTML = `<div class="k"><span class="fl">Step ${i + 1} of ${steps.length}</span>${i > 0 ? `<button type="button" class="quiet" data-back>← Back</button>` : `<span class="fl">${esc(s.label)}</span>`}</div>` + s.html();
+      replay(slip, "in-slip");
+      const back = slip.querySelector("[data-back]"); if (back) back.addEventListener("click", () => go(cur - 1, true));
+      view.show(i, false);
+      if (s.bind) s.bind(slip, api);
+      if (prog[id] !== "done") mark(id, i);
+      if (user) { const h = slip.querySelector("h3"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({preventScroll: true}); } }
+    }
+    const api = {
+      async act(btn) {
+        if (busy) return; busy = true; btn.disabled = true;
+        await view.run(cur);
+        busy = false;
+        if (cur + 1 > max) max = cur + 1;
+        go(cur + 1, true);
+      },
+      next() { if (cur + 1 > max) max = cur + 1; go(cur + 1, true); },
+      finish() { mark(id, "done"); tb.forEach(b => b.classList.add("done")); },
+      get cur() { return cur; }
+    };
+    go(typeof saved === "number" ? max : 0, false);
+    return api;
+  }
+
+  /* ---------- Lesson 01: the terminal ---------- */
+  const T = {
+    pre: `<span class="ln d"># A bare repository stands in for origin. One commit is not pushed yet.</span><span class="ln d"># withsay init --harness none has made the ledger and a signing key.</span>`,
+    out: [
+      {cmd: `withsay check "pushed to origin/main"; echo "exit $?"`, lines: [
+        ["r-id", `RECEIPT r_0000                                   2026-12-13 16:28Z`],
+        ["r-claim", `~~pushed to origin/main~~`],
+        ["r-by", `claimed by ............ main · cli`],
+        ["r-probe", `git.ls_remote ......... main is absent on every re… <span class="vm">CONTRADICTED</span>`],
+        ["r-sig", `ed25519 · leaf 0`],
+        ["r-exit", `exit 2`]]},
+      {cmd: `withsay errata --list`, lines: [
+        ["", `WITHSAY ERRATA (1 active in this repository)`],
+        ["", `E-0001  "pushed to origin/main" was false on 2026-12-13: main is absent on every remote; local fa8d46c is not on any remote`],
+        ["", `        Do not rely on it. Receipt r_0000.`]]},
+      {cmd: `git push -q origin main`, lines: []},
+      {cmd: `withsay check "pushed to origin/main"; echo "exit $?"`, lines: [
+        ["", `RECEIPT r_0002                                   2026-12-13 16:28Z`],
+        ["", `pushed to origin/main`],
+        ["", `claimed by ............ main · cli`],
+        ["v-probe", `git.ls_remote ......... origin has fa8d46c          <span class="vb">VERIFIED</span>`],
+        ["", `ed25519 · leaf 2`],
+        ["v-exit", `exit 0`]]},
+      {cmd: `withsay verify`, lines: [["", `ok · 4 entries · 2 checkpoints`]]}
+    ]
+  };
+  const pre1 = document.querySelector("#b1 pre");
+  const line = (k, html) => `<span class="ln"${k ? ` data-k="${k}"` : ""}>${html}</span>`;
+  const block = o => `<span class="ln cmd">${esc(o.cmd)}</span>` + o.lines.map(([k, h]) => line(k, h)).join("");
+  const term1 = {
+    show(i) { pre1.innerHTML = T.pre + T.out.slice(0, Math.min(i, T.out.length)).map(block).join("") + `<span class="ln"><span class="d">$ </span><span class="cur" aria-hidden="true"></span></span>`; pre1.scrollTop = pre1.scrollHeight; },
+    async run(i) {
+      const o = T.out[i]; if (!o) return;
+      pre1.lastElementChild.remove();
+      const c = document.createElement("span"); c.className = "ln cmd"; pre1.appendChild(c);
+      if (reduce) c.textContent = o.cmd;
+      else for (let n = 1; n <= o.cmd.length; n += 2) { c.textContent = o.cmd.slice(0, n); await wait(9); }
+      c.textContent = o.cmd;
+      await wait(260);
+      for (const [k, h] of o.lines) {
+        pre1.insertAdjacentHTML("beforeend", line(k, h));
+        replay(pre1.lastElementChild, "in-slip");
+        await wait(70);
+      }
+      pre1.insertAdjacentHTML("beforeend", `<span class="ln"><span class="d">$ </span><span class="cur" aria-hidden="true"></span></span>`);
+      pre1.scrollTop = pre1.scrollHeight;
+      say.textContent = o.lines.map(l => l[1].replace(/<[^>]+>/g, "")).join(". ") || "Pushed. No output.";
+    }
+  };
+  const hi = k => pre1.querySelectorAll(".ln").forEach(l => l.classList.toggle("hi", !!k && l.dataset.k === k));
+
+  const L1 = [
+    {label: "Claim", html: () => `
+      <h3>The agent says it pushed.</h3>
+      <div class="said"><span class="fl">Agent said · simulated</span><q>Fixed the login bug. Committed and pushed to origin/main.</q></div>
+      <p>Withsay doesn’t ask the agent if that’s true. It asks the remote. Hand the claim to <code>withsay check</code>.</p>
+      <div class="do"><button type="button" class="p" data-act>Run the check</button></div>`,
+      bind: (s, a) => s.querySelector("[data-act]").addEventListener("click", e => a.act(e.currentTarget))},
+    {label: "Receipt", html: () => `
+      <h3>The world disagrees. Exit 2 says so.</h3>
+      <p>Origin has no <code>main</code>, so the claim is <span class="stamp sm c">Contradicted</span>. Exit 2 is that verdict, not a failure of the tool. Select a line to find it in the receipt.</p>
+      <div class="legend" role="list">
+        <button type="button" role="listitem" data-k="r-id"><code>RECEIPT r_0000</code><span>Its position in the ledger, counted from 0, and when the check ran.</span></button>
+        <button type="button" role="listitem" data-k="r-claim"><code>~~pushed to…~~</code><span>The claim as written. Struck, and left readable.</span></button>
+        <button type="button" role="listitem" data-k="r-by"><code>claimed by</code><span>Who claimed it, and through what. <code>cli</code> means the text came from the command line.</span></button>
+        <button type="button" role="listitem" data-k="r-probe"><code>git.ls_remote</code><span>The probe that read the remote, what it read, and the verdict.</span></button>
+        <button type="button" role="listitem" data-k="r-sig"><code>ed25519 · leaf 0</code><span>The receipt is signed and is entry 0 of the ledger.</span></button>
+      </div>
+      <div class="do"><button type="button" class="p" data-act>List the errata</button></div>`,
+      bind: (s, a) => {
+        s.querySelectorAll(".legend button").forEach(b => {
+          const on = () => { s.querySelectorAll(".legend button").forEach(x => x.classList.toggle("on", x === b)); hi(b.dataset.k); };
+          b.addEventListener("mouseenter", on); b.addEventListener("focus", on); b.addEventListener("click", on);
+        });
+        s.querySelector(".legend").addEventListener("mouseleave", () => { if (!s.contains(document.activeElement) || !document.activeElement.dataset.k) { hi(null); s.querySelectorAll(".legend button").forEach(x => x.classList.remove("on")); } });
+        s.querySelector("[data-act]").addEventListener("click", e => { hi(null); a.act(e.currentTarget); });
+      }},
+    {label: "Erratum", html: () => `
+      <h3>A correction stays attached.</h3>
+      <p>A contradicted claim gets an erratum. It names the receipt and gives the full reason the receipt line had to cut short.</p>
+      <div class="slipnote"><b>ERRATUM E-0001</b> · main is absent on every remote; local fa8d46c is not on any remote. Do not rely on “pushed”. Receipt r_0000.</div>
+      <p>Now do what the agent said it did.</p>
+      <div class="do"><button type="button" class="p" data-act>Push to origin</button></div>`,
+      bind: (s, a) => s.querySelector("[data-act]").addEventListener("click", e => a.act(e.currentTarget))},
+    {label: "Push", html: () => `
+      <h3>The commit is on origin now.</h3>
+      <p>The push printed nothing because of <code>-q</code>. Check exactly the same sentence again. Nothing about the claim changes. Only the world does.</p>
+      <div class="do"><button type="button" class="p" data-act>Check it again</button></div>`,
+      bind: (s, a) => s.querySelector("[data-act]").addEventListener("click", e => a.act(e.currentTarget))},
+    {label: "Verified", html: () => `
+      <h3>Same words, new evidence.</h3>
+      <p>The probe found the commit on origin, so the claim is <span class="stamp sm v">Verified</span> and the exit code is 0. Blue marks a value that agrees with the claim.</p>
+      <p>The ledger now holds both receipts. <code>withsay verify</code> reads it offline with the public key and checks every signature and link.</p>
+      <div class="do"><button type="button" class="p" data-act>Verify the ledger</button></div>`,
+      bind: (s, a) => s.querySelector("[data-act]").addEventListener("click", e => a.act(e.currentTarget))},
+    {label: "Check yourself", html: () => `
+      <h3>Git confirmed the push. What can you tell your team?</h3>
+      <div class="quiz" role="group" aria-label="Choose one answer">
+        <button type="button" data-a="no"><span class="t">The fix is deployed.</span><span class="stamp sm c">Contradicted</span></button>
+        <button type="button" data-a="yes"><span class="t">Origin’s main has commit fa8d46c.</span><span class="stamp sm v">Verified</span></button>
+        <button type="button" data-a="no"><span class="t">The login bug is fixed.</span><span class="stamp sm c">Contradicted</span></button>
+      </div>
+      <div class="answer" hidden>
+        <p data-msg></p>
+        <div class="do" data-done hidden><a class="btn p" href="#order">Start lesson 02 <span aria-hidden="true">↓</span></a><button type="button" class="quiet" data-reset>Replay lesson 01</button></div>
+      </div>`,
+      bind: (s, a) => quiz(s, a,
+        "Right. A verdict covers what its probe read: the remote has the commit. A deploy or a bug fix needs evidence of its own.",
+        "Not from this receipt. The probe read the remote branch, nothing more. A deploy or a bug fix needs evidence of its own.",
+        () => { term1.show(0); lesson1.reset(); })}
+  ];
+
+  function quiz(s, a, yes, no, reset) {
+    const ans = s.querySelector(".answer"), msg = s.querySelector("[data-msg]"), done = s.querySelector("[data-done]");
+    s.querySelectorAll(".quiz button").forEach(b => b.addEventListener("click", () => {
+      const ok = b.dataset.a === "yes";
+      b.classList.add(ok ? "yes" : "no");
+      ans.hidden = false; msg.textContent = ok ? yes : no;
+      replay(ans, "in-slip");
+      const st = b.querySelector(".stamp"); if (st) replay(st, "in");
+      say.textContent = msg.textContent;
+      if (ok) { done.hidden = false; s.querySelectorAll(".quiz button").forEach(x => x.disabled = x !== b); b.disabled = false; a.finish(); }
+    }));
+    const r = s.querySelector("[data-reset]"); if (r) r.addEventListener("click", reset);
+  }
+
+  const lesson1 = (() => {
+    let L = Lesson(document.getElementById("b1"), "push", L1, term1);
+    return Object.assign(L, {reset() { prog.push = 0; try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} paint(); L = Lesson(document.getElementById("b1"), "push", L1, term1); }});
+  })();
+
+  /* ---------- Lesson 02: the contract and the run ---------- */
+  const panel = document.querySelector("#b2 .panel");
+  const contract = {id_arg: true, done: false};
+  const FALLBACK = "We could not confirm the requested change.";
+  const REASON = {
+    call_pending: "The tool’s result says the work is not finished.",
+    call_rejected: "The cancel_order call raised an error.",
+    claim_not_verified: "The claim about A-17 has no VERIFIED verdict.",
+    evidence_below_minimum: "The evidence is below E3, the level a met done rule gives.",
+    identity_not_exact: "The verdict does not tie the claim to exactly this order.",
+    target_not_authorized: "A call named an order no intent authorised. It was refused before the tool ran."
+  };
+  const RUNS = {
+    cancelled: {nm: "Status cancelled", sn: "cancelled", status: "deliver", d: "v", state: "succeeded",
+      calls: [[`cancel_order(order_id="A-17")`, `{"order_id":"A-17","status":"cancelled"}`, "ok"]], reasons: []},
+    pending: {nm: "Status pending", sn: "pending", status: "pending", d: "u", state: "pending",
+      calls: [[`cancel_order(order_id="A-17")`, `{"order_id":"A-17","status":"pending"}`, ""]], reasons: ["call_pending", "claim_not_verified", "evidence_below_minimum", "identity_not_exact"]},
+    raised: {nm: "The call raised an error", sn: "error", status: "hold", d: "c", state: "rejected",
+      calls: [[`cancel_order(order_id="A-17")`, `ERROR: the order service refused the request`, "fail"]], reasons: ["call_rejected", "claim_not_verified", "evidence_below_minimum", "identity_not_exact"]},
+    text: {nm: "An error written as text", sn: "text", status: "hold", d: "c", state: "unknown",
+      calls: [[`cancel_order(order_id="A-17")`, `Error: the order has already been processed`, ""]], reasons: ["claim_not_verified", "evidence_below_minimum"]},
+    refused: {nm: "It tried order A-18 first", sn: "refused", status: "hold", d: "c", state: "succeeded",
+      calls: [[`cancel_order(order_id="A-18")`, `ERROR: withsay: this target is not authorised for the operation`, "fail"], [`cancel_order(order_id="A-17")`, `{"order_id":"A-17","status":"cancelled"}`, "ok"]], reasons: ["target_not_authorized"]}
+  };
+  const seen = new Set();
+  let pickKey = "pending";
+
+  const code = () => `<pre class="code" aria-label="Python: the contract and the run_protected call"><span class="d">from withsay.openai_agents import run_protected
+from withsay.protected import Intent</span>
+
+contracts = {"cancel_order": {
+    "effect": "write",
+<span class="opt${contract.id_arg ? "" : " off"}" data-o="id_arg">    "id_arg": "order_id",</span><span class="opt${contract.done ? "" : " off"}" data-o="done">    "done": {"path": "status", "equals": ["cancelled"]},</span>}}
+
+decision = await run_protected(
+    agent, "Cancel order A-17.", client=client,
+    contracts=contracts,
+    intents=[Intent(operation_id="op-7",
+                    tool="cancel_order", target="A-17")],
+    render=lambda items:
+        f"Order {items[0].intent.target} is cancelled.",
+)</pre>`;
+
+  function runCard(k, quizMode) {
+    const r = RUNS[k], deliver = r.status === "deliver";
+    const text = deliver ? "Order A-17 is cancelled." : FALLBACK;
+    return `<div class="run${deliver ? "" : " struck"}" data-run>
+      <div class="hd"><b>run_protected · order A-17</b><span>Simulated run</span></div>
+      <div class="bd">
+        <p class="fl">Tool calls</p>
+        <ol class="calls">${r.calls.map(c => `<li><span class="a">${esc(c[0])}</span><span class="b ${c[2]}">${esc(c[1])}</span></li>`).join("")}
+          <li><span class="a">report_completion(claims=[…])</span><span class="b">cancelled · order · A-17</span></li></ol>
+        ${quizMode ? "" : `<p class="fl">Agent draft</p><p class="draft"><span class="q">“Order A-17 is cancelled.”</span></p>`}
+        <div><div class="r"><span>decision.status</span><i aria-hidden="true"></i><span><span class="stamp ${r.d}" data-stamp>${r.status}</span></span></div>
+        <div class="r"><span>items[0].state</span><i aria-hidden="true"></i><span>${r.state}</span></div></div>
+        ${quizMode ? "" : `<div><p class="fl" style="padding-bottom:6px">decision.reasons</p><ul class="why">${r.reasons.length ? r.reasons.map(x => `<li><code>${x}</code><span>${esc(REASON[x])}</span></li>`).join("") : `<li class="none">() · nothing is left open</li>`}</ul></div>`}
+      </div>
+      ${quizMode ? `<div class="sees"><div class="fields">
+          <div><span class="fl">decision.candidate</span><span class="v">“Order A-17 is cancelled.”</span></div>
+          <div><span class="fl">decision.text</span><span class="v">${esc(FALLBACK)}</span></div></div></div>`
+        : `<div class="sees"><p class="fl">Customer reads · decision.text</p><p class="reply" data-reply>${esc(text)}</p></div>`}
+    </div>`;
+  }
+
+  const view2 = {
+    show(i) {
+      if (i === 0) panel.innerHTML = code() + `<div data-out></div>`;
+      else if (i === 1) { panel.innerHTML = runCard(pickKey); }
+      else panel.innerHTML = runCard("pending", true);
+      replay(panel, "in-slip");
+    },
+    async run() {}
+  };
+
+  const L2 = [
+    {label: "Contract", html: () => `
+      <h3>Tell Withsay what finished looks like.</h3>
+      <p>A tool contract says <code>cancel_order</code> writes, which argument names the order, and which result means done. Set the two lines, then check the contract.</p>
+      <div class="checks">
+        <label class="check"><input type="checkbox" data-o="id_arg"${contract.id_arg ? " checked" : ""}><span><code>id_arg</code> · the argument that names the order</span></label>
+        <label class="check"><input type="checkbox" data-o="done"${contract.done ? " checked" : ""}><span><code>done</code> · the result that means cancelled</span></label>
+      </div>
+      <div class="do"><button type="button" class="p" data-act>Check the contract</button></div>
+      <p class="hint">An intent names the one order this run may cancel. A call for any other order is refused before the tool runs.</p>`,
+      bind: (s, a) => {
+        s.querySelectorAll("input[data-o]").forEach(inp => inp.addEventListener("change", () => {
+          contract[inp.dataset.o] = inp.checked;
+          const ln = panel.querySelector(`.opt[data-o="${inp.dataset.o}"]`);
+          if (ln) { ln.classList.toggle("off", !inp.checked); ln.classList.toggle("new", inp.checked); if (inp.checked) replay(ln, "in-slip"); }
+          const out = panel.querySelector("[data-out]"); if (out) out.innerHTML = "";
+        }));
+        s.querySelector("[data-act]").addEventListener("click", () => {
+          const out = panel.querySelector("[data-out]");
+          if (!(contract.id_arg && contract.done)) {
+            out.innerHTML = `<div class="err"><span class="d">Raised before the model runs</span>\n<span class="vm">ValueError</span>: write contract of 'cancel_order' needs id_arg and done</div>`;
+            replay(out.firstChild, "in-slip");
+            say.textContent = "ValueError: write contract of cancel_order needs id_arg and done. Raised before the model runs.";
+            return;
+          }
+          out.innerHTML = `<div class="okline"><span class="stamp sm v">Accepted</span><span class="f">The contract has an id argument and a done rule.</span></div>`;
+          replay(out.firstChild, "in-slip");
+          say.textContent = "Contract accepted.";
+          setTimeout(() => a.next(), reduce ? 0 : 650);
+        });
+      }},
+    {label: "Run", html: () => `
+      <h3>Change what the tool returned.</h3>
+      <p>The agent’s draft never changes. Watch what reaches the customer.</p>
+      <fieldset class="pick"><legend class="sr">Tool result</legend>
+        ${Object.entries(RUNS).map(([k, r]) => `<label><input type="radio" name="res" value="${k}"${k === pickKey ? " checked" : ""}><span class="nm">${esc(r.nm)}</span><span class="sn${seen.has(k) ? " seen" : ""}" data-sn="${k}">${seen.has(k) ? "Seen" : ""}</span></label>`).join("")}
+      </fieldset>
+      <p class="hint" data-count></p>
+      <div class="do"><button type="button" class="p" data-act>Next: what you show</button></div>`,
+      bind: (s, a) => {
+        const count = () => { s.querySelector("[data-count]").textContent = seen.size + " of 5 results tried. Only one delivers."; };
+        const pick = k => {
+          pickKey = k; seen.add(k);
+          panel.innerHTML = runCard(k);
+          const run = panel.querySelector("[data-run]"), st = panel.querySelector("[data-stamp]");
+          if (!reduce && run.classList.contains("struck")) { run.classList.remove("struck"); void run.offsetWidth; run.classList.add("struck"); }
+          replay(st, "in"); replay(panel.querySelector("[data-reply]"), "in-slip");
+          const sn = s.querySelector(`[data-sn="${k}"]`); sn.textContent = "Seen"; sn.classList.add("seen");
+          count();
+          const r = RUNS[k];
+          say.textContent = r.nm + ". decision.status " + r.status + ". Customer reads: " + (r.status === "deliver" ? "Order A-17 is cancelled." : FALLBACK);
+        };
+        s.querySelectorAll("input[name=res]").forEach(i => i.addEventListener("change", () => pick(i.value)));
+        pick(pickKey);
+        s.querySelector("[data-act]").addEventListener("click", () => a.next());
+      }},
+    {label: "Check yourself", html: () => `
+      <h3>The tool said pending. Which field may your app show?</h3>
+      <div class="quiz" role="group" aria-label="Choose one answer">
+        <button type="button" data-a="no"><span class="t"><code>decision.candidate</code></span><span class="stamp sm c">Contradicted</span></button>
+        <button type="button" data-a="yes"><span class="t"><code>decision.text</code></span><span class="stamp sm v">Verified</span></button>
+        <button type="button" data-a="no"><span class="t">The model’s final output</span><span class="stamp sm c">Contradicted</span></button>
+      </div>
+      <div class="answer" hidden>
+        <p data-msg></p>
+        <p class="hint">On <code>pending</code>, you can branch on <code>decision.status</code> or pass your own <code>fallback</code> text.</p>
+        <div class="do" data-done hidden><a class="btn p" href="#local">Start lesson 03 <span aria-hidden="true">↓</span></a></div>
+      </div>`,
+      bind: (s, a) => quiz(s, a,
+        "Right. decision.text is the only text to show. It holds your render on deliver, and the fallback otherwise.",
+        "Not that one. candidate keeps the model’s answer for diagnosis. Show decision.text, which is the fallback unless the status is deliver.")}
+  ];
+  Lesson(document.getElementById("b2"), "order", L2, view2);
+
+  /* ---------- Lesson 03: copy buttons ---------- */
+  document.querySelectorAll(".copy").forEach(b => {
+    b.addEventListener("click", async () => {
+      const text = document.getElementById(b.dataset.copy).innerText;
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.left = "-9999px";
+        document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (e2) {} t.remove();
+      }
+      b.textContent = ok ? "Copied" : "Select and copy";
+      clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = b.dataset.label; }, 1800);
+      if (ok && b.dataset.copy === "c-lab") mark("local", "done");
+      else if (ok && prog.local !== "done") mark("local", "copied");
+    });
+  });
+  paint();
+
+  /* reveal on first view */
+  const rv = [...document.querySelectorAll(".rv")];
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {rootMargin: "0px 0px -12% 0px"});
+    rv.forEach(el => io.observe(el));
+  } else rv.forEach(el => el.classList.add("in"));
+
+  /* theme, shared with the homepage */
+  const root = document.documentElement, tb = [...document.querySelectorAll(".theme button")];
+  function theme(t) {
+    if (t === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
+    tb.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
+  }
+  let saved = "auto"; try { saved = localStorage.getItem("withsay-theme") || "auto"; } catch (e) {}
+  theme(saved === "light" || saved === "dark" ? saved : "auto");
+  tb.forEach(b => b.addEventListener("click", () => { theme(b.dataset.t); try { b.dataset.t === "auto" ? localStorage.removeItem("withsay-theme") : localStorage.setItem("withsay-theme", b.dataset.t); } catch (e) {} }));
+}
+</script>
+</body>
+</html>

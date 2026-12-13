@@ -2,6 +2,7 @@
 
 - `index.html`: the homepage. One self-contained page built from the December 2026 website and marketing playbook (sections 05 to 15). It opens on a simulated order cancellation (Failed, Pending, Cancelled) and continues with how it works, the local Git lab (`#start`), the framework picker (`#frameworks`), one memory example, the method-only Withsay Bench section (`#bench`), four questions and a short About.
 - `previous/index.html`: the site before December 13, 2026, unchanged apart from a banner, `noindex`, a canonical link to `/` and its relative links pointing one folder up. The homepage sends the old deep links `#study`, `#receipt`, `#examples` and `#product` there, so inbound links keep working. `#demo` now lands on the new demo; the previous walkthrough is still at `/docs/demo/`.
+- `learn/index.html`: Learn Withsay, the interactive tutorial at `/learn/` (see "The Learn page" below).
 - `share.png`: the 1200 x 630 social preview from the playbook's share image brief.
 - `brand.html`: the brand style guide, copied from `docs/source/brand-style-guide.html` with one bug fix (item 12 below).
 
@@ -13,6 +14,13 @@
 - The Git lab follows `docs/site/content/docs/first-receipt.mdx` with a temporary bare remote. It was run against core a22b4a5 on December 13, 2026: CONTRADICTED with exit 2, VERIFIED with exit 0, then `ok · 4 entries · 2 checkpoints` from `withsay verify`.
 - No analytics. The page loads Libre Franklin and Sometype Mono from Google Fonts, like the previous site.
 - Without JavaScript the demo shows a static three-row comparison in place of the buttons. Theme follows the system; the footer's Auto / Light / Dark control keeps the `withsay-theme` choice from the previous site.
+
+## The Learn page
+
+- Built from the playbook's tutorial shelf ("Learn Withsay"): lesson 01 is the beginner lesson, catch a missing push; lesson 02 is the intermediate lesson, keep a pending order out of the cancelled queue; lesson 03 is the local lab from the homepage. The advanced lesson (trace a retired price) is a link to the memory withdrawal docs until it runs against a pinned build.
+- Lessons 01 and 02 replay recorded output and run nothing. Lesson 01's terminal is the output of the homepage lab, run against core 3618c31 on December 13, 2026, with one commit hash (`fa8d46c`) used throughout. Lesson 02's five tool results and their `decision.status`, `items[0].state` and `decision.reasons` are rows of `spec/conformance/clients/protected.json`, with the order id shown as A-17. The `ValueError` text is the one `clients/python/src/withsay/protected.py` raises for a write contract without `id_arg` and `done`.
+- Same tokens, components and motion as the homepage (copied, not shared, because each page is self-contained). Progress is kept in this browser only, under `withsay-learn` in `localStorage`. Without JavaScript each lesson shows its full record as a static transcript or table.
+- The homepage links it from the header, the footer and the local lab section.
 
 ## View locally
 
