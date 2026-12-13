@@ -1862,7 +1862,9 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
 ### 21.2 Evidence requirement (F05)
 
 - `decide(..., evidence: Literal["observational", "receipt_required"] = "observational",
-  receipts: Mapping[str, Mapping[str, Any]] | None = None, started_at: str | None = None)`.
+  receipts: Mapping[str, Mapping[str, Any]] | None = None, started_at: str | None = None,
+  session: str | None = None)` (TypeScript `session`). `session` is this run's, the one `receipt_mismatch` checks a
+  receipt against; with `receipt_required` and no `session` the hold is `receipt_mismatch`.
   New reasons: **`recording_failed`** (`result.recorded` is false), **`missing_receipt`** (a matched verdict has no
   receipt, or `receipts` has no entry for it), **`receipt_mismatch`** (the entry's `claim_sha256`, `session` or
   `operation` is not this run's), **`stale_evidence`** (its `trace_sha256` is not `result.trace_sha256`, or
@@ -1917,6 +1919,7 @@ async def resolve_pending(client, decision, *, intents, contracts, render, obser
 async def ack_delivery(client, decision, *, sink: str, delivered_sha256: str, outcome: Literal["delivered", "failed"]) -> Mapping[str, Any]
 ```
 
+- The operation store is in `withsay.protected` (TypeScript `protected.ts`): `MemoryOperations` lives there.
 - Pre-dispatch guard: for an intent with `params`, the parsed arguments without `id_arg` and `idempotency_arg` must
   equal `params` (JSON equality, numbers as parsed). Otherwise the tool is not called and the reason is
   **`params_not_authorized`**.
@@ -1940,9 +1943,15 @@ async def ack_delivery(client, decision, *, sink: str, delivered_sha256: str, ou
   `outcome: "mismatch"` and raised. The same `(operation, sink, response_sha256, outcome)` again is `replayed`.
 - `assurance="high"` requires `classify="all"`, `evidence="receipt_required"`, an `operations` store and `params`
   on every intent; a missing one is `ValueError`.
-- Direct `decide` (built only if a test against core `ddb6a9a` first reproduces it): a call of the intent's tool whose `id_arg` equals the
+- Direct `decide`: a call of the intent's tool whose `id_arg` equals the
   target ignoring case, or in letters and digits only, and is not byte-equal, adds **`target_ambiguous`** to that
-  item, which is then not `succeeded`.
+  item, which is then not `succeeded`. Look-alikes that differ only in punctuation deliver today, so the "letters and
+  digits only" half is a fix, not a pin.
+- **Evidence and identity from the same calls** (daemon, `withsay-tier0`, rows 5 and 6 of §4.6). Over the good calls,
+  `identity` is the strongest of them, and `evidence` is the strongest among the good calls with that identity. Today
+  the two maxima are taken apart, so a look-alike call's E3 joins another call's `exact`: for a claim about `A-17`,
+  where the `A-17` call returned open and an `a-17` or `A17` call returned cancelled, the verdict is VERIFIED, E3,
+  `exact`. This is a verdict rule for every caller, not an option. No pinned corpus scenario may change.
 - New closed-list reasons in all: `recording_failed`, `missing_receipt`, `receipt_mismatch`, `stale_evidence`,
   `params_not_authorized`, `operation_conflict`, `operation_in_flight`, `outcome_unknown`, `deadline_exceeded`,
   `target_ambiguous`. TypeScript uses the same strings.
@@ -1972,14 +1981,15 @@ becomes two filters rotated every 50,000 evictions. Defaults keep today's behavi
 
 ### 21.6 Behaviour changes (old and new)
 
-A caller that opts into nothing sees no change from this section. The changes to withdrawal that every caller sees are
-`unlearn.md` §21.5.
+A caller that opts into nothing sees no change from this section, except row 9. The changes to withdrawal that every
+caller sees are `unlearn.md` §21.5.
 
 | # | Change | Who sees it | Old ↔ new |
 | --- | --- | --- | --- |
 | 6 | New receipt: `delivery_acked`; `observed` key `operation` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
 | 7 | `Intent.digest` | none | unchanged when `params` is None (a test pins one known digest) |
-| 8 | Everything in §21.1 to §21.5 | none unless opted in | defaults are today's |
+| 8 | Everything else in §21.1 to §21.5 | none unless opted in | defaults are today's |
+| 9 | `evidence` comes only from calls with the reported `identity` (§21.3) | Every caller, when the good calls of a claim differ in identity | Before, the strongest evidence of any good call was reported beside the strongest identity of any |
 
 Unchanged on purpose: `run_verified` / `runVerified`; `decide` with no new argument (every existing `protected.json`
 row keeps its expectation); protocol number 1; the default LangGraph connector (still permissive, now pinned by a test
@@ -2016,3 +2026,5 @@ Each needs a decision before the code that depends on it. Until then no name or 
 5. §21.4 says the defaults keep today's behaviour, and two rotated filters do not: §20.4 never empties its filter, so
    there an evicted label always starts partial. After a rotation drops it, it would start with full coverage. Whether
    the rotation applies without `max_bytes` needs a decision.
+6. `run_protected` takes `session=None` by default. The label it then gives `decide` is not stated; with none, every
+   `receipt_required` run without a session holds `receipt_mismatch`.
