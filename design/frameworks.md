@@ -2012,7 +2012,7 @@ recorder.
 
 ### 21.6 Behaviour changes (old and new)
 
-A caller that opts into nothing sees no change from this section, except rows 9, E, F and G. The changes to withdrawal that every
+A caller that opts into nothing sees no change from this section, except rows 9, E, F, G and H. The changes to withdrawal that every
 caller sees are `unlearn.md` §21.5.
 
 | # | Change | Who sees it | Old ↔ new |
@@ -2025,6 +2025,7 @@ caller sees are `unlearn.md` §21.5.
 | E | pgvector: a row whose metadata is JSON `null` can be withheld and struck; SQL NULL stays NULL (§21.1) | pgvector users | Before, such a row was never matched and NULL came back as `{}` |
 | F | An item found after a delete: `applied` when a conditional delete reported success, else `unknown` (§21.1) | LangGraph (default connector included), pgvector and Mem0 users, with `unlearn_reconcile` | Before, `failed`, also when the delete had happened |
 | G | Under stop, an `unlearn_scan` reply without `generation` refuses the write (§21.1) | New client with a daemon older than §20.1 | Before, the write went through unchecked |
+| H | A Deep Agents `task` call is recorded as pending and its trace as `partial` (§21.9) | Deep Agents users whose lead agent claims delegated work | Before, VERIFIED `matched` when the task description named the id, or CONTRADICTED `tool_not_called` when the claim named the sub-agent's tool |
 
 Unchanged on purpose: `run_verified` / `runVerified`; `decide` with no new argument (every existing `protected.json`
 row keeps its expectation); protocol number 1; the default LangGraph connector (still permissive, now pinned by a test
@@ -2037,6 +2038,8 @@ red, by design); release signing and registry jobs (stay off).
   `scope` and `guard_scope` are all declared by the host.
 - **No prevention without a conditional write.** `single_writer=True` is an assumption, not a check, and
   `compare_and_set` is only as good as the caller's: a writer that goes around it is not excluded.
+- Delegation in the other adapters (OpenAI Agents hand-offs and agents as tools, ADK agent tools, the Claude Agent
+  SDK's sub-agent tool) is not changed by §21.9. Each is probed first and gets the same rule only if it reproduces.
 - `delivery_acked` records what the host reports. It does not show that a person received the text.
 - `MemoryOperations` is in one process and forgets on restart.
 - A process that evicts millions of sessions marks a growing share of new labels partial (the safe direction); restart
@@ -2049,6 +2052,23 @@ red, by design); release signing and registry jobs (stay off).
 - A `timeout` error is not a statement that the request did nothing.
 - `withsay verify --expect-head` compares the log with a head the caller kept. It says nothing about the current state
   of any store (`current_state: "not_established"`).
+
+### 21.9 Delegated work (Deep Agents `task`)
+
+Found at core `ddb6a9a`: a lead agent delegates a refund through `task`, the sub-agent's refund fails, and the lead's
+claim "refunded order A-19" is VERIFIED `matched`, because the `task` call has unknown effect (§4.3), names the id in
+its `description` and returned without error (§4.6 row 5). When the claim names `refund_order`, the verdict is
+CONTRADICTED `tool_not_called` (row 10) even when the delegated refund worked, because the trace is sent as `full`
+although the sub-agent's calls are not in it.
+
+- The LangChain and Deep Agents adapters (Python and TypeScript) record a call of Deep Agents' `task` tool with
+  `pending: true`: its result says the sub-agent returned, not that the claimed effect happened (§4.1 already lists
+  a task under `pending`). A trace that holds such a call is sent with coverage `partial`.
+- Result: a claim about delegated work is UNVERIFIABLE (`incomplete`), never VERIFIED from the `task` call and never
+  CONTRADICTED for a call the lead could not see. A call the lead made itself still verifies as before. The daemon
+  rules do not change, and no conformance scenario changes.
+- To check the effect, check the agent that made the call: give the sub-agent its own middleware, or record its
+  calls under the lead's session.
 
 ### 21.8 Not settled by this text
 
