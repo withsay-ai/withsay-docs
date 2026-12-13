@@ -605,7 +605,7 @@ And the ways it could act **wrongly**: a marker that an authorised document also
 ## 21. Framework review: uncertain outcomes, overlapping holds, hold scope, approval binding
 
 **Added 2026-12-13 (framework review).** Four changes, to §3.3, §5, §6, §8 and the connector interface of §10.2. The
-behaviour changes for a caller that changes nothing are rows 1 to 4 of §21.5. Fixtures: the exchanges of
+behaviour changes for a caller that changes nothing are rows 1 to 4 and A of §21.5. Fixtures: the exchanges of
 `spec/conformance/unlearn/wire.json` whose name starts `reconcile:`, `restore coverage:`, `scan scope:`,
 `plan support:` or `approval binding:`.
 
@@ -616,9 +616,12 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
 - New action state **`unknown`** (Rust `ActionState::Unknown(String)`, the string is the connector's sentence, at
   most 200 characters). New `Outcome.state` value `"unknown"` in both client languages.
 - Who reports it: the SDK's `_act` maps a connector **exception** to `unknown` (today `failed` / `not_restored`).
-  A connector that itself knows the write was rejected keeps returning `failed` / `not_restored`. In
-  `LangGraphStoreConnector.remove` and `.restore`, an exception raised before `_write` is `failed` /
-  `not_restored`; one raised at or after `_write` is `unknown`. Without the capability the SDK sends today's states.
+  A connector that itself knows the write was rejected keeps returning `failed` / `not_restored`. In every
+  connector (LangGraph, pgvector, Mem0, Graphiti), an exception raised before the connector's first mutating call to the
+  store is `failed` in `remove` and `not_restored` in `restore`; an exception raised by that call or after it is
+  `unknown`. A connector does not catch the second kind: it returns `Outcome("unknown", why)` or lets it reach `_act`.
+  `restore` never returns `failed`; the four connectors that do so today return `not_restored`, and `_act` maps a
+  `failed` from any other connector's `restore` to `not_restored` before it reports. Without the capability the SDK sends today's states.
 - `unlearn_report` accepts `state: "unknown"` in both phases. The action leaves `Intent` (or the restore-pending
   list) and is journaled as unknown. One signed receipt per channel, new rule **`outcome_unknown`** (verdict
   UNVERIFIABLE, same shape as `failed`). Status words do not change (`partly_applied`, `partly_restored`); every
@@ -734,7 +737,7 @@ All values stay "declared by the caller; not authenticated".
 
 ### 21.5 Behaviour changes (old and new)
 
-A caller that changes nothing sees no change, except rows 1 to 4.
+A caller that changes nothing sees no change, except rows 1 to 4 and A.
 
 | # | Change | Who sees it | Old ↔ new |
 | --- | --- | --- | --- |
@@ -744,6 +747,7 @@ A caller that changes nothing sees no change, except rows 1 to 4.
 | 4 | First open of a root rebuilds `index.sqlite` once (schema 3) | Every existing root | as schema 2 in PR #12 |
 | 5 | A vault manifest may hold `unknown`; a binary older than this work cannot read that manifest | Anyone downgrading mid-reconciliation | stated in the design and the runbook; a test holds that the new binary reads a manifest written by `ddb6a9a` |
 | 6 | New receipts: `outcome_unknown`, `applied_reconciled`, `restored_reconciled`, `reconciled_declared`, `still_withheld`, `delivery_acked`; `observed` keys `covered_after_restore`, `declared`, `operation`; `/withholding/scope_h` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
+| A | A connector's `restore` answers `not_restored` or `unknown`, never `failed` (§21.1) | Callers that read restore states | Before, `failed` made `unlearn_report` reject the whole batch |
 
 Unchanged on purpose: protocol number 1; the default LangGraph connector (still permissive).
 
@@ -769,10 +773,6 @@ Unchanged on purpose: protocol number 1; the default LangGraph connector (still 
 
 Each needs a decision before the code that depends on it. Until then no name or value is added for it.
 
-1. §21.1 draws the `_write` boundary for the LangGraph connector only. The pgvector, Mem0 and Graphiti connectors
-   catch their own exceptions, also after a write, and return `failed`, so `_act` never sees them. In `restore` all
-   four connectors return `failed` today, a state `unlearn_report` does not take in the
-   restore phase.
 2. Verdicts: `applied_reconciled` is a `subject.withheld` rule, so it is UNVERIFIABLE (U4). The verdicts of
    `restored_reconciled`, `reconciled_declared` and `still_withheld` are not given.
 3. Claim type: a rule carries one claim type today, and `outcome_unknown` and `reconciled_declared` occur in both
