@@ -5,14 +5,14 @@ import { useEffect, useState } from 'react';
 import type { IndexEntry } from './recording';
 import { Stamp } from './stamp';
 
-type Card = IndexEntry & { command: string };
-type Filters = { family: string; language: string; verdict: string; q: string };
-const none: Filters = { family: '', language: '', verdict: '', q: '' };
+type Card = IndexEntry & { command: string; transport: string[]; model: string };
+type Filters = { family: string; language: string; transport: string; model: string; verdict: string; q: string };
+const none: Filters = { family: '', language: '', transport: '', model: '', verdict: '', q: '' };
 const KEYS = Object.keys(none) as (keyof Filters)[];
 
 function read(): Filters {
   const p = new URLSearchParams(window.location.search);
-  return { family: p.get('family') ?? '', language: p.get('language') ?? '', verdict: p.get('verdict') ?? '', q: p.get('q') ?? '' };
+  return Object.fromEntries(KEYS.map((k) => [k, p.get(k) ?? ''])) as Filters;
 }
 
 function Chips({ label, name, options, value, set }: { label: string; name: keyof Filters; options: string[]; value: string; set: (k: keyof Filters, v: string) => void }) {
@@ -56,6 +56,8 @@ export function ExampleGridClient({ cards, fixture }: { cards: Card[]; fixture: 
     (c) =>
       (!f.family || c.family === f.family) &&
       (!f.language || c.language === f.language) &&
+      (!f.transport || c.transport.includes(f.transport)) &&
+      (!f.model || c.model === f.model) &&
       (!f.verdict || (c.verdicts[f.verdict] ?? 0) > 0) &&
       (!needle || `${c.example} ${c.title} ${c.problem}`.toLowerCase().includes(needle)),
   );
@@ -69,8 +71,10 @@ export function ExampleGridClient({ cards, fixture }: { cards: Card[]; fixture: 
         </p>
       )}
       <div className="wx-filters" hidden={!ready}>
-        <Chips label="family" name="family" options={uniq((c) => [c.family])} value={f.family} set={set} />
+        <Chips label="task" name="family" options={uniq((c) => [c.family])} value={f.family} set={set} />
         <Chips label="language" name="language" options={uniq((c) => [c.language])} value={f.language} set={set} />
+        <Chips label="transport" name="transport" options={uniq((c) => c.transport)} value={f.transport} set={set} />
+        <Chips label="model" name="model" options={uniq((c) => [c.model])} value={f.model} set={set} />
         <Chips label="has verdict" name="verdict" options={uniq((c) => Object.keys(c.verdicts))} value={f.verdict} set={set} />
         <label className="wx-search">
           <span className="wx-label">search</span>

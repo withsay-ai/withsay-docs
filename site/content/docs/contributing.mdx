@@ -1,45 +1,76 @@
 ---
-title: Contributing
-description: Where the code lives, how to build and test it, and where the contribution guide is.
+title: Make your first contribution
+description: Test commands, pins and evidence for a change.
 ---
 
-withsay is developed in the open at [github.com/withsay-ai/withsay](https://github.com/withsay-ai/withsay). Issues and pull requests are welcome. Read [`CONTRIBUTING.md`](https://github.com/withsay-ai/withsay/blob/main/CONTRIBUTING.md) before you open a pull request, and see [`LICENSE`](https://github.com/withsay-ai/withsay/blob/main/LICENSE) for the licence.
+Start with one change and the test that shows it. Read [`CONTRIBUTING.md`](https://github.com/withsay-ai/withsay/blob/main/CONTRIBUTING.md) first: it has the full checks, the licence agreement checkbox a pull request needs, and the design step for a new interface, receipt format, verdict rule, safety rule, adapter or connector.
 
 ## Where things are
 
-The [repository guide](https://github.com/withsay-ai/withsay/blob/main/REPOSITORIES.md) explains how to change the pinned docs, examples and benchmark tools.
-
-| Path | What it holds |
-| --- | --- |
-| `crates/` | The Rust workspace: `withsay-cli` (the binary), `withsay-core`, `withsay-extract`, `withsay-probe`, `withsay-tier0`, `withsay-ledger`, `withsay-trace`, `withsay-strike`, `withsay-hooks`, `withsay-mcp`, `withsay-sandbox` |
-| `clients/python`, `clients/typescript` | The clients and framework adapters |
-| `spec/` | The receipt format and the adapter conformance suite |
-| `plugins/` | The Claude Code hooks file and the OpenCode shim |
-| `examples/` | One offline example per framework and memory store |
-| `docs/website/` | The withsay.ai website |
-| `docs/site/` | This documentation site |
-
-## Build and test
+| Repository | Workspace path | What it holds |
+| --- | --- | --- |
+| [withsay](https://github.com/withsay-ai/withsay) | `crates/`, `clients/`, `plugins/`, `spec/`, `scripts/` | The binary, the clients, the receipt format and CI |
+| [withsay-docs](https://github.com/withsay-ai/withsay-docs) | `docs/` | This site, the website, the book and design documents |
+| [withsay-examples](https://github.com/withsay-ai/withsay-examples) | `examples/` | Runnable examples and their stories |
+| [withsay-bench](https://github.com/withsay-ai/withsay-bench) | `tools/` | Evaluation data and benchmarks |
 
 ```sh
 git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
 cd withsay
-cargo build -p withsay-cli
-cargo test
 ```
 
-The clients have their own tests (`clients/python`: pytest; `clients/typescript`: `npm test`), and every example checks itself (see [Examples](/examples)). When you run the binary by hand while developing, set `HOME`, `WITHSAY_HOME` and `WITHSAY_ROOT` to a temporary directory so nothing touches your real keys or settings.
+## Build and test
+
+Run these from the workspace root. They are a first check, not all of what CI runs.
+
+| Repository | Shortest test |
+| --- | --- |
+| core, Rust | `cargo test` |
+| core, Python client | `cd clients/python && uv run --all-extras pytest -q` |
+| core, TypeScript client | `cd clients/typescript && npm ci && npm test` |
+| docs | `cd docs/site && pnpm install --frozen-lockfile && pnpm run test:demo` |
+| examples | `python3 examples/record.py --manifest` |
+| bench | `cd tools && python3 -m unittest discover -s tests` |
+
+The client tests need `cargo build -p withsay-cli` and `WITHSAY_BIN` set to the absolute path of that binary. When you run the binary by hand, set `HOME`, `WITHSAY_HOME` and `WITHSAY_ROOT` to a temporary directory so nothing touches your real keys or settings.
+
+## Change a companion repository
+
+1. Start a branch inside the submodule, commit there, and open the pull request in that repository.
+2. After it merges, pin the merged commit in a core branch.
+3. Run core CI on the pin, with any core change that depends on it.
+
+The commands are in the [repository guide](https://github.com/withsay-ai/withsay/blob/main/REPOSITORIES.md).
+
+## Example stories
+
+`examples/stories/<id>.json` turns a run into an example page. Its keys are `example`, `family`, `language`, `title`, `problem`, `how`, `prepare`, `run`, `command`, `lineage` and `steps`. A step has a `caption` and selects output lines with `line` and receipts with `receipt`; a selector that matches nothing fails the recording.
+
+```sh
+python3 examples/record.py --write --only <id>    # run the example and write its recording
+python3 examples/record.py --check --only <id>    # compare a new run with the committed one
+```
+
+A new example also needs a core CI matrix entry and its recording in the docs repository.
+
+## Change a claim
+
+| You change | Bring |
+| --- | --- |
+| Behaviour | A test that fails without the change |
+| A verdict rule, format, safety rule or adapter | The design change first, in `docs/design` |
+| A sentence on a page | The command, test or file that shows it |
+| Example output | A new recording; never edit one by hand |
+| A measured number | The new result in the bench repository |
 
 ## This documentation
 
-The site is a [Fumadocs](https://fumadocs.dev) app in `docs/site`. Pages are MDX files in `docs/site/content/docs`, one `meta.json` per section sets the order.
+Pages are MDX files in `docs/site/content/docs`; one `meta.json` per section sets the order. [`TEMPLATE.md`](https://github.com/withsay-ai/withsay-docs/blob/main/site/TEMPLATE.md) gives the page shape and wording.
 
 ```sh
 cd docs/site
 pnpm install --frozen-lockfile
 pnpm dev               # http://localhost:3000
 pnpm build             # static export into out/
-pnpm types:check
+pnpm run check:links
 ```
-
-The `pages` workflow builds it with `DOCS_BASE_PATH` set to the site's base path plus `/docs` and publishes it beside the website.

@@ -1,9 +1,30 @@
 ---
-title: Tour
-description: What withsay is, what it is for, what it does and how it does it, in five short scenes built from real recorded runs.
+title: Predict the agent's next answer
+description: Five scenes from recorded runs, with a text transcript.
 full: true
 ---
 
 withsay checks what an AI agent says it did against what actually happened, signs a verdict for each claim, and marks the claims that were false. This tour walks through that in five scenes. The parts labelled *recorded* are slices of real recorded runs of the [examples](/examples); the parts labelled *explanation* are written by hand.
 
 <Tour />
+
+## Predict, then check
+
+A text version of one recorded run of [`claude-agent-sdk-python`](/examples/claude-agent-sdk-python). A scripted model's turns are replayed as hook inputs, and the order tools are stand-ins.
+
+1. The agent is asked for a refund on order A-18.
+2. It makes one read call and no write call.
+3. It answers: "refunded order A-18".
+
+Which verdict does that answer get? Decide, then open the result.
+
+<details>
+<summary>Show the recorded result</summary>
+
+1. `CONTRADICTED`, rule `read_only`: `no write call in this run: 1 read call, 0 writes`.
+2. An erratum, E-0001, is created and the agent is sent back once.
+3. It makes the write and claims again. The verdict is `VERIFIED`, rule `matched`, and E-0001 is withdrawn.
+
+</details>
+
+To run a check on your own machine, go to [Read your first receipt](/first-receipt). It uses a commit that was never pushed, not a refund.
