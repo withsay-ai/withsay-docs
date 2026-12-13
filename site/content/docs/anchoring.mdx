@@ -9,7 +9,7 @@ A copy of your checkpoint kept off this machine lets you see that anchored entri
 2. **Keep a head somewhere else**, held by someone other than the agent, with the public key from a separate route.
 3. **Read it back independently** with a second verifier, or from the anchor: `verify --against` for a git remote ([Ledger and receipts](/ledger#verification)), or Rekor below.
 
-**All Rekor evidence here is simulated.** No submission to the public log has been made from this repository: every test runs against a stand-in server on `127.0.0.1`.
+**All Rekor evidence here is simulated.** No submission to the public log has been made from this repository: every test runs against a stand-in server on `127.0.0.1`. The command is built and tested; the first real submission is the owner's to make and to review.
 
 ## Check a head you kept
 
@@ -87,4 +87,18 @@ The Rust readback reads Ed25519 log keys only. A log whose key is another type i
 
 ## How it is tested
 
-`crates/withsay-cli/tests/support/mod.rs` is a stand-in log on loopback. It answers honestly, or lies in exactly one way and is otherwise valid: a wrong proof hash, another signing key, an entry for other content, a stale or different tree head, a cut reply or body, a changed timestamp, or another entry by index. Each lie is refused by the check above that covers it. The same cases, built from fixed seeds, are in `spec/anchor/vectors.json`, and the Rust and Node readers are each tested against that file.
+`crates/withsay-cli/tests/support/mod.rs` is a stand-in log on loopback. It answers honestly, or lies in exactly one way and is otherwise valid. Each lie is refused by the check named:
+
+| The stand-in | Refused by |
+|---|---|
+| returns a proof whose first hash is not the sibling | `inclusion_proof` |
+| signs the checkpoint, timestamp and tree head with another key | `entry_checkpoint_signature`, `signed_entry_timestamp`, `tree_head_signature` |
+| answers with a valid entry for different content | `by_uuid_answers_the_request`, `body_matches_submitted`, `agrees_with_post` |
+| serves a tree head older than the entry's tree | `tree_head_not_stale` |
+| ends the reply before its declared length | `by_uuid_fetched` |
+| cuts the stored body to half | `by_uuid_key_is_leaf_hash`, `body_matches_submitted`, `agrees_with_post`, `inclusion_proof`, `signed_entry_timestamp` |
+| changes one bit of the entry timestamp | `signed_entry_timestamp` |
+| returns a different valid entry by index | `by_index_same_entry` |
+| signs a tree head of the same size with another root | `tree_head_root` |
+
+The same cases, built from fixed seeds, are in `spec/anchor/vectors.json`, and the Rust and Node readers are each tested against that one file.

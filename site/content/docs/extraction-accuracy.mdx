@@ -6,7 +6,7 @@ description: No measured figure exists yet.
 withsay finds claims in an assistant message with fixed rules, not a model. How often those rules find the claims a
 reader would find, and how often they report one that is not there, has not been measured on real messages.
 
-No measured figure has been published: no precision, recall or agreement figure, and nothing else in these docs is one.
+In short, no measured figure has been published: no precision, recall or agreement figure, and nothing else in these docs is one.
 
 ## What exists
 
@@ -33,7 +33,7 @@ None exist. A report on them must state:
 
 - **Exclusions.** The unit is one sentence and one claim type. A span flagged negated, future, conditional or quoted is not counted as a gold claim.
 - **Held-out projects.** Whole projects are held out with a recorded seed, so no project is on both sides.
-- **Intervals.** Precision and recall carry a 95% Wilson interval. For `k` successes in `n` trials, with `p = k/n` and `z = 1.96`:
+- **Intervals.** Precision and recall carry a Wilson interval at 95 percent. For `k` successes in `n` trials, with `p = k/n` and `z = 1.96`:
 
 ```text
 (p + z²/2n ± z·sqrt(p(1-p)/n + z²/4n²)) / (1 + z²/n)
@@ -47,7 +47,7 @@ None exist. A report on them must state:
 3. The agreement tool is run on the overlap and the disagreements are settled by a third reader. Agreement is reported
    with the figures.
 4. The split tool holds out projects. The rules are not changed after the held-out side has been scored.
-5. The harness is run on the held-out side. The report carries a scope block and a list of what it does not establish.
+5. The harness is run on the held-out side. The report carries a scope block (where it ran, which extractor, which items) and a list of what it does not establish.
 6. The report is published with the items' origin, the seed, the annotator count and the agreement figures. Until then, this page says none exists.
 
 ## What a figure would and would not mean

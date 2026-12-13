@@ -30,7 +30,7 @@ A fully adversarial agent with unrestricted shell access can defeat any local to
 | Raw tool arguments and results | Given to the daemon to check claims; the MCP proxy also appends each call (strings truncated) to `.withsay/mcp/<session>.jsonl` | The file stays until you delete it; it is never reloaded | Do not run the MCP proxy, or delete the files |
 | Hashes and excerpts | The local ledger, `.withsay/log/` | Append-only; no command deletes a receipt | `privacy.store_excerpts = false` |
 | Signing key and vault salt | The key directory, mode 0600 | Until you delete them | Deleting the salt stops the guard of every hold made with it |
-| Recovery copies | [The vault](#the-withholding-vault), outside the repository | No command deletes them | `unlearn plan --no-recovery` |
+| Recovery copies | [The vault](#the-withholding-vault), outside the repository | No command deletes an applied hold's copies; `unlearn list --drafts --prune` drops drafts never applied | `unlearn plan --no-recovery` |
 | Exports and lineage files | Where you write them | Yours to manage | `--redact` |
 
 - A claim excerpt is at most 160 characters by default. Before it is written it is scanned for secrets (tokens such as `sk-`, `ghp_`, `github_pat_`, `xoxb-`, `AKIA`, private-key headers, long random strings) and, by default, email addresses. A match replaces the excerpt with its hash.

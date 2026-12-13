@@ -6,7 +6,7 @@ tested: mem0ai 2.2.1 and langgraph-checkpoint 4.3.2 on fakes, 2026-12-12
 evidence: fixture
 ---
 
-Pick the operation before you touch a store. The example runs offline on fakes, needs a built `withsay` binary (`WITHSAY_BIN`) and writes to a temporary directory.
+Pick the operation before you touch a store. The withdrawal example is [`examples/unlearn-agent-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-agent-python): a LangChain `create_agent` agent with a Mem0 fake and a LangGraph Store fake. It runs offline, needs a built `withsay` binary (`WITHSAY_BIN`) and writes to a temporary directory. Read [Withholding a subject](/concepts/unlearn) first.
 
 > Withsay changes no model. A withholding acts on the channels it lists and on nothing else.
 

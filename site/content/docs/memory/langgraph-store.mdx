@@ -60,7 +60,7 @@ With `require_conditional=True` and no `compare_and_set`, `strike(apply=True)`, 
 
 ## Source versions
 
-*Added 2026-12-12; unreleased.* `guard.put` refuses a value whose `source_version` is a tag of an active withholding. Under `on_incomplete="stop"` it also checks again after writing. See [Writes that carry a source version](/memory#writes-that-carry-a-source-version).
+*Added 2026-12-12; unreleased.* `guard.put` refuses a value whose `source_version` is a tag of an active withholding. Under `on_incomplete="stop"` it also checks again after writing: if a withholding became active in between, it raises `WithsayIncomplete` naming the namespace and key, and that record needs review. Under `"proceed"` this window is not seen. See [Writes that carry a source version](/memory#writes-that-carry-a-source-version).
 
 ## Limits
 
@@ -72,13 +72,16 @@ With `require_conditional=True` and no `compare_and_set`, `strike(apply=True)`, 
 - `on_incomplete="stop"` makes `guard.put` raise `WithsayIncomplete` when the check of the text was cut or did not run in full. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`.
 - On a store with an index, every connector `put` re-embeds the item through the store's own embedder, using the connector's `index` argument (default `None`, the store's configured fields). On `InMemoryStore`, `index=False` keeps the old embedding, so a query that matches the claim still finds the struck item.
 - `ttl` is never sent. On a store with a default TTL, an item stored to never expire gets that default when it is struck or restored, and may later be deleted. Do not strike on a store with a TTL until you have checked this.
+- Before each write the item is re-read and skipped as `changed` if it is missing or its value differs. Without `compare_and_set`, `get` then `put` is not atomic.
 - Only `guard.put` is guarded. `store.put`, `aput` and `batch` called directly, and the store you hand to a graph (`compile(store=...)`), are not.
 - Sync only. Calling the connector from inside a running event loop on an async-only store is untested.
 - One `text_key` per connector; make one connector per value shape. A key that itself contains `.` cannot be named.
 
 ## Withholding a subject
 
-Read [Withholding a subject](/concepts/unlearn) first. `LangGraphStoreConnector` becomes a channel `store:langgraph:<namespace>`. `remove` re-`put`s the value with `text_key` set to the placeholder and the top-level key `withsay_withheld`. With `act="delete"` it calls `store.delete`, in that store only, and a restore `put`s the same key, so the id does not change. `restore` `put`s the current value with the original text back at `text_key` and `withsay_withheld` dropped, so a key a person edited during the hold is kept and the outcome names it. After `act="delete"` there is nothing to merge with, and the stored original value is put back. `reprobe` runs your search (default `store.search(namespace, query=...)`) and never sets `complete`. A guarded `guard.put` refuses the subject.
+Withsay changes no model; a withholding acts on the channels you give it and on nothing else. Read [Withholding a subject](/concepts/unlearn) first.
+
+`LangGraphStoreConnector` becomes a channel `store:langgraph:<namespace>`. `remove` re-`put`s the value with `text_key` set to the placeholder and the top-level key `withsay_withheld`. With `act="delete"` it calls `store.delete`, in that store only, and a restore `put`s the same key, so the id does not change. `restore` `put`s the current value with the original text back at `text_key` and `withsay_withheld` dropped, so a key a person edited during the hold is kept and the outcome names it. After `act="delete"` there is nothing to merge with, and the stored original value is put back. Without `compare_and_set`, the check is `get` then `put`, which is not atomic (see [Overlapping writers](#overlapping-writers)). `reprobe` runs your search (default `store.search(namespace, query=...)`) and never sets `complete`. A guarded `guard.put` refuses the subject.
 
 ```python
 store_guard = LangGraphStoreConnector(store, namespace=("ops", "u1"), text_key="text", session="ops-1", client=client)
@@ -98,7 +101,7 @@ applied = U.apply(client, plan, [mem0_connector, store_guard])
 
 ## What was run
 
-Strike, undo, restore, recheck and `on_incomplete` ran on test doubles and on `InMemoryStore`; the conditional and overlapping-writer cases on test doubles only. No persistent or hosted store was used.
+Strike, undo, restore, recheck and `on_incomplete` ran on test doubles and on `InMemoryStore`; the conditional and overlapping-writer cases on test doubles only. The refusal of a withheld `source_version` on `put` ran on test doubles and, in the public benchmark, on `InMemoryStore`. No persistent or hosted store was used. A recheck keeps an item's `source_version` tag.
 
 ## Example
 

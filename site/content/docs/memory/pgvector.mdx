@@ -43,6 +43,8 @@ The `UPDATE` is a compare-and-set on the text and on the metadata as it was read
 | Metadata | `jsonb`, `json` or text holding a JSON object. Without one: `ALTER TABLE … ADD COLUMN withsay jsonb` |
 | Vector | Optional `vector_column`, compared as text |
 
+The released tests run these statements on `sqlite3` only, so the PostgreSQL types in this table are shown by the suite below, from the next release.
+
 NULL metadata: the released connector matches SQL NULL with `IS NULL` but writes it back as `{}`, and it never writes a row whose metadata is JSON `null`. From the next release SQL NULL, JSON `null` and `{}` are told apart, such a row can be struck and withheld, and each kind is written back as read.
 
 ## Two connections
@@ -57,10 +59,10 @@ It uses a throwaway schema and a stand-in daemon. It is not a hosted or producti
 
 ## Limits
 
-It follows the same rules as the other connectors on [Memory connectors](/memory). `restore` keeps the item's current metadata. Its recheck route carries a string `source_version` read from the metadata a search returns (the metadata column, a `meta` key, or a third element of the row), and none when the search returns none. `examples/pgvector-python` and the older tests use `sqlite3`, which does not check PostgreSQL typing.
+It follows the same rules as the Mem0 and LangGraph Store connectors on [Memory connectors](/memory): a strike records every correction the daemon names, `undo` takes back one correction and re-renders the item under the rest, `restore` keeps the item's current metadata, and `on_incomplete` guards the write calls. `strict` re-raises daemon errors; it does not stop a write after a cut scan, which is `on_incomplete="stop"`. Its recheck route carries a string `source_version` read from the metadata a search returns (the metadata column, a `meta` key, or a third element of the row), and none when the search returns none. `examples/pgvector-python` and the older tests use `sqlite3`, which does not check PostgreSQL typing.
 
 1. **The id column must be unique and NOT NULL.** A NULL id, or two equal ids within one page, raise `ValueError` before anything is written; a repeat split exactly at a page boundary cannot be seen.
-2. The vector column is not read or written by `strike`. Similarity search still finds a struck row, and the model then reads the marker.
+2. The vector column is not read or written by `strike`. Similarity search still finds a struck row, and the model then reads the marker. Re-embed struck rows yourself if search should follow the new text.
 3. A row whose metadata (or, with `vector_column`, vector) changed between the scan and the write is skipped as `changed`: run it again.
 4. Rows written by any other path, or without `check`, are not guarded.
 5. `asyncpg` and other non-`%s` drivers, dict row factories and composite keys are not supported.
@@ -68,7 +70,9 @@ It follows the same rules as the other connectors on [Memory connectors](/memory
 
 ## Withholding a subject
 
-Read [Withholding a subject](/concepts/unlearn) first. `PgvectorConnector` becomes a channel `store:pgvector:<table>:<where values>`. `remove` is one compare-and-set `UPDATE` that writes the placeholder and the metadata key `withsay_withheld`. When you name `vector_column`, the vector is first saved as text, then set to NULL (zeros of the same length when NULL is refused), and `restore` writes it back exactly. Without `vector_column` the old vector stays in place and the plan lists it. With `act="delete"` it runs a `DELETE`, and a restore `INSERT`s the row again under the same id (without `vector_column` the row comes back with no vector). `reprobe` needs a `search=` function you supply, because the connector has no similarity search, and never sets `complete`.
+Withsay changes no model; a withholding acts on the channels you give it and on nothing else. Read [Withholding a subject](/concepts/unlearn) first.
+
+`PgvectorConnector` becomes a channel `store:pgvector:<table>:<where values>`. `remove` is one compare-and-set `UPDATE` that writes the placeholder and the metadata key `withsay_withheld`. When you name `vector_column`, the vector is first saved as text, then set to NULL (zeros of the same length when NULL is refused), and `restore` writes it back exactly. Without `vector_column` the old vector stays in place and the plan lists it. With `act="delete"` it runs a `DELETE`, and a restore `INSERT`s the row again under the same id (without `vector_column` the row comes back with no vector). `reprobe` needs a `search=` function you supply, because the connector has no similarity search, and never sets `complete`.
 
 ```python
 chunks = PgvectorConnector(conn, table="chunks", id_column="id", text_column="document",

@@ -105,7 +105,7 @@ REQUEST names each restored file as a route, and one fact the route must still r
 
 `BASE64` is the base64 of `{"text": "<the whole file as it is now>"}`.
 
-Do not release the old hold. Name an owner for the old hold and for every route under `routes not observed` or `not tested` (`withsay managed operator`, below, takes the hold's id).
+Do not release the old hold. Name an owner for the old hold and for every route under `routes not observed` or `not tested` (`withsay managed operator`, under Operators, takes the hold's id).
 
 A hold planned with `--no-recovery` has no copy for step 2: plan it from your own record of the subject. A store channel (Mem0, a LangGraph Store, Graphiti, pgvector) is not covered by these steps: plan it again from the application with its connector, and check it there.
 
@@ -113,7 +113,7 @@ A hold planned with `--no-recovery` has no copy for step 2: plan it from your ow
 
 The action reads `unknown` and counts as held. Do not release the hold, and do not apply again under a new operation id.
 
-1. `withsay unlearn show W` lists the unresolved actions.
+1. `withsay --json unlearn show W` lists them under `unresolved`.
 2. `withsay unlearn reconcile W` reads file actions itself. For store items, call `reconcile(client, W, connectors)` from the application: each connector reads its item and the daemon classifies what was read. Replaying `apply` with the same `operation_id` then sends what is still pending.
 3. If an action stays unknown, read the item yourself and record what it holds: `withsay unlearn reconcile W --declare N=applied|not-applied|restored|not-restored --operator NAME --note TEXT`. It is signed as your statement, not as an observation.
 
