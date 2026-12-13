@@ -17,12 +17,12 @@ Every command also exits 1 on an internal error and 64 on a usage error, except 
 | Verify the ledger | [`verify`](#withsay-verify) | Nothing. `--against` reads the anchored copy | 0, 4 |
 | Publish a checkpoint | [`anchor`](#withsay-anchor) | Pushes to your git remote; `anchor submit` sends to Rekor | |
 | Read or withdraw corrections | [`errata`](#withsay-errata) | `--withdraw` undoes strikes and appends a receipt | |
-| Find and strike copies | [`trace`](#withsay-trace), [`strike`](#withsay-strike) | `strike --apply` edits copies, adds git notes or PR comments | |
+| Find and update stored copies | [`trace`](#withsay-trace), [`strike`](#withsay-strike) | `strike --apply` edits copies, adds git notes or PR comments | |
 | Serve a client library or an MCP client | [`serve`](#withsay-serve), [`mcp`](#withsay-mcp) | Appends receipts | |
 | Run as a harness hook | [`hook`](#withsay-hook) | Appends receipts. Exits 0, except `stop --slow` | |
 | Follow or copy the record | [`watch`](#withsay-watch), [`export`](#withsay-export) | `export` writes one new file | |
 | Check a withdrawn source | [`revocation-check`](#withsay-revocation-check) | Appends signed receipts | 2, 3 (never 0) |
-| Withhold a subject | [`unlearn`](#withsay-unlearn) | `apply` and `restore` change the channels you named | [per step](#exit-codes) |
+| Withdraw a fact from selected application records | [`unlearn`](#withsay-unlearn) | `apply` and `restore` change the channels you named | [per step](#exit-codes) |
 | Draw what was recorded | [`lineage`](#withsay-lineage) | Writes one document or bundle | 0, 4 |
 | Run several customer scopes | [`managed`](#withsay-managed) | Writes scopes, keys and receipts under the scope root | 3 |
 
