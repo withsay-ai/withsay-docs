@@ -122,11 +122,51 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 - Mem0: `history` rows keep the replaced text, and an OSS restore leaves `withsay_withheld` set to null. `reprobe` never claims a route is complete.
 - MCP and OpenTelemetry: `--withhold` covers text results of `tools/call` only; an `--otel-file` is found and never edited.
 
+## Version checks, protected delivery, conditional writes and session state
+
+*Added 2026-12-12; unreleased.*
+
+### Source versions
+
+- A withheld `source_version` is refused only by the LangGraph Store `put`, the pgvector `insert` and Mem0's `add`. A writer that goes around them is not checked, and a derivative without a tag or a marker is not found. Graphiti is not checked for tags.
+- The match is literal and covers the whole ledger root. No scope is compared.
+- A withholding declared between the check and the write is not refused. Only LangGraph's recheck under `on_incomplete="stop"` reports it.
+- A daemon without the `version_guard` capability cannot check versions. The write goes through unless `on_incomplete="stop"`.
+- No policy revision is returned with a check.
+- The first run of a newer binary on an existing root rebuilds `index.sqlite` once from the log, which takes longer on a large ledger. Declarations appended afterwards by an older binary have no tag entries until the index is rebuilt.
+
+### Protected delivery
+
+`run_protected` (OpenAI Agents adapters) does not cover:
+
+- A write tool with no contract: it is treated as a read.
+- Hosted tools, handoffs and streaming.
+- Durable idempotency: the operation id is not stored, and nothing stops your code from running an operation twice.
+- An action performed in an earlier run of the same conversation: it must be performed again or confirmed by your code.
+- A tool result longer than 4,096 characters: the answer is held, because the `done` condition cannot be read.
+- A tool that reports success falsely.
+- A result about another record. The `done` condition is read without checking that the result describes the record claimed, so a call for one order whose result says another is cancelled counts as proof for the first.
+- A later return that is not done. It does not revoke an earlier success of the same tool on the same record.
+- Targets and tool names the daemon reads as one: two targets of a tool that differ only in case, punctuation or characters outside ASCII are refused, as is a target with no ASCII letter or digit, two tool names that differ only that way or by an `mcp__<server>__` prefix, and a tool named that way over a contracted one.
+- In TypeScript, the calls of a run that fails or stops for an approval before its check are not added to the session's trace, which then reports partial coverage.
+
+`run_verified` is unchanged: an UNVERIFIABLE answer is released.
+
+### Overlapping writers
+
+- A LangGraph `BaseStore` has no conditional write. Without a `compare_and_set` of your own, the connector either refuses to mutate (`require_conditional=True`) or keeps a window between read and write in which another writer's edit can be lost. A writer that goes around your `compare_and_set` is not excluded.
+- Mem0 and Graphiti have no conditional write here.
+- The pgvector predicates have not been run against PostgreSQL. On plain sqlite, `CAST(x AS jsonb)` is not a JSON cast, so the metadata predicate compares nothing.
+
+### Session state
+
+A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial coverage. More than 1,024 session labels evicts the least recently used. A label that comes back after that reports partial coverage, so a false claim in it is no longer contradicted. Evicted labels are remembered approximately: a new label is taken for an evicted one about 1% of the time after 100,000 evictions, and about half the time after 480,000.
+
 ## What the December 2026 review covered and did not
 
 An engineering review of 12 December 2026 raised 36 findings; the response is `docs/design/review-response.md`.
 
-- **Not run against live providers.** No finding about a memory connector was run against a real store. Every connector behaviour (undo with several corrections, restore with metadata edited during a hold, `on_incomplete`, the recheck version tag) was shown on in-memory doubles. A live-provider matrix is an owner action and is not done.
+- **Not run against live providers.** No finding about a memory connector was run against a persistent or hosted store; the one real store used is LangGraph's `InMemoryStore`. Every connector behaviour (undo with several corrections, restore with metadata edited during a hold, `on_incomplete`, the recheck version tag) was shown on in-memory doubles. A live-provider matrix is an owner action and is not done.
 - **No independent cryptographic audit** of the receipt and bundle formats. A check inside this repository is not one.
 - **No customer traffic.** Nothing here was measured on a customer's agents, and no usability test with first-time users has been run.
 - **Rekor against a local fake only.** Submission to the real log has not been done.
@@ -135,7 +175,7 @@ An engineering review of 12 December 2026 raised 36 findings; the response is `d
 - **`on_incomplete="stop"` and `require_plan_digest` default to off.** `profile = "strict"` (or `WITHSAY_PROFILE=strict`) turns on `require_plan_digest` in the daemon and makes the Python and TypeScript clients default `on_incomplete` to `"stop"` through `health.profile`; see [Configuration](configuration.md#defaults-profile). No default was changed; making `strict` the default is the owner's decision (O14), and it is one line, `DEFAULT_PROFILE` in `crates/withsay-core/src/config.rs`.
 - **The daemon binds a plan digest and checks no approver.** An `approval` sent with an apply is the caller's declaration, recorded as declared by the caller and not authenticated; it is not an authorisation.
 - **A delivery report is the host's word.** `delivery_report` records what the host says it did with a reply. Withsay.ai did not observe it, the daemon cannot tell who the host is, and the `reporter` is a declaration too.
-- **Graphiti and pgvector** have not had the undo, restore and `on_incomplete` changes of the Mem0 and LangGraph Store connectors (not merged in this tree).
+- **Graphiti and pgvector.** Their connectors follow the same strike, undo, restore, recheck and `on_incomplete` rules as the Mem0 and LangGraph Store connectors and pass the same shared fixtures. They have only run against in-memory doubles: no graph database and no PostgreSQL was used.
 
 Integration limits from the review:
 

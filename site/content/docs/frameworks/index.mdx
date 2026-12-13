@@ -47,9 +47,29 @@ Python names shown; TypeScript uses camelCase in an options object.
 | `errata_scope` | `"session"` | `"session"` injects this session's errata; `"all"` injects every active erratum of the ledger. |
 | `tools` | none | Tool effects, `{"get_order": "read", "refund_order": "write"}`. See [Coverage](/concepts/coverage#tool-effects). |
 
+## What holds an answer
+
+*Added 2026-12-12; unreleased.* These settings are separate. Most of them change what one kind of failure does, and only `run_protected` requires positive evidence before an answer is shown.
+
+| Setting | What it does | What it does not hold |
+| --- | --- | --- |
+| Daemon `profile = "strict"` | Turns on `require_plan_digest`, and makes the Python and TypeScript clients default `on_incomplete` to `"stop"`. See [Defaults profile](/cli#defaults-profile). | An UNVERIFIABLE claim, a missing report or a daemon that cannot be reached. An unreachable or unknown profile reads as `standard`. |
+| `strict=True` | Re-raises daemon errors instead of carrying on. | A check that was cut, an UNVERIFIABLE claim, a missing report. |
+| `on_incomplete="stop"` | Holds an answer, or refuses a guarded write, whose check was cut or did not run in full. | A claim that a full check left UNVERIFIABLE. A streamed answer. |
+| `on_exhausted="raise"` | Raises when the answer is still held after the last retry. The default, `"allow"`, releases it. | Anything that was never sent back: UNVERIFIABLE claims and answers with no report. |
+| `min_evidence` | Signs a VERIFIED below that [evidence level](/concepts/verdicts#evidence-levels) as UNVERIFIABLE. An argument of `witness` and of the OpenAI Agents `run_verified`. | By itself, nothing under `run_verified`: an UNVERIFIABLE answer is released. |
+| Tool contracts | Say which argument is the id and what a completed or pending result looks like, so a trace can reach `E3`. | By themselves, nothing: they change verdicts, not delivery. A tool with no contract has no `done` condition. |
+| [`run_protected`](/frameworks/openai-agents#protected-delivery) (OpenAI Agents) | Shows your rendered text only when each operation you named has a VERIFIED claim at `E3` or higher, with an exact id match, from a call made in this run. Otherwise it shows the fallback text. | Write tools without a contract, hosted tools, handoffs, streaming and durable idempotency. See [its limits](/frameworks/openai-agents#what-it-does-not-cover). |
+
+When a run calls more than one tool whose contract has a `done` condition, have your instructions tell the model to put `tool` in each claim. `run_protected` does not take a claim without it as proof of an intent's call, and holds the answer with `claim_not_verified`.
+
+## Session state is bounded
+
+*Added 2026-12-12; unreleased.* A trace recorder keeps at most 5,000 calls and 6 MiB. Past that it drops its oldest calls, pending ones last, and reports partial coverage. The adapters keep state for at most 1,024 session labels and evict the least recently used, so a label used again after eviction starts with an empty trace and reports partial coverage. Other labels keep full coverage, apart from a few taken for evicted ones once very many have been evicted (see [limitations](/limitations)). `close_session(session)` and `clear_sessions()` (`closeSession`, `clearSessions`) release that state yourself.
+
 ## When the daemon is down
 
-An adapter never turns a daemon failure into a blocked answer. If the daemon cannot be reached, the adapter logs one warning per process and behaves as if nothing was contradicted. Pass `strict=True` to raise `WithsayUnavailable` instead. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`.
+By default an adapter does not turn a daemon failure into a blocked answer. If the daemon cannot be reached, the adapter logs one warning per process and behaves as if nothing was contradicted. The exception is [`run_protected`](/frameworks/openai-agents#protected-delivery), which holds the answer. Pass `strict=True` to raise `WithsayUnavailable` instead. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`.
 
 ## When a check was cut
 

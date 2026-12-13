@@ -22,7 +22,7 @@ You declare the subject. Withsay does not infer it.
 | `id` | Your label for it, 1 to 64 characters. |
 | `text` or `sha256` | The subject itself (up to 4 MiB), or only its hash. |
 | `markers` | 1 to 16 passages whose presence marks the subject. Each is 12 to 512 characters after case and punctuation are folded. For a passage subject, the passage is its own marker. |
-| `tags` | Version ids (`<id>@sha256:<hex>`) of the document, so reworded copies carrying the tag are found. |
+| `tags` | Version ids (`<id>@sha256:<hex>`) of the document, so reworded copies carrying the tag are found. Each is at most 4096 bytes. |
 | `scope` | The tenant or scope the withholding applies to. Default `local`. |
 | `purpose` | An optional label. |
 | `derived` | Files you know were made from the subject. Each is acted on whole. |

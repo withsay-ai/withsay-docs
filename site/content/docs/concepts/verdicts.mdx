@@ -110,7 +110,7 @@ At tier 0, a matching call whose result is null, empty or hollow all the way dow
 
 At tier 1, a VERIFIED from a probe that reads a remote system of record (`git.ls_remote`, `github.pull`, `github.checks`) is `E3`. A VERIFIED from a local probe (`git.head`, `git.status`, `files.hash`, `tests.rerun`, a custom probe) is `E2`. Any other tier-1 verdict is `E0`. Source-grounding verdicts carry no `evidence`: they compare a statement with text you supplied, not an action with a system.
 
-A caller that needs more than "a call was made" sets `context.min_evidence` (`"E1"` to `"E4"`; `minEvidence` in TypeScript). A VERIFIED below that level is signed UNVERIFIABLE with `reason_code: "evidence_below_minimum"` before it is recorded, so it never withdraws an erratum. `min_evidence` is an argument of `Client.witness`; the adapters have no option for it, so a caller that needs it calls `witness` itself. An older daemon sends no `evidence`; the client reads it as absent.
+A caller that needs more than "a call was made" sets `context.min_evidence` (`"E1"` to `"E4"`; `minEvidence` in TypeScript). A VERIFIED below that level is signed UNVERIFIABLE with `reason_code: "evidence_below_minimum"` before it is recorded, so it never withdraws an erratum. `min_evidence` is an argument of `Client.witness` and of the OpenAI Agents `run_verified`, and [`run_protected`](/frameworks/openai-agents#protected-delivery) always asks for `E3`. The other adapters have no option for it, so a caller that needs it calls `witness` itself. An older daemon sends no `evidence`; the client reads it as absent.
 
 ## Tool contracts
 

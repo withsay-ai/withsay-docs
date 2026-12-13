@@ -107,11 +107,40 @@ No probe produces E4 today. Without a tool contract a trace gives at most `E2`. 
 
 **Tool contracts.** A value of the `tools` map may be an object: `{"effect": "write", "operations": ["refund"], "id_arg": "order_id", "done": {"path": "status", "equals": ["succeeded"]}, "pending": {"path": "status", "equals": ["pending", "processing"]}}`. Only `effect` is required. `operations` bind a call to the claim's verb (`effect_mismatch`), `id_arg` names the one argument read for the id, `done` gives `E3` when it holds on the result, and `pending` holds a call back (`pending_in_body`). A contract is declared by the caller and never inferred from a tool name.
 
-**`min_evidence`.** `context.min_evidence` (`"E1"` to `"E4"`) turns a VERIFIED below that level into UNVERIFIABLE (`evidence_below_minimum`) before it is signed. It is an argument of `Client.witness`; the adapters have no option for it.
+**`min_evidence`.** `context.min_evidence` (`"E1"` to `"E4"`) turns a VERIFIED below that level into UNVERIFIABLE (`evidence_below_minimum`) before it is signed. It is an argument of `Client.witness` and of the OpenAI Agents `run_verified`, and `run_protected` always asks for `E3`; the other adapters have no option for it.
 
 **`reason_code`.** `target_mismatch`, `effect_mismatch`, `pending_in_body` and `evidence_below_minimum` sit on a `weak` verdict (UNVERIFIABLE). `duplicate_items` sits on `count_short`: a claim of distinct items counts repeats once, reading a path by its normal form (case, `./`, doubled and trailing slashes, `%XX` other than an encoded slash), a URL by its scheme, host and path, and an id without case or outer spaces.
 
 **`uncovered_text`.** With structured claims, the daemon still reads the final text, and a coding claim in it that no structured claim covers is listed as `{"type", "excerpt", "why": "not_in_report"}`. The list is advisory and unsigned, and covers the claim types above only: a business action written in prose is not found in text.
+
+## What holds an answer
+
+*Added 2026-12-12; unreleased.* These settings are separate, and only `run_protected` requires positive evidence before an answer is shown.
+
+| Setting | What it does | What it does not hold |
+| --- | --- | --- |
+| Daemon `profile = "strict"` | Turns on `require_plan_digest`; the Python and TypeScript clients default `on_incomplete` to `"stop"`. | An UNVERIFIABLE claim, a missing report, a daemon that cannot be reached (an unreachable or unknown profile reads as `standard`). |
+| `strict=True` | Re-raises daemon errors. | A cut check, an UNVERIFIABLE claim, a missing report. |
+| `on_incomplete="stop"` | Holds an answer, or refuses a guarded write, whose check did not run in full. | A claim a full check left UNVERIFIABLE; a streamed answer. |
+| `on_exhausted="raise"` | Raises when the answer is still held after the last retry. | Anything never sent back: UNVERIFIABLE claims, answers with no report. |
+| `min_evidence` | A VERIFIED below that level becomes UNVERIFIABLE. | By itself, nothing under `run_verified`, which releases UNVERIFIABLE answers. |
+| Tool contracts | Name the id argument and what a completed result looks like, so a trace can reach `E3`. | By themselves, nothing: they change verdicts, not delivery. |
+| `run_protected` (OpenAI Agents) | Shows your rendered text only when each operation you named is VERIFIED at `E3` or higher, with an exact id match, from a call made in this run. | Write tools without a contract, hosted tools, handoffs, streaming, durable idempotency. |
+
+When a run calls more than one tool whose contract has a `done` condition, have your instructions tell the model to put `tool` in each claim. `run_protected` does not take a claim without it as proof of an intent's call, and holds the answer with `claim_not_verified`.
+
+An answer that says a write happened, with no tool call and no `report_completion`, shows the difference. `run_verified` releases it, because a claim read from the text is UNVERIFIABLE at tier 0 (file writes aside). `run_protected` holds it:
+
+```python
+decision = await run_protected(agent, "Cancel order #W1.", client=client,
+                               contracts={"cancel_order": {"effect": "write", "id_arg": "order_id",
+                                          "done": {"path": "status", "equals": ["cancelled"]}}},
+                               intents=[Intent(operation_id="op-7", tool="cancel_order", target="#W1")],
+                               render=lambda items: f"Order {items[0].intent.target} is cancelled.")
+# decision.status == "hold", "no_report" in decision.reasons; show decision.text only
+```
+
+`run_protected` is in `withsay.openai_agents` (`runProtected` in `withsay/openai-agents`), `Intent` in `withsay.protected`.
 
 ## Unverifiable is an answer
 
@@ -157,7 +186,7 @@ That is the first line of every result of `withsay unlearn`. The command is name
 
 A withholding works on the application layer. It replaces a subject, in the channels you give it, with a placeholder. It checks answers for the subject, signs what it did, and keeps what it replaced in a local vault so the channel can be put back.
 
-**The subject** is declared by you: an id, the text or its hash, 1 to 16 markers (each 12 to 512 characters after case and punctuation are folded), optional version tags, a scope and a list of derived files. No marker is derived from a document automatically.
+**The subject** is declared by you: an id, the text or its hash, 1 to 16 markers (each 12 to 512 characters after case and punctuation are folded), optional version tags (at most 4096 bytes each), a scope and a list of derived files. No marker is derived from a document automatically.
 
 **Channels** are a closed list: `file` and `instructions` (acted on by the daemon), `store` and `vector` (a memory store, acted on by a connector in your process and reported), `context` and `tool_result` (rewritten only when you ask), `output` (an answer, sent back), and `transcript`, `checkpoint`, `log`, `ledger` and `history`, which Withsay can see and never edits. A memory store is acted on by its connector; Withsay signs that the report was made and what the read-back was, as `applied_reported`, never as something it observed.
 
