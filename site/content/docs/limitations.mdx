@@ -57,7 +57,7 @@ Until a run against the real product is recorded for an item, treat it as unsupp
 - Codex hook event names and `Stop` input fields. `withsay init --harness codex` writes `.codex/hooks.json` from an unconfirmed design; Codex runs a new or changed hook only after you trust it in `/hooks`.
 - OpenCode event shapes, and whether an idle handler can read the last assistant message. The shim is `plugins/opencode/withsay.ts`. OpenCode cannot be kept working by a hook, so a contradiction there never blocks.
 - Hook support in Cursor, Gemini CLI, Copilot CLI, Amp, Aider, Cline and Goose: not supported and not planned before v1.0. `withsay check` works with any agent's text from your shell.
-- The pgvector connector was never run against PostgreSQL, only against `sqlite3`.
+- The pgvector connector has not run against a hosted or production PostgreSQL. From the next release a suite runs it on a local PostgreSQL 16 with a stand-in daemon.
 
 ### Protected delivery
 
