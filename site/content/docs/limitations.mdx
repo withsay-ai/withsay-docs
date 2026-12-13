@@ -14,7 +14,7 @@ withsay is pre-release. Limits are grouped by claim, integration and storage rou
 
 ### Tier 0 is not the world
 
-- **VERIFIED, and nothing changed.** Tier 0 means consistent with the run's own tool calls. A tool that reports success falsely still passes. Action: Check actions that matter with a [probe](/concepts/verdicts#custom-probes). Evidence needed: A read of the system of record.
+- **VERIFIED, and nothing changed.** Tier 0 means consistent with the run's own tool calls. A tool that reports success falsely still passes. Action: Confirm actions that matter in the system of record. Evidence needed: A read by something other than the tool.
 - **A claimed write that was never made is UNVERIFIABLE through the MCP proxy.** The proxy cannot see the agent's other tools. Action: Use a framework adapter. Evidence needed: A trace of every call.
 - **VERIFIED for `A-17` after a call on `A-170` whose result mentions `A-17`.** Without `id_arg`, the call's result may name the id as well as its arguments: creation tools return it only there. Action: Set `id_arg` in the tool's [contract](/concepts/verdicts#tool-contracts); that argument alone is then read. Evidence needed: The id in a declared argument.
 - **VERIFIED for `A-17` proved only by an `a-17` call.** The daemon reads ids without regard to case, on purpose, so `witness` and `run_verified` accept it. Action: If case tells two records apart, compare the call's id yourself. Protected delivery is to hold it as `target_ambiguous` when both forms are in the trace; that is not in the released core yet. Evidence needed: A byte-equal id in the call.
@@ -38,14 +38,14 @@ withsay is pre-release. Limits are grouped by claim, integration and storage rou
 - **A long test probe is cut off.** The background `--slow` handler stops at 600 s. Action: Above a `probes.test.timeout_s` of about 570 s, set `timeout` on the handler. Evidence needed: A run that finishes at that length.
 - **No rewake in `claude -p`.** Async hooks are killed at teardown. Action: Use an interactive session for background checks. Evidence needed: A rewake seen in print mode.
 - **`file.write` and `git.commit` are UNVERIFIABLE after `clear` or `fork`.** The hook matcher omits those `SessionStart` sources: no errata, no snapshot. Action: Start a new session before work you need checked. Evidence needed: A snapshot taken for those sources.
-- **A blocked structured-output run does not continue.** The block is ignored; the erratum arrives at the next session start. Action: Read the verdict in your code before using the output. Evidence needed: A block that such a run obeys.
-- **`SubagentStop` sees fewer claims.** A subagent's last message may be only its closing text. Action: Have the parent report the work. Evidence needed: The full message in the hook input.
+- **A blocked structured-output run does not continue.** The block is ignored; the erratum arrives at the next session start. Action: Check `withsay errata --list` before using the output. Evidence needed: A block that such a run obeys.
+- **`SubagentStop` sees fewer claims.** A subagent's last message may be only its closing text. Action: Have the parent state the result itself. Evidence needed: The full message in the hook input.
 - **The write happened although `PostToolUse` refused it.** The refusal only adds the reason beside the result. Action: Gate the write before it runs. Evidence needed: None: the hook runs after the tool.
 
 ### Per integration
 
 - **[Claude Agent SDK](/frameworks/claude-agent-sdk#withholding-a-subject): `withhold_context=True` raises `ValueError`.** No hook can rewrite the context a live session holds. Action: Restart the sessions the plan names. Evidence needed: A hook that rewrites context.
-- **[OpenAI Agents SDK](/frameworks/openai-agents#withholding-a-subject): a tool result keeps the subject.** No tool result is rewritten; `withhold_context` is an option of `run_verified` only. Action: Run through `run_verified`; do not show raw results. Evidence needed: A tool-result rewrite in the SDK.
+- **[OpenAI Agents SDK](/frameworks/openai-agents#withholding-a-subject): a tool result keeps the subject.** No tool result is rewritten; `withhold_context` is an option of `run_verified` only. Action: Pass `withhold_context=True` to `run_verified` for model inputs. Evidence needed: A tool-result rewrite.
 - **[Deep Agents](/frameworks/langchain#withholding-a-subject): a sub-agent is not guarded.** It does not inherit its parent's middleware. Action: Give each sub-agent its own. Evidence needed: Inherited middleware.
 - **[Mem0](/memory/mem0#withholding-a-subject): old text survives.** `history` rows keep the replaced text, including after a delete, and an OSS restore leaves `withsay_withheld` set to null. `reprobe` never claims a route is complete. Action: Treat the history table as holding the subject. Evidence needed: A run against a real Mem0 store.
 - **[MCP proxy](/frameworks/mcp#withholding-a-subject) and [OpenTelemetry](/frameworks/opentelemetry#withholding-a-subject): other content passes.** `--withhold` covers text results of `tools/call` only; an `--otel-file` is found and never edited. Action: Handle other parts and the file yourself. Evidence needed: Coverage of other result parts.
@@ -61,7 +61,7 @@ Until a run against the real product is recorded for an item, treat it as unsupp
 
 ### Protected delivery
 
-[`run_protected`](/frameworks/openai-agents#protected-delivery) (OpenAI Agents adapters) does not cover the cases below.
+*Added 2026-12-12; unreleased.* [`run_protected`](/frameworks/openai-agents#protected-delivery) (OpenAI Agents adapters) does not cover the cases below.
 
 - A write tool with no contract: it is treated as a read.
 - Hosted tools, handoffs and streaming.
@@ -78,7 +78,7 @@ Until a run against the real product is recorded for an item, treat it as unsupp
 
 ## Limits by storage route
 
-- **A withdrawn fact comes back in other words.** Only literal copies, tagged items and declared derivatives are reached. Action: Probe each route with a positive control; read `not_observed` as unknown. Evidence needed: a matcher of meaning; none is built.
+- **A withdrawn fact comes back in other words.** Only literal copies, tagged items and declared derivatives are reached. Action: Run `verify` on each route; read `not_observed` as unknown. Evidence needed: a matcher of meaning; none is built.
 - **Another writer's edit is lost.** A LangGraph `BaseStore` has no conditional write. Action: Pass `compare_and_set`, or set `require_conditional=True`. Evidence needed: A conditional write in the store.
 - **A correction recorded during a write is missed.** A correction recorded between a write's check and its recheck (`on_incomplete="stop"`) is found at the next strike or scan, not by the recheck. Action: Run `strike(apply=True)` again after concurrent corrections. Evidence needed: A recheck that also reads corrections.
 
@@ -142,11 +142,11 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 - The guard adds work to every witnessed answer and every Stop hook. A hook fails open when the daemon is down, unless the adapter is built with `strict=True`. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`.
 - A ledger that holds one of these receipts cannot be verified by a withsay older than this version.
 
-## Version checks, protected delivery, conditional writes and session state
+### Version checks, protected delivery, conditional writes and session state
 
 *Added 2026-12-12; unreleased.*
 
-### Source versions
+#### Source versions
 
 - A withheld `source_version` is refused only by the LangGraph Store `put`, the pgvector `insert` and Mem0's `add`. A writer that goes around them is not checked, and a derivative without a tag or a marker is not found. Graphiti is not checked for tags.
 - The match is literal and covers the whole ledger root. No scope is compared.
@@ -155,13 +155,13 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 - No policy revision is returned with a check.
 - The first run of a newer binary on an existing root rebuilds `index.sqlite` once from the log, which takes longer on a large ledger. Declarations appended afterwards by an older binary have no tag entries until the index is rebuilt.
 
-### Overlapping writers
+#### Overlapping writers
 
 - A LangGraph `BaseStore` has no conditional write. Without a `compare_and_set` of your own, the connector either refuses to mutate (`require_conditional=True`) or keeps a window between read and write in which another writer's edit can be lost. A writer that goes around your `compare_and_set` is not excluded.
 - Mem0 and Graphiti have no conditional write here.
 - The pgvector predicates have not been run against PostgreSQL. On plain sqlite, `CAST(x AS jsonb)` is not a JSON cast, so the metadata predicate compares nothing.
 
-### Session state
+#### Session state
 
 A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial coverage. More than 1,024 session labels evicts the least recently used. A label that comes back after that reports partial coverage, so a false claim in it is no longer contradicted. Evicted labels are remembered approximately: a new label is taken for an evicted one about 1% of the time after 100,000 evictions, and about half the time after 480,000.
 
