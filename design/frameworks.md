@@ -1872,8 +1872,9 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
   `evidence: str` and `trace: Mapping | None` (restricted diagnostics, never shown).
 - Daemon: `witness` `context.evidence: "receipt_required"` and `context.operation` (1 to 64 of `A-Za-z0-9._-`).
   A result that could not be recorded carries `recorded: false` and `record_error: "<kind>"`. The same
-  `(session, operation, claim hash)` recorded before returns that receipt with `replayed: true` on the verdict and
-  signs nothing. New op **`receipt_get`** `{"receipts": [hash, … ≤ 64]}` →
+  `(session, operation, claim hash, trace_sha256)` recorded before returns that receipt with `replayed: true` on the
+  verdict and signs nothing. The same three with another `trace_sha256` is a new observation: it is recorded and signed,
+  and the new verdict carries the new receipt's hash, which is the one `decide` looks up in `receipts`. New op **`receipt_get`** `{"receipts": [hash, … ≤ 64]}` →
   `{"receipts": {hash: {"index", "claim_sha256", "session", "operation", "trace_sha256", "recorded_at", "verdict",
   "evidence"}}, "missing": [hash]}`.
 - `run_protected(..., evidence="observational")` / `runProtected({evidence})`: with `"receipt_required"` a daemon
@@ -1937,7 +1938,9 @@ async def ack_delivery(client, decision, *, sink: str, delivered_sha256: str, ou
   ambiguous and a later call of `status.tool` with the same id satisfies `status.done`, the verdict is VERIFIED at
   **E4**, rule `reconciled_by_status`. Without a `status` key nothing changes (the pinned corpus must not move).
   `resolve_pending` calls the host's `observe` (a read, never the mutation), records it as a call of `status.tool`,
-  asks `witness` again and returns `deliver` on E4, else `pending` with **`deadline_exceeded`** at the deadline.
+  asks `witness` again with the trace that now holds the `observe` call; under `receipt_required` it then calls
+  `receipt_get` and decides with the new receipt. It returns `deliver` on E4, else `pending` with
+  **`deadline_exceeded`** at the deadline.
 - `ack_delivery` → daemon op **`delivery_ack`** `{"operation", "response_sha256", "sink", "outcome"}`: a signed
   receipt, rule `delivery_acked`. `delivered_sha256` unlike `decision.response_sha256` is recorded as
   `outcome: "mismatch"` and raised. The same `(operation, sink, response_sha256, outcome)` again is `replayed`.
@@ -1990,6 +1993,7 @@ caller sees are `unlearn.md` §21.5.
 | 7 | `Intent.digest` | none | unchanged when `params` is None (a test pins one known digest) |
 | 8 | Everything else in §21.1 to §21.5 | none unless opted in | defaults are today's |
 | 9 | `evidence` comes only from calls with the reported `identity` (§21.3) | Every caller, when the good calls of a claim differ in identity | Before, the strongest evidence of any good call was reported beside the strongest identity of any |
+| D | A second receipt for one claim when the trace differs (§21.2) | Receipt readers under `receipt_required` | Opt-in only; default mode signs as today |
 
 Unchanged on purpose: `run_verified` / `runVerified`; `decide` with no new argument (every existing `protected.json`
 row keeps its expectation); protocol number 1; the default LangGraph connector (still permissive, now pinned by a test
@@ -2014,10 +2018,6 @@ red, by design); release signing and registry jobs (stay off).
 
 Each needs a decision before the code that depends on it. Until then no name or value is added for it.
 
-1. `resolve_pending` adds a call and asks `witness` again with the same session, operation and claim. Under
-   `receipt_required`, §21.2 returns the first receipt, whose `trace_sha256` is not the new trace's, so `decide` holds
-   with `stale_evidence`. As written, `resolve_pending` cannot reach `deliver` with `receipt_required`, and so not with
-   `assurance="high"`. Any second run of the same intents in one session with another trace is held the same way.
 2. `conflicts` counts `why` starting `conflict:`. Connectors say `changed` when their own re-read differs, and
    `strike` and `undo` report `changed` for a refused conditional write, so those are not counted.
 3. The Mem0 and Graphiti connectors have no `SUPPORT` today. Which connectors carry `writers`, and its value for
