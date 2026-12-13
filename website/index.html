@@ -201,7 +201,7 @@ td:last-child,th:last-child{padding-right:0}
 html:not(.js) .theme{display:none}
 
 /* widths */
-@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:44px}h1{max-width:none}.lead{max-width:34ch}.ev{max-width:620px}.sec{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:44px}h1{max-width:10ch;font-size:clamp(2.6rem,10.5vw,4.6rem)}.lead{max-width:34ch}.ev{max-width:620px}.sec{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.fw a{grid-template-columns:minmax(0,1fr);gap:6px}.fw .a{grid-column:1}}
 @media (max-width:760px){
   :root{--w:calc(100% - 40px)}
@@ -211,7 +211,6 @@ html:not(.js) .theme{display:none}
   .nav::-webkit-scrollbar{display:none}
   .nav a{padding:10px 0}
   .hero{grid-template-columns:minmax(0,1fr);padding-top:40px;gap:44px}
-  h1{max-width:none}
   .lead{max-width:34ch}
   .ev .bd,.ev header,.sees{padding-left:18px;padding-right:18px}
   .sec{grid-template-columns:minmax(0,1fr)}
