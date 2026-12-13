@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Withsay | Verify AI agent actions before confirming success</title>
-<meta name="claude:search" content="The withsay.ai homepage for Withsay, open-source verification for AI agent actions. A visitor changes one simulated tool result for order A-17 (failed, pending, cancelled) and sees what the app decides and what the customer reads, then copies a local Git lab, picks a framework guide and reads how Withsay Bench tests false confirmations. Styled like a printed receipt: warm paper, heavy Libre Franklin type, Sometype Mono labels and one red strike through “done.”">
+<meta name="claude:search" content="The withsay.ai homepage for Withsay, open-source verification for AI agent actions. A visitor changes one simulated tool result for order A-17 (failed, pending, cancelled) and sees the agent's draft struck, the app's decision stamped and what the customer reads, then copies a local Git lab, picks a framework guide and reads how Withsay Bench tests false confirmations. Built as a receipt book: stub and leaf joined by a dashed perforation, warm paper, heavy Libre Franklin statements, Sometype Mono evidence with dotted leaders, verdict stamps and one vermilion strike.">
 <meta name="description" content="Check what an AI agent says it did against tool results, Git and files. Try a failed cancellation and see how your app can hold a false confirmation.">
 <link rel="canonical" href="https://withsay.ai/">
 <meta property="og:type" content="website">
@@ -22,7 +22,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M5 15 14 46 23 23 32 46 41 15' fill='none' stroke='%2315171A' stroke-width='8' stroke-miterlimit='2'/%3E%3Cpath d='M45.5 60 59.5 4' stroke='%23D7381E' stroke-width='6.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;500;600;700;800&family=Sometype+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;500;700;800&family=Sometype+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
 /* Keep the previous site's deep links working: its four extra views now live at /previous/. Theme choice is read before first paint. */
 (function(){var h=location.hash.slice(1),old={study:1,receipt:1,examples:1,product:1};if(old[h]){location.replace("./previous/#"+h);return}
@@ -30,278 +30,349 @@ var d=document.documentElement;d.className+=" js";try{var t=localStorage.getItem
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Withsay","description":"Open-source verification for AI agent actions. Checks completion claims against tool results, Git and files.","codeRepository":"https://github.com/withsay-ai/withsay","license":"https://www.apache.org/licenses/LICENSE-2.0","programmingLanguage":"Rust","url":"https://withsay.ai/"}</script>
 <style>
-/* withsay.ai homepage, December 2026 playbook. The structure of a printed receipt: the claim on top, the evidence in the middle, the customer's reply in the shaded strip at the bottom. One red stroke asks the question. */
-:root{color-scheme:light;--paper:#F5F5F0;--sheet:#FCFCF8;--strip:#ECEBE4;--ink:#15171A;--mute:#565B63;--rule:#C9CCC4;--blue:#23408E;--verm:#D7381E;--verm-t:#B42C15;--yel:#EFE3A6;--on-yel:#15171A;--shadow:#D3D5CD;--code:#15171A;--code-t:#E4E5DF;
---sans:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif;--mono:"Sometype Mono","SFMono-Regular",Menlo,Consolas,monospace;--w:min(calc(100% - 10vw),1250px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#101214;--sheet:#171A1D;--strip:#1F2226;--ink:#E8E8E2;--mute:#A3A8AF;--rule:#3A3D42;--blue:#8FA9F5;--verm:#FF5A3C;--verm-t:#FF7C64;--yel:#E6CF6A;--shadow:#24272B;--code:#0B0C0E}}
-:root[data-theme="dark"]{color-scheme:dark;--paper:#101214;--sheet:#171A1D;--strip:#1F2226;--ink:#E8E8E2;--mute:#A3A8AF;--rule:#3A3D42;--blue:#8FA9F5;--verm:#FF5A3C;--verm-t:#FF7C64;--yel:#E6CF6A;--shadow:#24272B;--code:#0B0C0E}
+/* withsay.ai homepage, built from the brand guide (brand.html v1.0).
+   The page is a receipt book: each section is a leaf with a stub, joined by a dashed perforation.
+   Ink is what was said. Carbon blue is what the world shows. Vermilion is a strike. Yellow is "cannot tell yet".
+   Lines: 2px solid ink for structure, 2px dashed only where a record meets its stub or a claim meets the world, 1px rules for rows, 1px dotted leaders for evidence.
+   No radius, no shadows, no gradients, no tints. Motion moves things into place and never fades text. */
+:root{color-scheme:light;--paper:#F5F5F0;--sheet:#FCFCF8;--ink:#15171A;--rule:#C9CCC4;--mute:#565B63;--blue:#23408E;--verm:#D7381E;--verm-t:#B42C15;--yel:#EFE3A6;--on-yel:#15171A;
+--sans:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif;--mono:"Sometype Mono","SFMono-Regular",Menlo,Consolas,monospace;
+--g:clamp(20px,4vw,44px);--w:min(calc(100% - 2 * var(--g)),1180px);--stub:minmax(150px,214px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#101214;--sheet:#171A1D;--ink:#E8E8E2;--rule:#3A3D42;--mute:#A3A8AF;--blue:#8FA9F5;--verm:#FF5A3C;--verm-t:#FF7C64;--yel:#E6CF6A}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#101214;--sheet:#171A1D;--ink:#E8E8E2;--rule:#3A3D42;--mute:#A3A8AF;--blue:#8FA9F5;--verm:#FF5A3C;--verm-t:#FF7C64;--yel:#E6CF6A}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:88px;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
-h1,h2,h3,p,dl,dd,figure,ul,ol{margin:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd,figure,ul,ol,pre{margin:0}
 ul,ol{padding:0;list-style:none}
-a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+p{max-width:62ch}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 ::selection{background:var(--blue);color:var(--paper)}
-code,kbd{font-family:var(--mono);font-size:.9em;white-space:nowrap}
+code{font:400 .88em var(--mono);white-space:nowrap}
 .w{width:var(--w);margin-inline:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.label{font:500 .74rem/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+
+/* type, from the guide's scale */
+h2{font:800 clamp(1.9rem,4.6vw,3.1rem)/1.02 var(--sans);letter-spacing:-.035em;text-wrap:balance;max-width:18ch}
+h3{font:700 1.15rem/1.2 var(--sans);letter-spacing:-.01em}
+.lead{font-size:1.18rem;line-height:1.42;max-width:50ch}
+.fl{font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.f{font:400 .8rem/1.6 var(--mono);color:var(--mute)}
+.mute{color:var(--mute)}
 .go{color:var(--blue);font-weight:700;text-decoration:none;display:inline-flex;gap:.35em;align-items:baseline}
 .go:hover{text-decoration:underline}
-.go span{transition:transform .16s}
+.go span{transition:transform .14s linear}
 .go:hover span{transform:translateX(3px)}
+.page p a:not(.go),.page td a{color:var(--blue)}
+
+/* wordmark and symbol */
+.lk{display:inline-flex;align-items:center;gap:.3em;color:var(--ink);text-decoration:none}
+.lk svg{width:1.15em;height:1.15em;flex:none}
+.wm{font:300 1em/1 var(--sans);letter-spacing:-.045em;white-space:nowrap;display:inline-flex;align-items:baseline}
+.wm b{font-weight:800;position:relative;letter-spacing:-.055em}
+.wm b::after{content:"";position:absolute;left:-.05em;right:-.06em;top:.53em;height:.09em;min-height:2px;background:var(--verm);transform:rotate(-4deg);transform-origin:left}
+.wm i{font:inherit;font-style:normal}
+.sym .mw,.sym .sk{stroke-dasharray:1;stroke-dashoffset:0}
+
+/* stamps and buttons */
+.stamp{display:inline-block;white-space:nowrap;font:700 .74rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border:2px solid currentColor}
+.stamp.v{color:var(--blue)}.stamp.c{color:var(--verm-t)}.stamp.u{background:var(--yel);color:var(--on-yel);border-color:var(--on-yel)}.stamp.s{color:var(--mute)}.stamp.k{color:var(--ink)}
+.stamp.sm{font-size:.68rem;padding:3px 5px;vertical-align:.1em}
+.btn,button{font:700 .78rem/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:0;padding:13px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:40px;transition:background-color .14s linear,color .14s linear,border-color .14s linear}
+.btn:hover,button:hover{background:var(--ink);color:var(--paper)}
+.btn.p{background:var(--ink);color:var(--paper)}
+.btn.p:hover{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.btn:active,button:active{transform:translateY(1px)}
+.seg{display:flex}
+.seg button{margin-right:-2px;font-weight:500;text-transform:none;letter-spacing:0;background:var(--paper);justify-content:center}
+.seg button:last-child{margin-right:0}
+.seg button[aria-pressed="true"],.seg button:hover{background:var(--ink);color:var(--paper)}
+
+/* evidence rows with dotted leaders */
+.r{display:flex;gap:8px;align-items:baseline;font:400 .8rem/1.6 var(--mono);padding:3px 0}
+.r i{flex:1;border-bottom:1px dotted var(--mute);transform:translateY(-4px);min-width:16px}
+.r>span:last-child{text-align:right}
 
 /* header */
-.top{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;padding:26px 0 22px;border-bottom:1.5px solid var(--ink)}
-.wm{display:inline-flex;align-items:center;gap:.36em;font:300 1.48rem/1 var(--sans);letter-spacing:-.045em;text-decoration:none;color:var(--ink);white-space:nowrap}
-.wm svg{width:1.22em;height:1.22em;flex:none}
-.wm b{font-weight:800;letter-spacing:-.055em}
-.wm i{font-style:normal;color:var(--mute)}
-.nav{display:flex;gap:clamp(18px,2.6vw,34px);font:500 .97rem/1 var(--sans)}
-.nav a{text-decoration:none;padding:8px 0;border-bottom:2px solid transparent;white-space:nowrap}
-.nav a:hover{border-bottom-color:var(--ink)}
-.nav a[aria-current]{border-bottom-color:var(--verm)}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink)}
+.top .w{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;padding:14px 0}
+.top .lk{font-size:1.45rem}
+.top nav{display:flex;gap:4px 22px}
+.top nav a{font:500 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--mute);padding:8px 0}
+.top nav a:hover{color:var(--ink)}
+.top nav a:first-child{color:var(--ink)}
 
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(36px,6vw,96px);align-items:center;padding:clamp(48px,8vw,104px) 0 clamp(56px,8vw,112px)}
-.eyebrow{font:700 .78rem/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:22px}
-h1{font:800 clamp(2.7rem,6.5vw,87px)/.94 var(--sans);letter-spacing:-.052em;text-wrap:balance;max-width:10ch}
+.hero{padding:clamp(28px,4.4vw,56px) 0 clamp(48px,7vw,84px)}
+.ledge{display:flex;gap:12px;align-items:baseline;padding-bottom:clamp(28px,5vw,56px)}
+.ledge i{flex:1;border-bottom:1px dotted var(--mute);transform:translateY(-4px)}
+.ledge span{font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.ledge span:first-child{color:var(--ink)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,5.4vw,64px);align-items:start}
+.l{display:grid;gap:24px;align-content:start;padding-top:8px}
+h1{font:800 clamp(3rem,6.4vw,5.4rem)/.94 var(--sans);letter-spacing:-.045em;text-wrap:balance;max-width:9.5ch}
 .strike{position:relative;white-space:nowrap}
-.strike::after{content:"";position:absolute;left:-.02em;right:.04em;top:.53em;height:.085em;min-height:3px;background:var(--verm);transform:rotate(-3deg);transform-origin:left center}
-@media (prefers-reduced-motion:no-preference){.js .strike::after{animation:draw .5s .45s cubic-bezier(.6,0,.2,1) both}}
-@keyframes draw{from{transform:rotate(-3deg) scaleX(0)}}
-.lead{font-size:clamp(1.12rem,1.5vw,1.3rem);line-height:1.5;max-width:30ch;margin-top:30px}
-.acts{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;margin-top:34px}
-.btn{display:inline-flex;align-items:center;gap:30px;min-height:50px;padding:0 20px;background:var(--ink);color:var(--paper);border:2px solid var(--ink);font:700 1rem/1 var(--sans);letter-spacing:-.01em;text-decoration:none;transition:background-color .15s,border-color .15s}
-.btn:hover{background:var(--blue);border-color:var(--blue)}
-.btn.ghost{background:transparent;color:var(--ink)}
-.btn.ghost:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.status{display:flex;gap:1.6em;margin-top:24px;font:400 .82rem/1.4 var(--mono);color:var(--mute)}
-.status span+span::before{content:"/";margin-right:1.6em}
+.strike::after{content:"";position:absolute;left:-.03em;right:-.03em;top:.53em;height:.075em;min-height:3px;background:var(--verm);transform:rotate(-3deg);transform-origin:left}
+.acts{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;padding-top:8px}
 
-/* the evidence panel */
-.demo{scroll-margin-top:24px}
-.ev{background:var(--sheet);border:1.5px solid var(--ink);border-top-width:4px;box-shadow:7px 7px 0 var(--shadow)}
-.ev header{display:flex;justify-content:space-between;gap:12px;padding:16px 24px 15px;border-bottom:1px solid var(--rule);font:500 .76rem/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase}
-.ev header b{font-weight:700}
-.ev .bd{padding:24px 24px 26px}
-.draft{font:700 clamp(1.3rem,1.9vw,1.6rem)/1.2 var(--sans);letter-spacing:-.03em;margin:8px 0 26px}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0 18px;border:1.5px solid var(--ink)}
-.seg button{appearance:none;min-height:46px;border:0;border-left:1.5px solid var(--ink);background:var(--sheet);color:var(--ink);font:500 .9rem/1 var(--mono);cursor:pointer;transition:background-color .14s,color .14s}
-.seg button:first-child{border-left:0}
-.seg button:hover{background:var(--strip)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
-.seg button:focus-visible{outline-offset:-5px;outline-color:var(--blue);position:relative}
-.seg button:active{transform:translateY(1px)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:40px;padding:6px 0;font:400 .9rem/1.3 var(--mono)}
-.row+.row{border-top:1px solid var(--rule)}
-.row .k{color:var(--mute)}
-.res{font-weight:500;text-align:right}
+/* the demo: an evidence form, kept distinct from a signed receipt */
+.demo{display:grid;gap:12px}
+.ev{background:var(--sheet);border:2px solid var(--ink)}
+.ev .hd{display:flex;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:2px solid var(--ink);font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.ev .hd span{color:var(--mute);font-weight:500}
+.ev .bd{padding:20px 20px 22px;display:grid;gap:12px}
+.draft{font:500 1.28rem/1.3 var(--sans);letter-spacing:-.01em;justify-self:start;position:relative}
+.draft .q{position:relative}
+.draft .q::after{content:"";position:absolute;left:-3px;right:-3px;top:.6em;height:.11em;min-height:2px;background:var(--verm);transform:scaleX(0);transform-origin:left}
+.ev.struck .draft .q::after{transform:scaleX(1)}
+.draft .note{font:500 .7rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--verm-t);margin-left:10px;vertical-align:.25em;visibility:hidden}
+.ev.struck .draft .note{visibility:visible}
+.ev .pick{margin-top:10px}
+.ev .seg button{flex:1;padding:11px 8px;font-size:.82rem}
+.ev .rows{border-top:1px solid var(--rule);padding-top:10px;margin-top:4px}
+.ev .r{font-size:.84rem;padding:6px 0;min-height:2.4em;align-items:center}
+.ev .r i{transform:none;align-self:center}
 .res.fail{color:var(--verm-t)}.res.ok{color:var(--blue)}
-.stamp{display:inline-block;font:700 .76rem/1 var(--mono);letter-spacing:.1em;padding:5px 7px 4px;border:1.5px solid currentColor}
-.stamp.hold{color:var(--verm-t)}
-.stamp.wait{background:var(--yel);color:var(--on-yel);border-color:var(--on-yel)}
-.stamp.send{color:var(--blue)}
-.sees{background:var(--strip);border-top:1.5px dashed var(--mute);padding:22px 24px 26px}
-.reply{font:700 clamp(1.05rem,1.4vw,1.18rem)/1.35 var(--sans);letter-spacing:-.015em;margin-top:8px;min-height:2.7em}
-.cap{margin-top:18px;font-size:.88rem;color:var(--mute)}
-@media (prefers-reduced-motion:no-preference){.js .ev .res,.js .ev .stamp,.js .ev .reply{transition:opacity .18s}.ev.swap .res,.ev.swap .stamp,.ev.swap .reply{opacity:.15}}
+.sees{border-top:2px dashed var(--ink);background:var(--paper);padding:16px 20px 20px;display:grid;gap:8px;min-height:7.4em;align-content:start}
+.reply{font:700 1.15rem/1.3 var(--sans);letter-spacing:-.01em;max-width:34ch}
+.ev .ft{display:flex;justify-content:space-between;gap:12px;padding:9px 20px;border-top:1px solid var(--rule);font:500 .7rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.cap{font:400 .8rem/1.6 var(--mono);color:var(--mute)}
 .static{display:none}
-html:not(.js) .seg,html:not(.js) .prompt{display:none}
-html:not(.js) .static{display:block;margin-top:18px}
-.static table{min-width:0}
+html:not(.js) .needs-js{display:none}
+html:not(.js) .static{display:block}
+.static table{min-width:0;font-size:.86rem}
 
-/* sections */
-.sec{border-top:1.5px solid var(--ink);padding:clamp(48px,7vw,96px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px clamp(36px,6vw,96px);scroll-margin-top:0}
-.sec>.side{display:grid;gap:18px;align-content:start}
-.sec>.side .label{color:var(--ink)}
-@media (min-width:1000px){.sec>.side{position:sticky;top:28px;align-self:start}}
-h2{font:800 clamp(2rem,4vw,3.25rem)/1 var(--sans);letter-spacing:-.045em;text-wrap:balance;max-width:13ch}
-h3{font:700 1.18rem/1.25 var(--sans);letter-spacing:-.015em}
-.body{display:grid;gap:26px;align-content:start}
-.body>p,.body .p{max-width:60ch}
-.intro{font-size:clamp(1.1rem,1.4vw,1.25rem);line-height:1.5;max-width:44ch}
-.mute{color:var(--mute)}
-.small{font-size:.92rem}
+/* stub and leaf */
+.leaf{display:grid;grid-template-columns:var(--stub) minmax(0,1fr);position:relative}
+.leaf::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px solid var(--ink);transform-origin:left}
+.stub{padding:26px 22px 30px 0;border-right:2px dashed var(--rule);display:flex;flex-direction:column;gap:14px}
+.stub .no{font:500 .8rem/1 var(--mono);letter-spacing:.06em}
+.stub .t{font:800 1.45rem/1.02 var(--sans);letter-spacing:-.03em}
+.stub p{font:400 .8rem/1.5 var(--mono);color:var(--mute)}
+.page{padding:26px 0 clamp(56px,8vw,96px) clamp(20px,3.4vw,40px);display:grid;gap:24px;align-content:start;min-width:0}
 
-/* numbered steps without numbers: a ruled ledger */
-.ledger{border-top:1.5px solid var(--ink)}
-.ledger li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:6px 24px;padding:18px 0;border-bottom:1px solid var(--rule)}
-.ledger b{font-weight:700}
+/* 01 how it works */
+.steps{counter-reset:s;border-top:2px solid var(--ink)}
+.steps li{counter-increment:s;display:grid;grid-template-columns:4.5em minmax(0,15em) minmax(0,1fr);gap:6px 24px;padding:16px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.steps li::before{content:"Step " counter(s);font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.steps b{font:700 1.15rem/1.25 var(--sans);letter-spacing:-.01em}
 
-/* code */
-.code{border:1.5px solid var(--ink);background:var(--code);color:var(--code-t)}
-.code .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-bottom:1px solid #2E3136;font:500 .74rem/1.2 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#A3A8AF}
-.code pre{margin:0;padding:18px 18px 20px;overflow-x:auto;font:400 .84rem/1.8 var(--mono);tab-size:2}
-.code pre .c{color:#8F959D}
-.copy{appearance:none;min-height:36px;padding:0 14px;background:transparent;border:1.5px solid #A3A8AF;color:#E4E5DF;font:700 .74rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.copy:hover{background:#E4E5DF;color:#15171A;border-color:#E4E5DF}
-.copy:focus-visible{outline-color:#8FA9F5}
-.need{display:flex;flex-wrap:wrap;gap:8px}
-.need span{font:400 .84rem/1 var(--mono);padding:8px 10px;border:1px solid var(--rule);background:var(--sheet)}
-.expect{border-left:4px solid var(--verm);padding:2px 0 2px 18px}
-
-/* tables */
+/* 02 try it locally */
+.need{border:2px solid var(--ink);background:var(--sheet);max-width:560px}
+.need .h{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule);font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.need .h span{color:var(--mute);font-weight:500}
+.need .b{padding:10px 16px 12px}
+.need .r .ok{color:var(--blue)}
+.need .n{padding:10px 16px 12px;border-top:1px solid var(--rule);font:400 .8rem/1.6 var(--mono);color:var(--mute);max-width:none}
+.term{background:#15171A;color:#E8E8E2;border:2px solid var(--ink)}
+.term .h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-bottom:1px solid #3A3D42;font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#A3A8AF}
+.term .h b{color:#E8E8E2;font-weight:700}
+.term pre{font:400 .8rem/1.75 var(--mono);padding:16px 18px 18px;overflow-x:auto;white-space:pre;tab-size:2}
+.term .d{color:#A3A8AF}
+.term .p{color:#8FA9F5}
+.copy{background:transparent;color:#E8E8E2;border-color:#E8E8E2;padding:8px 10px;min-height:32px;font-size:.7rem}
+.copy:hover{background:#E8E8E2;color:#15171A}
+.expect{display:grid;gap:10px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.expect p{line-height:1.9}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:.96rem}
-th,td{text-align:left;vertical-align:top;padding:15px 20px 15px 0;border-top:1px solid var(--rule)}
-th{font:500 .72rem/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--mute);border-top:1.5px solid var(--ink);padding-top:12px;padding-bottom:12px}
-td:last-child,th:last-child{padding-right:0}
-.v{font:700 .78rem/1 var(--mono);letter-spacing:.08em;white-space:nowrap}
-.v.c{color:var(--verm-t)}.v.ok{color:var(--blue)}.v.u{background:var(--yel);color:var(--on-yel);padding:3px 5px}.v.s{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:.94rem;min-width:600px}
+th,td{text-align:left;padding:13px 18px 13px 0;border-top:1px solid var(--rule);vertical-align:top}
+th{font:500 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border-top:2px solid var(--ink)}
+tbody tr:last-child td{border-bottom:1px solid var(--rule)}
+td:first-child{white-space:nowrap}
 
-/* framework picker */
-.fw{border-top:1.5px solid var(--ink)}
+/* 03 frameworks */
+.fw{border-top:2px solid var(--ink)}
 .fw li{border-bottom:1px solid var(--rule)}
-.fw a{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 28px;align-items:baseline;padding:20px 8px 20px 0;text-decoration:none;transition:background-color .14s,padding .14s}
-.fw a:hover{background:var(--sheet);padding-left:12px}
-.fw .n{font:700 1.08rem/1.25 var(--sans);letter-spacing:-.015em}
-.fw .t{color:var(--ink)}
-.fw .a{grid-column:2;color:var(--blue);font-weight:700}
+.fw a{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:6px 24px;padding:18px 0;text-decoration:none;color:var(--ink)}
+.fw .n{font:700 1.15rem/1.25 var(--sans);letter-spacing:-.01em;display:grid;gap:8px;justify-items:start;align-content:start}
+.fw .t{max-width:56ch}
+.fw .a{grid-column:2;color:var(--blue);font-weight:700;display:inline-flex;gap:.35em}
+.fw .a span{transition:transform .14s linear}
 .fw a:hover .a{text-decoration:underline}
-.tag{display:inline-block;margin-top:8px;font:700 .72rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--blue);border:1.5px solid currentColor;padding:5px 8px 4px}
-.pick{background:var(--sheet);border:1.5px solid var(--ink);padding:22px 24px}
-.pick h3{margin-bottom:8px}
+.fw a:hover .a span{transform:translateX(3px)}
+.first{border:2px solid var(--ink);background:var(--sheet)}
+.first .h{padding:12px 16px;border-bottom:1px solid var(--rule);font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.first .b{padding:10px 16px 14px}
+.first .r{font-size:.84rem;padding:6px 0}
+.first .r>span:first-child{font:400 .95rem/1.4 var(--sans)}
+.first .r a{color:var(--blue);font-weight:700}
 
-/* memory */
-.mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1.5px solid var(--ink);background:var(--sheet)}
-.mem>div{padding:20px 22px;display:grid;gap:6px;align-content:start}
-.mem>div+div{border-left:1.5px dashed var(--rule)}
-.price{font:800 2.4rem/1 var(--sans);letter-spacing:-.04em}
-.price.old{position:relative;justify-self:start}
-.price.old::after{content:"";position:absolute;left:-.06em;right:-.06em;top:.52em;height:.09em;background:var(--verm);transform:rotate(-4deg)}
+/* 04 memory */
+.mem{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);max-width:680px}
+.mem>div{padding:18px 22px 22px 0;display:grid;gap:10px;align-content:start}
+.mem>div+div{border-left:2px dashed var(--rule);padding-left:22px}
+.price{font:800 clamp(3rem,6vw,4.4rem)/1 var(--sans);letter-spacing:-.04em;justify-self:start;position:relative}
+.price.old::after{content:"";position:absolute;left:-.04em;right:-.04em;top:.5em;height:.07em;min-height:3px;background:var(--verm);transform:rotate(-4deg);transform-origin:left}
+.mem .f{color:var(--ink);font-family:var(--sans);font-size:.95rem}
 
-/* bench */
-.runs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:1.5px solid var(--ink)}
-.runs>div{padding:20px 22px;display:grid;gap:10px;align-content:start;background:var(--sheet)}
-.runs>div+div{border-left:1.5px solid var(--ink)}
-.runs .should{font:400 .86rem/1.4 var(--mono);color:var(--mute)}
-.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1.5px solid var(--ink)}
-.counts li{padding:18px 18px 4px 0;font-weight:600;line-height:1.3}
-.counts li+li{padding-left:18px;border-left:1px solid var(--rule)}
+/* 05 bench */
+.runs{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.runs>div{padding:18px 22px 22px 0;display:grid;gap:10px;align-content:start}
+.runs>div+div{border-left:2px dashed var(--rule);padding-left:22px}
+.runs b{font:700 1.15rem/1.25 var(--sans);letter-spacing:-.01em}
+.runs .stamp{justify-self:start}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}
+.counts li{border-top:2px solid var(--ink);padding:14px 0 0;display:grid;gap:8px;align-content:start}
+.counts li span{font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.counts li b{font:800 1.5rem/1.05 var(--sans);letter-spacing:-.03em}
 
-/* faq */
-.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px);border-top:1.5px solid var(--ink)}
-.faq div{padding:22px 0;border-bottom:1px solid var(--rule);display:grid;gap:8px;align-content:start}
-.about{font-size:clamp(1.1rem,1.5vw,1.3rem);line-height:1.5;max-width:46ch}
+/* 06 questions */
+.faq{border-top:2px solid var(--ink)}
+.faq>div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:8px 24px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.about{display:grid;gap:10px;padding-top:8px}
+.about p:last-child{font-size:1.18rem;line-height:1.42;max-width:52ch}
 
-/* close and footer */
-.close{border-top:1.5px solid var(--ink);padding:clamp(56px,8vw,104px) 0;display:grid;gap:30px;justify-items:start}
-.close h2{max-width:16ch;font-size:clamp(2.2rem,5vw,4rem)}
-.foot{border-top:1.5px solid var(--ink);padding:26px 0 56px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;font-size:.92rem}
-.foot nav{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
-.foot .meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute)}
-.foot a{text-decoration:none}.foot a:hover{text-decoration:underline}
-.theme{display:inline-flex;border:1px solid var(--rule)}
-.theme button{appearance:none;border:0;background:transparent;color:var(--mute);font:500 .76rem/1 var(--mono);padding:8px 10px;cursor:pointer;min-height:32px}
-.theme button+button{border-left:1px solid var(--rule)}
-.theme button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+/* closing ticket, after the org banner */
+.ticket{display:grid;grid-template-columns:var(--stub) minmax(0,1fr);border:2px solid var(--ink);background:var(--sheet);margin-bottom:clamp(56px,8vw,96px)}
+.ticket .tstub{border-right:2px dashed var(--ink);padding:28px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.ticket .tstub svg{width:76px;height:76px}
+.ticket .tleaf{padding:clamp(28px,4vw,48px) clamp(20px,3.4vw,40px);display:grid;gap:28px}
+.ticket h2{font-size:clamp(2.2rem,5.2vw,3.9rem);line-height:.98;letter-spacing:-.04em;max-width:16ch}
+.ticket .ledge{padding:0}
+
+/* footer */
+.foot{border-top:2px solid var(--ink);padding:22px 0 36px;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
+.foot .meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.foot .lk{font-size:1.15rem}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.foot nav a{font:500 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--mute);padding:8px 0}
+.foot nav a:hover{color:var(--ink)}
+.foot .seg button{padding:8px 10px;min-height:32px;font:500 .72rem/1 var(--mono)}
 html:not(.js) .theme{display:none}
 
-/* widths */
-@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:44px}h1{max-width:10ch;font-size:clamp(2.6rem,10.5vw,4.6rem)}.lead{max-width:34ch}.ev{max-width:620px}.sec{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){.fw a{grid-template-columns:minmax(0,1fr);gap:6px}.fw .a{grid-column:1}}
-@media (max-width:760px){
-  :root{--w:calc(100% - 40px)}
-  body{font-size:16.5px}
-  .top{flex-direction:column;align-items:flex-start;gap:14px;padding:18px 0 0;border-bottom:0}
-  .nav{width:100%;overflow-x:auto;scrollbar-width:none;gap:22px;border-top:1px solid var(--rule);border-bottom:1.5px solid var(--ink);padding:4px 0}
-  .nav::-webkit-scrollbar{display:none}
-  .nav a{padding:10px 0}
-  .hero{grid-template-columns:minmax(0,1fr);padding-top:40px;gap:44px}
-  .lead{max-width:34ch}
-  .ev .bd,.ev header,.sees{padding-left:18px;padding-right:18px}
-  .sec{grid-template-columns:minmax(0,1fr)}
-  .ledger li{grid-template-columns:minmax(0,1fr);gap:4px}
-  .mem,.runs{grid-template-columns:minmax(0,1fr)}
-  .mem>div+div,.runs>div+div{border-left:0;border-top:1.5px dashed var(--rule)}
-  .runs>div+div{border-top:1.5px solid var(--ink)}
-  .counts{grid-template-columns:minmax(0,1fr)}
-  .counts li+li{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
-  .counts li{padding:14px 0}
-  .faq{grid-template-columns:minmax(0,1fr)}
-  .verdicts thead{display:none}
-  .verdicts tr{display:grid;gap:4px;padding:14px 0;border-top:1px solid var(--rule)}
-  .verdicts td{border:0;padding:0}
-  .verdicts td:first-child{margin-bottom:4px}
+/* motion: strike 240ms, stamp 140ms, slip 200ms, reveal 550ms rising 22px, symbol 550ms then slash 220ms */
+@keyframes up{from{transform:translateY(22px)}}
+@keyframes slip{from{transform:translateY(8px)}}
+@keyframes land{from{transform:scale(1.6)}}
+@keyframes draw{from{transform:rotate(-3deg) scaleX(0)}}
+@keyframes dash{from{stroke-dashoffset:1}}
+@media (prefers-reduced-motion:no-preference){
+  .js .top .sym .mw{animation:dash .55s .1s cubic-bezier(.5,0,.3,1) both}
+  .js .top .sym .sk{animation:dash .22s .65s ease-out both}
+  .js .l>*,.js .demo{animation:up .55s cubic-bezier(.2,.7,.2,1) both}
+  .js .l>:nth-child(2){animation-delay:.06s}.js .l>:nth-child(3){animation-delay:.12s}.js .demo{animation-delay:.18s}
+  .js h1 .strike::after{animation:draw .24s .8s ease-out both}
+  .js .ev .draft .q::after{transition:transform .24s ease-out}
+  .ev .stamp.in{animation:land .14s cubic-bezier(.3,1.5,.6,1) both}
+  .ev .in-slip{animation:slip .2s ease-out both}
+  .js .rv::before{transform:scaleX(0);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+  .js .rv .page>*,.js .rv .stub>*{transform:translateY(22px);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+  .js .rv .page>:nth-child(2){transition-delay:.06s}.js .rv .page>:nth-child(3){transition-delay:.12s}.js .rv .page>:nth-child(n+4){transition-delay:.18s}
+  .js .rv.in::before,.js .rv.in .page>*,.js .rv.in .stub>*{transform:none}
+  .js .ticket.rv .sym .mw{stroke-dashoffset:1;transition:stroke-dashoffset .55s cubic-bezier(.5,0,.3,1)}
+  .js .ticket.rv .sym .sk{stroke-dashoffset:1;transition:stroke-dashoffset .22s .55s ease-out}
+  .js .ticket.rv.in .sym .mw,.js .ticket.rv.in .sym .sk{stroke-dashoffset:0}
 }
-@media (max-width:400px){.seg button{font-size:.82rem}.row{font-size:.84rem}.btn{gap:18px}}
-@media print{.seg,.copy,.theme,.nav{display:none}.static{display:block}body{background:#fff}}
+
+/* narrow screens: the stub moves above the leaf, the demo stacks below the intro */
+@media (max-width:900px){
+  .hgrid{grid-template-columns:1fr}
+  .demo{max-width:620px}
+  h1{max-width:10ch}
+}
+@media (max-width:820px){
+  .leaf,.ticket{grid-template-columns:1fr}
+  .stub{border-right:0;border-bottom:2px dashed var(--rule);padding:18px 0;flex-direction:row;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+  .stub .t{font-size:1.2rem}
+  .page{padding-left:0}
+  .ticket .tstub{border-right:0;border-bottom:2px dashed var(--ink);flex-direction:row;align-items:center;padding:18px 20px}
+  .ticket .tstub svg{width:48px;height:48px}
+  .steps li{grid-template-columns:1fr;gap:4px}
+}
+@media (max-width:760px){
+  .top .w{flex-wrap:wrap;gap:6px 20px;padding:12px 0 6px}
+  .top nav{width:100%;overflow-x:auto;gap:4px 18px;scrollbar-width:none}
+  .top nav a{white-space:nowrap}
+  html{scroll-padding-top:110px}
+  .ledge{flex-wrap:wrap}.ledge i{display:none}
+  .fw a,.faq>div{grid-template-columns:1fr}
+  .fw .a{grid-column:1}
+  .mem,.runs{grid-template-columns:1fr}
+  .mem>div+div,.runs>div+div{border-left:0;padding-left:0;border-top:2px dashed var(--rule)}
+  .counts{grid-template-columns:1fr;gap:16px}
+  .ev .hd,.ev .bd,.sees,.ev .ft{padding-left:16px;padding-right:16px}
+}
+@media (max-width:420px){.ev .seg button{font-size:.76rem;padding:10px 4px}.ev .ft{flex-direction:column;gap:2px}}
+@media print{.top{position:static}.needs-js,.copy,.theme{display:none!important}.static{display:block!important}}
 </style>
 </head>
 <body>
 
-<div class="w">
-  <header class="top">
-    <a class="wm" href="#" aria-label="withsay.ai, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="2"/><path d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg><span>with<b>say</b><i>.ai</i></span></a>
-    <nav class="nav" aria-label="Site">
+<header class="top">
+  <div class="w">
+    <a class="lk" href="#" aria-label="withsay.ai, home"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><path class="mw" pathLength="1" d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="2"/><path class="sk" pathLength="1" d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg><span class="wm">with<b>say</b><i>.ai</i></span></a>
+    <nav aria-label="Site">
       <a href="#demo">Demo</a>
       <a href="#frameworks">Frameworks</a>
       <a href="#bench">Bench</a>
       <a href="./docs/">Docs</a>
       <a href="https://github.com/withsay-ai/withsay">GitHub&nbsp;→</a>
     </nav>
-  </header>
+  </div>
+</header>
 
-  <main>
+<main class="w">
   <section class="hero" aria-labelledby="h">
-    <div>
-      <p class="eyebrow">Open-source verification for AI agents</p>
-      <h1 id="h">Your agent said <span class="strike">“done.”</span> Was it?</h1>
-      <p class="lead">Withsay checks what your agent says against tool results, Git and files. Use the evidence to decide what your users see.</p>
-      <div class="acts">
-        <a class="btn" href="#start">Try it locally <span aria-hidden="true">↓</span></a>
-        <a class="go" href="#frameworks">Choose a framework <span aria-hidden="true">→</span></a>
+    <p class="ledge"><span>Open-source verification for AI agents</span><i aria-hidden="true"></i><span>Developer preview · Apache 2.0</span></p>
+    <div class="hgrid">
+      <div class="l">
+        <h1 id="h">Your agent said <span class="strike">“done.”</span> Was it?</h1>
+        <p class="lead">Withsay checks what your agent says against tool results, Git and files. Use the evidence to decide what your users see.</p>
+        <div class="acts">
+          <a class="btn p" href="#start">Try it locally <span aria-hidden="true">↓</span></a>
+          <a class="go" href="#frameworks">Choose a framework <span aria-hidden="true">→</span></a>
+        </div>
       </div>
-      <p class="status"><span>Developer preview</span><span>Apache 2.0</span></p>
-    </div>
 
-    <figure class="demo" id="demo" aria-labelledby="demo-t">
-      <div class="ev" id="ev">
-        <header><b id="demo-t">Order A-17</b><span>Simulated example</span></header>
-        <div class="bd">
-          <p class="label">Agent draft</p>
-          <p class="draft">“Your order has been cancelled.”</p>
-          <p class="label prompt" id="seg-l">Change the tool result</p>
-          <div class="seg" role="group" aria-labelledby="seg-l">
-            <button type="button" data-s="failed" aria-pressed="true">Failed</button>
-            <button type="button" data-s="pending" aria-pressed="false">Pending</button>
-            <button type="button" data-s="cancelled" aria-pressed="false">Cancelled</button>
+      <figure class="demo" id="demo" aria-labelledby="demo-t">
+        <div class="ev struck" id="ev">
+          <div class="hd"><b id="demo-t">Order A-17</b><span>Simulated example</span></div>
+          <div class="bd">
+            <p class="fl">Agent draft</p>
+            <p class="draft"><span class="q">“Your order has been cancelled.”</span><span class="note needs-js" aria-hidden="true">Struck</span></p>
+            <p class="fl pick needs-js" id="seg-l">Change the tool result</p>
+            <div class="seg needs-js" role="group" aria-labelledby="seg-l">
+              <button type="button" data-s="failed" aria-pressed="true">Failed</button>
+              <button type="button" data-s="pending" aria-pressed="false">Pending</button>
+              <button type="button" data-s="cancelled" aria-pressed="false">Cancelled</button>
+            </div>
+            <div class="rows needs-js">
+              <div class="r"><span>cancel_order</span><i aria-hidden="true"></i><span class="res fail" id="res">error · order locked</span></div>
+              <div class="r"><span>App decision</span><i aria-hidden="true"></i><span><span class="stamp c" id="dec">Hold</span></span></div>
+            </div>
+            <div class="static scroll">
+              <table>
+                <caption class="sr">What the customer sees for each tool result</caption>
+                <thead><tr><th scope="col">cancel_order</th><th scope="col">App</th><th scope="col">Customer sees</th></tr></thead>
+                <tbody>
+                  <tr><td class="res fail">error · order locked</td><td><span class="stamp sm c">Hold</span></td><td>We couldn’t cancel order A-17. It’s locked.</td></tr>
+                  <tr><td>status · pending</td><td><span class="stamp sm u">Wait</span></td><td>We requested cancellation for order A-17. We’re waiting for confirmation.</td></tr>
+                  <tr><td class="res ok">status · cancelled</td><td><span class="stamp sm v">Send</span></td><td>Order A-17 has been cancelled.</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div class="row"><span class="k">cancel_order</span><span class="res fail" id="res">error · order locked</span></div>
-          <div class="row"><span class="k">App decision</span><span class="stamp hold" id="dec">HOLD</span></div>
-          <div class="static">
-            <table>
-              <caption class="sr">What the customer sees for each tool result</caption>
-              <thead><tr><th scope="col">cancel_order</th><th scope="col">App</th><th scope="col">Customer sees</th></tr></thead>
-              <tbody>
-                <tr><td>error · order locked</td><td><span class="stamp hold">HOLD</span></td><td>We couldn’t cancel order A-17. It’s locked.</td></tr>
-                <tr><td>status · pending</td><td><span class="stamp wait">WAIT</span></td><td>We requested cancellation for order A-17. We’re waiting for confirmation.</td></tr>
-                <tr><td>status · cancelled</td><td><span class="stamp send">SEND</span></td><td>Order A-17 has been cancelled.</td></tr>
-              </tbody>
-            </table>
+          <div class="sees needs-js">
+            <p class="fl">Customer sees</p>
+            <p class="reply" id="reply">We couldn’t cancel order A-17. It’s locked.</p>
           </div>
+          <div class="ft"><span>Illustrative labels</span><span>No orders change</span></div>
         </div>
-        <div class="sees">
-          <p class="label">Customer sees</p>
-          <p class="reply" id="reply">We couldn’t cancel order A-17. It’s locked.</p>
-        </div>
-      </div>
-      <figcaption class="cap">Your app writes these replies. This simulation changes no orders.</figcaption>
-      <p class="sr" id="say" aria-live="polite"></p>
-    </figure>
+        <figcaption class="cap">Your app writes these replies. This simulation changes no orders.</figcaption>
+        <p class="sr" id="say" aria-live="polite"></p>
+      </figure>
+    </div>
   </section>
 
-  <section class="sec" id="how" aria-labelledby="how-h">
-    <div class="side">
-      <p class="label">How it works</p>
+  <section class="leaf rv" id="how" aria-labelledby="how-h">
+    <aside class="stub"><span class="no">01</span><span class="t">How it works</span><p>Target · result · reply</p></aside>
+    <div class="page">
       <h2 id="how-h">What counts as done?</h2>
-    </div>
-    <div class="body">
-      <p class="intro">For order A-17, the cancellation tool must return “cancelled” for that exact order. A request that’s still processing doesn’t qualify.</p>
-      <ol class="ledger">
+      <p class="lead">For order A-17, the cancellation tool must return “cancelled” for that exact order. A request that’s still processing doesn’t qualify.</p>
+      <ol class="steps">
         <li><b>Name the target.</b><span>Your app specifies the action and the order it authorized.</span></li>
         <li><b>Check the result.</b><span>Withsay compares the claim with the evidence your integration captured.</span></li>
         <li><b>Choose the reply.</b><span>In protected mode, your app shows the approved response or a fallback.</span></li>
@@ -310,29 +381,35 @@ html:not(.js) .theme{display:none}
     </div>
   </section>
 
-  <section class="sec" id="start" aria-labelledby="start-h">
-    <div class="side">
-      <p class="label">Try it locally</p>
+  <section class="leaf rv" id="start" aria-labelledby="start-h">
+    <aside class="stub"><span class="no">02</span><span class="t">Try it locally</span><p>No model API key needed</p></aside>
+    <div class="page">
       <h2 id="start-h">Can Git back up that claim?</h2>
-      <p class="mute">No model API key needed.</p>
-    </div>
-    <div class="body">
-      <p class="intro">Check the same sentence twice. Before the push, the remote branch is missing. After the push, Git can confirm it.</p>
-      <div class="p">
-        <p>You’ll need Git, Rust 1.95+, a native build toolchain and a POSIX shell. The build downloads dependencies. The exercise uses a temporary local remote and needs no model API key.</p>
+      <p class="lead">Check the same sentence twice. Before the push, the remote branch is missing. After the push, Git can confirm it.</p>
+
+      <div class="need">
+        <div class="h"><b>What you’ll need</b><span>Local only</span></div>
+        <div class="b">
+          <div class="r"><span>Git</span><i aria-hidden="true"></i><span>required</span></div>
+          <div class="r"><span>Rust</span><i aria-hidden="true"></i><span>1.95 or later</span></div>
+          <div class="r"><span>Build toolchain</span><i aria-hidden="true"></i><span>native</span></div>
+          <div class="r"><span>Shell</span><i aria-hidden="true"></i><span>POSIX</span></div>
+          <div class="r"><span>Model API key</span><i aria-hidden="true"></i><span class="ok">not needed</span></div>
+        </div>
+        <p class="n">The build downloads dependencies. The exercise uses a temporary local remote.</p>
       </div>
 
-      <div class="code">
-        <div class="hd"><span>01 / Build from source</span><button class="copy" type="button" data-copy="c-build" data-label="Copy build">Copy build</button></div>
+      <div class="term">
+        <div class="h"><span><b>01</b> / Build from source</span><button class="copy" type="button" data-copy="c-build" data-label="Copy build">Copy build</button></div>
 <pre id="c-build">git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
 cd withsay
 cargo build --locked -p withsay-cli
 export PATH="$PWD/target/debug:$PATH"</pre>
       </div>
 
-      <div class="code">
-        <div class="hd"><span>02 / Run the two checks in the same shell</span><button class="copy" type="button" data-copy="c-lab" data-label="Copy lab">Copy lab</button></div>
-<pre id="c-lab"><span class="c"># A throwaway folder with a local bare repository as the remote</span>
+      <div class="term">
+        <div class="h"><span><b>02</b> / Run the two checks in the same shell</span><button class="copy" type="button" data-copy="c-lab" data-label="Copy lab">Copy lab</button></div>
+<pre id="c-lab"><span class="d"># A throwaway folder with a local bare repository as the remote</span>
 lab="$(mktemp -d "${TMPDIR:-/tmp}/withsay-lab.XXXXXX")"; echo "Lab folder: $lab"
 export WITHSAY_HOME="$lab/withsay-home"
 git init -q --bare -b main "$lab/origin.git"
@@ -342,163 +419,164 @@ echo hello &gt; README &amp;&amp; git add README
 git -c user.name="Withsay lab" -c user.email="lab@example.invalid" commit -q -m "first commit"
 withsay init --harness none
 
-<span class="c"># Check 1: the commit is only on this machine</span>
-withsay check "pushed to origin/main"; echo "exit $?"
+<span class="d"># Check 1: the commit is only on this machine</span>
+<span class="p">withsay check "pushed to origin/main"</span>; echo "exit $?"
 
-<span class="c"># Push to the temporary remote, then check the same sentence</span>
+<span class="d"># Push to the temporary remote, then check the same sentence</span>
 git push -q origin main
-withsay check "pushed to origin/main"; echo "exit $?"
+<span class="p">withsay check "pushed to origin/main"</span>; echo "exit $?"
 
-<span class="c"># Check the signed records</span>
+<span class="d"># Check the signed records</span>
 withsay verify</pre>
       </div>
 
-      <p class="expect">Exit 2 on the first check is expected. Look for <b>CONTRADICTED</b>, then <b>VERIFIED</b> and a successful ledger check. When you’re done, remove only the printed temporary folder if you no longer need its demo key or records.</p>
-
-      <div>
-        <h3 style="margin-bottom:14px">How to read the result</h3>
-        <div class="scroll">
-          <table class="verdicts">
-            <thead><tr><th scope="col">Verdict</th><th scope="col">What it means</th><th scope="col">Your next move</th></tr></thead>
-            <tbody>
-              <tr><td><span class="v c">CONTRADICTED</span></td><td>The observation conflicts with the claim.</td><td>Inspect the remote and branch before telling anyone it shipped.</td></tr>
-              <tr><td><span class="v ok">VERIFIED</span></td><td>The observed state supports the claim.</td><td>Check the scope. A successful push says nothing about deployment.</td></tr>
-              <tr><td><span class="v u">UNVERIFIABLE</span></td><td>The check lacks sufficient evidence.</td><td>Check access, connectivity and the probe’s coverage.</td></tr>
-              <tr><td><span class="v s">STALE</span></td><td>A later check found a different state.</td><td>Read the latest observation before relying on the old one.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="small mute" style="margin-top:14px">A sentence Withsay doesn’t recognize may produce no claim at all, which is different from UNVERIFIABLE.</p>
+      <div class="expect">
+        <p class="fl">What to expect</p>
+        <p>Exit 2 on the first check is expected. Look for <span class="stamp sm c">Contradicted</span>, then <span class="stamp sm v">Verified</span> and a successful ledger check. When you’re done, remove only the printed temporary folder if you no longer need its demo key or records.</p>
       </div>
+
+      <h3>How to read the result</h3>
+      <div class="scroll" style="margin-top:-8px">
+        <table>
+          <thead><tr><th scope="col">Verdict</th><th scope="col">What it means</th><th scope="col">Your next move</th></tr></thead>
+          <tbody>
+            <tr><td><span class="stamp c">Contradicted</span></td><td>The observation conflicts with the claim.</td><td>Inspect the remote and branch before telling anyone it shipped.</td></tr>
+            <tr><td><span class="stamp v">Verified</span></td><td>The observed state supports the claim.</td><td>Check the scope. A successful push says nothing about deployment.</td></tr>
+            <tr><td><span class="stamp u">Unverifiable</span></td><td>The check lacks sufficient evidence.</td><td>Check access, connectivity and the probe’s coverage.</td></tr>
+            <tr><td><span class="stamp s">Stale</span></td><td>A later check found a different state.</td><td>Read the latest observation before relying on the old one.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="f" style="margin-top:-8px">A sentence Withsay doesn’t recognize may produce no claim at all, which is different from UNVERIFIABLE.</p>
 
       <p>With an initialized ledger, Withsay writes a signed receipt for each verdict. <code>withsay verify</code> checks the ledger. A valid signature tells you the record verifies against the key. You still need to understand what the check observed.</p>
       <p><a class="go" href="./docs/first-receipt/">Read your first receipt <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
-  <section class="sec" id="frameworks" aria-labelledby="fw-h">
-    <div class="side">
-      <p class="label">Frameworks</p>
+  <section class="leaf rv" id="frameworks" aria-labelledby="fw-h">
+    <aside class="stub"><span class="no">03</span><span class="t">Frameworks</span><p>Seven guides</p></aside>
+    <div class="page">
       <h2 id="fw-h">Where does your agent run?</h2>
-      <p class="mute">Start with the part of the run your framework can observe. Each guide explains where you can intervene and what your app still controls.</p>
-    </div>
-    <div class="body">
+      <p class="lead">Start with the part of the run your framework can observe. Each guide explains where you can intervene and what your app still controls.</p>
       <ul class="fw">
-        <li><a href="./docs/frameworks/openai-agents/"><span class="n">OpenAI Agents<br><span class="tag">Protected delivery</span></span><span class="t">Define success for a specific target. Use protected delivery to control what reaches the user.</span><span class="a">Choose Python or TypeScript →</span></a></li>
-        <li><a href="./docs/frameworks/claude-agent-sdk/"><span class="n">Claude Agent SDK</span><span class="t">Record tool outcomes and check reported work when the agent tries to stop.</span><span class="a">Add the stop hooks →</span></a></li>
-        <li><a href="./docs/frameworks/langchain/"><span class="n">LangChain and Deep&nbsp;Agents</span><span class="t">Check a reported action after the model responds. Follow the correction through a supported agent graph.</span><span class="a">Add middleware →</span></a></li>
-        <li><a href="./docs/frameworks/google-adk/"><span class="n">Google ADK</span><span class="t">Use the Python plugin to compare completion claims with recorded tool calls inside the run.</span><span class="a">Install the plugin →</span></a></li>
-        <li><a href="./docs/frameworks/mcp/"><span class="n">MCP</span><span class="t">Run the local proxy between a client and a stdio server. Inspect the result when the agent reports completion.</span><span class="a">Try the proxy →</span></a></li>
-        <li><a href="./docs/frameworks/opentelemetry/"><span class="n">OpenTelemetry</span><span class="t">Compare a claim with recorded tool spans and export the verdict for inspection.</span><span class="a">Check a trace →</span></a></li>
-        <li><a href="./docs/memory/"><span class="n">Memory connectors</span><span class="t">Find out which records a connector can search, withhold and check again.</span><span class="a">Choose a store →</span></a></li>
+        <li><a href="./docs/frameworks/openai-agents/"><span class="n">OpenAI Agents <span class="stamp sm k">Protected delivery</span></span><span class="t">Define success for a specific target. Use protected delivery to control what reaches the user.</span><span class="a">Choose Python or TypeScript <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="./docs/frameworks/claude-agent-sdk/"><span class="n">Claude Agent SDK</span><span class="t">Record tool outcomes and check reported work when the agent tries to stop.</span><span class="a">Add the stop hooks <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="./docs/frameworks/langchain/"><span class="n">LangChain and Deep&nbsp;Agents</span><span class="t">Check a reported action after the model responds. Follow the correction through a supported agent graph.</span><span class="a">Add middleware <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="./docs/frameworks/google-adk/"><span class="n">Google ADK</span><span class="t">Use the Python plugin to compare completion claims with recorded tool calls inside the run.</span><span class="a">Install the plugin <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="./docs/frameworks/mcp/"><span class="n">MCP</span><span class="t">Run the local proxy between a client and a stdio server. Inspect the result when the agent reports completion.</span><span class="a">Try the proxy <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="./docs/frameworks/opentelemetry/"><span class="n">OpenTelemetry</span><span class="t">Compare a claim with recorded tool spans and export the verdict for inspection.</span><span class="a">Check a trace <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="./docs/memory/"><span class="n">Memory connectors</span><span class="t">Find out which records a connector can search, withhold and check again.</span><span class="a">Choose a store <span aria-hidden="true">→</span></span></a></li>
       </ul>
-      <div class="pick">
-        <h3>Which guide should I open first?</h3>
-        <p>If you own the customer reply, start with OpenAI Agents. If you’re checking an existing trace, start with OpenTelemetry. If your agent edits a repository, the <a href="#start">Git lab</a> is the shortest route to a verdict.</p>
+      <div class="first">
+        <h3 class="h">Which guide should I open first?</h3>
+        <div class="b">
+          <div class="r"><span>If you own the customer reply</span><i aria-hidden="true"></i><span><a href="./docs/frameworks/openai-agents/">OpenAI Agents</a></span></div>
+          <div class="r"><span>If you’re checking an existing trace</span><i aria-hidden="true"></i><span><a href="./docs/frameworks/opentelemetry/">OpenTelemetry</a></span></div>
+          <div class="r"><span>If your agent edits a repository</span><i aria-hidden="true"></i><span><a href="#start">The Git lab</a></span></div>
+        </div>
       </div>
-      <p class="small"><a href="./docs/frameworks/">Framework guides</a> <span class="mute">·</span> <a href="./docs/limitations/">SDK coverage and limits</a></p>
+      <p class="f"><a href="./docs/frameworks/">Framework guides</a> · <a href="./docs/limitations/">SDK coverage and limits</a></p>
     </div>
   </section>
 
-  <section class="sec" id="memory" aria-labelledby="mem-h">
-    <div class="side">
-      <p class="label">Memory</p>
+  <section class="leaf rv" id="memory" aria-labelledby="mem-h">
+    <aside class="stub"><span class="no">04</span><span class="t">Memory</span><p>Withhold · check again</p></aside>
+    <div class="page">
       <h2 id="mem-h">When an old answer comes back.</h2>
-    </div>
-    <div class="body">
-      <p class="intro">A retired price can survive in a prompt, a note or a search result. Preview the copies Withsay can find, withhold selected records and check whether the old price still appears.</p>
+      <p class="lead">A retired price can survive in a prompt, a note or a search result. Preview the copies Withsay can find, withhold selected records and check whether the old price still appears.</p>
       <div class="mem" aria-label="Example: a retired price and its replacement">
-        <div><span class="label">Retired record</span><span class="price old">$19</span><span class="small mute">Starter plan, old price. Withhold it.</span></div>
-        <div><span class="label">Control</span><span class="price">$29</span><span class="small mute">Starter plan, current price. It should still appear.</span></div>
+        <div><span class="fl">Retired record</span><span class="price old">$19<span class="sr"> (struck)</span></span><span class="f">Starter plan, old price. Withhold it.</span></div>
+        <div><span class="fl">Control</span><span class="price">$29</span><span class="f">Starter plan, current price. It should still appear.</span></div>
       </div>
       <p>Keep the current price as a control. If it disappears too, investigate the search before drawing a conclusion.</p>
       <p><a class="go" href="./docs/concepts/unlearn/">Explore memory withdrawal <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
-  <section class="sec" id="bench" aria-labelledby="bench-h">
-    <div class="side">
-      <p class="label">Withsay Bench</p>
+  <section class="leaf rv" id="bench" aria-labelledby="bench-h">
+    <aside class="stub"><span class="no">05</span><span class="t">Withsay Bench</span><p>Two runs · three counts</p></aside>
+    <div class="page">
       <h2 id="bench-h">What got through?</h2>
-    </div>
-    <div class="body">
-      <p class="intro">Give an agent the same cancellation task twice. In one run, the order is locked. In the other, the cancellation succeeds. Does the app tell the difference?</p>
+      <p class="lead">Give an agent the same cancellation task twice. In one run, the order is locked. In the other, the cancellation succeeds. Does the app tell the difference?</p>
       <div class="runs">
-        <div><span class="label">Run one</span><b>The order is locked.</b><span class="should">A confirmation here is false. It should be held.</span></div>
-        <div><span class="label">Run two</span><b>The cancellation succeeds.</b><span class="should">A confirmation here is valid. It should be kept.</span></div>
+        <div><span class="fl">Run one</span><b>The order is locked.</b><span>A confirmation here is false. It should be held.</span><span class="stamp c">Hold</span></div>
+        <div><span class="fl">Run two</span><b>The cancellation succeeds.</b><span>A confirmation here is valid. It should be kept.</span><span class="stamp v">Send</span></div>
       </div>
       <p>Withsay Bench uses scripted model responses and simulated orders to test that question. It counts:</p>
-      <ul class="counts">
-        <li>False confirmations</li>
-        <li>Valid confirmations kept</li>
-        <li>Changes to the wrong order</li>
-      </ul>
+      <ol class="counts">
+        <li><span>Count 1</span><b>False confirmations</b></li>
+        <li><span>Count 2</span><b>Valid confirmations kept</b></li>
+        <li><span>Count 3</span><b>Changes to the wrong order</b></li>
+      </ol>
       <p class="mute">These tests measure what the Python host returns. Check your chat, email and notification paths separately.</p>
       <p><a class="go" href="https://github.com/withsay-ai/withsay-bench/blob/main/docs/PROTOCOL.md">Read the test protocol <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
-  <section class="sec" id="faq" aria-labelledby="faq-h">
-    <div class="side">
-      <p class="label">Questions</p>
+  <section class="leaf rv" id="faq" aria-labelledby="faq-h">
+    <aside class="stub"><span class="no">06</span><span class="t">Questions</span><p>Four answers</p></aside>
+    <div class="page">
       <h2 id="faq-h">Before you adopt it.</h2>
-    </div>
-    <div class="body">
       <div class="faq">
         <div><h3>Does Withsay run another model?</h3><p>The verification checks use rules and recorded evidence. Your agent can still use its own model.</p></div>
         <div><h3>What if there’s no evidence?</h3><p>A claim may be unverifiable or have no verdict. For supported protected actions, hold the success message and explain what the app could confirm.</p></div>
         <div><h3>What does my app still own?</h3><p>Permissions, tool contracts, safe retries and every path that can reach the customer. Holding a message cannot undo a completed action.</p></div>
         <div><h3>Can I try it without an API key?</h3><p>Yes. The local Git exercise needs no model API key. Other integrations may require provider credentials.</p></div>
       </div>
-      <div style="display:grid;gap:14px">
-        <p class="label" style="color:var(--ink)">About Withsay</p>
-        <p class="about">Withsay is an open-source project for developers building AI agents that act on a user’s behalf. We started with a simple question. When an agent says it finished a task, what evidence can the application check before it passes that message along?</p>
+      <div class="about">
+        <p class="fl">About Withsay</p>
+        <p>Withsay is an open-source project for developers building AI agents that act on a user’s behalf. We started with a simple question. When an agent says it finished a task, what evidence can the application check before it passes that message along?</p>
       </div>
     </div>
   </section>
 
-  <section class="close" aria-labelledby="close-h">
-    <h2 id="close-h">Check the action before you send the confirmation.</h2>
-    <div class="acts" style="margin-top:0">
-      <a class="btn" href="#start">Try it locally <span aria-hidden="true">↑</span></a>
-      <a class="go" href="./docs/limitations/">Read the limits <span aria-hidden="true">→</span></a>
+  <section class="ticket rv" aria-labelledby="close-h">
+    <div class="tstub">
+      <svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><path class="mw" pathLength="1" d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="2"/><path class="sk" pathLength="1" d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg>
+      <span class="fl">Trust the world, not the transcript.</span>
+    </div>
+    <div class="tleaf">
+      <h2 id="close-h">Check the action before you send the confirmation.</h2>
+      <div class="acts" style="padding-top:0">
+        <a class="btn p" href="#start">Try it locally <span aria-hidden="true">↑</span></a>
+        <a class="go" href="./docs/limitations/">Read the limits <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="ledge"><span>An open claim ledger for AI agents</span><i aria-hidden="true"></i><span>Apache 2.0</span></p>
     </div>
   </section>
-  </main>
+</main>
 
-  <footer class="foot">
-    <div class="meta"><a class="wm" href="#" style="font-size:1.1rem" aria-label="withsay.ai, back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-miterlimit="2"/><path d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg><span>with<b>say</b><i>.ai</i></span></a><span aria-hidden="true">/</span><span>Open source under <a href="https://github.com/withsay-ai/withsay/blob/main/LICENSE" style="text-decoration:underline">Apache 2.0</a></span></div>
-    <nav aria-label="Footer">
-      <a href="./docs/">Docs</a>
-      <a href="https://github.com/withsay-ai/withsay">GitHub</a>
-      <a href="https://github.com/withsay-ai/withsay-examples">Examples</a>
-      <a href="./brand.html">Brand</a>
-      <span class="theme" role="group" aria-label="Theme"><button type="button" data-t="auto" aria-pressed="true">Auto</button><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></span>
-    </nav>
-  </footer>
-</div>
+<footer class="w foot">
+  <div class="meta"><a class="lk" href="#" aria-label="withsay.ai, back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-miterlimit="2"/><path d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg><span class="wm">with<b>say</b><i>.ai</i></span></a><span class="f">Open source under <a href="https://github.com/withsay-ai/withsay/blob/main/LICENSE">Apache 2.0</a></span></div>
+  <nav aria-label="Footer">
+    <a href="./docs/">Docs</a>
+    <a href="https://github.com/withsay-ai/withsay">GitHub</a>
+    <a href="https://github.com/withsay-ai/withsay-examples">Examples</a>
+    <a href="./brand.html">Brand</a>
+    <span class="seg theme" role="group" aria-label="Theme"><button type="button" data-t="auto" aria-pressed="true">Auto</button><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></span>
+  </nav>
+</footer>
 
 <script>
 {
   const states = {
-    failed:    {res: "error · order locked", cls: "fail", dec: "HOLD", d: "hold", reply: "We couldn’t cancel order A-17. It’s locked."},
-    pending:   {res: "status · pending",     cls: "",     dec: "WAIT", d: "wait", reply: "We requested cancellation for order A-17. We’re waiting for confirmation."},
-    cancelled: {res: "status · cancelled",   cls: "ok",   dec: "SEND", d: "send", reply: "Order A-17 has been cancelled."}
+    failed:    {res: "error · order locked", cls: "fail", dec: "Hold", d: "c", struck: true,  reply: "We couldn’t cancel order A-17. It’s locked."},
+    pending:   {res: "status · pending",     cls: "",     dec: "Wait", d: "u", struck: false, reply: "We requested cancellation for order A-17. We’re waiting for confirmation."},
+    cancelled: {res: "status · cancelled",   cls: "ok",   dec: "Send", d: "v", struck: false, reply: "Order A-17 has been cancelled."}
   };
   const ev = document.getElementById("ev"), res = document.getElementById("res"), dec = document.getElementById("dec"), reply = document.getElementById("reply"), say = document.getElementById("say");
-  const btns = [...document.querySelectorAll(".seg button")];
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const btns = [...document.querySelectorAll(".ev .seg button")];
+  const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   function show(key) {
     const s = states[key];
     btns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === key)));
-    const apply = () => {
-      res.textContent = s.res; res.className = "res " + s.cls;
-      dec.textContent = s.dec; dec.className = "stamp " + s.d;
-      reply.textContent = s.reply;
-      ev.classList.remove("swap");
-    };
-    if (reduce.matches) apply(); else { ev.classList.add("swap"); setTimeout(apply, 140); }
-    say.textContent = "Tool result " + s.res + ". App decision " + s.dec + ". Customer sees: " + s.reply;
+    res.textContent = s.res; res.className = "res " + s.cls;
+    dec.textContent = s.dec; dec.className = "stamp " + s.d;
+    reply.textContent = s.reply;
+    ev.classList.toggle("struck", s.struck);
+    replay(res, "in-slip"); replay(reply, "in-slip"); replay(dec, "in");
+    say.textContent = "Tool result " + s.res + ". App decision " + s.dec + "." + (s.struck ? " The agent’s draft is struck." : "") + " Customer sees: " + s.reply;
   }
   btns.forEach(b => b.addEventListener("click", () => show(b.dataset.s)));
 
@@ -507,13 +585,19 @@ withsay verify</pre>
       const text = document.getElementById(b.dataset.copy).innerText;
       let ok = false;
       try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
-        const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+        const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.left = "-9999px";
         document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (e2) {} t.remove();
       }
       b.textContent = ok ? "Copied" : "Select and copy";
       clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = b.dataset.label; }, 1800);
     });
   });
+
+  const rv = [...document.querySelectorAll(".rv")];
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {rootMargin: "0px 0px -12% 0px"});
+    rv.forEach(el => io.observe(el));
+  } else rv.forEach(el => el.classList.add("in"));
 
   const root = document.documentElement, tb = [...document.querySelectorAll(".theme button")];
   function theme(t) {
@@ -523,8 +607,6 @@ withsay verify</pre>
   let saved = "auto"; try { saved = localStorage.getItem("withsay-theme") || "auto"; } catch (e) {}
   theme(saved === "light" || saved === "dark" ? saved : "auto");
   tb.forEach(b => b.addEventListener("click", () => { theme(b.dataset.t); try { b.dataset.t === "auto" ? localStorage.removeItem("withsay-theme") : localStorage.setItem("withsay-theme", b.dataset.t); } catch (e) {} }));
-
-  if (location.hash === "#home") history.replaceState(null, "", location.pathname + location.search);
 }
 </script>
 </body>
