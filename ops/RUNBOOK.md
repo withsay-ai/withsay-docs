@@ -36,7 +36,7 @@ Recovered: every receipt row. Not recovered: occurrence and strike rows. They ar
 
 ## Truncated tail (`truncated-tail`)
 
-Sign: `verify` says the file does not end with a newline; an append is refused with "incomplete line".
+Sign: `verify` says the file does not end with a newline (from the next release: `incomplete last line at byte N`); an append is refused with "incomplete line". No command repairs it. These steps are by hand.
 
 1. Stop every writer of the scope.
 2. Copy the damaged `entries.jsonl` somewhere else.
@@ -82,6 +82,50 @@ This is not a drill. Three paths are not supported today (`site/content/docs/lim
 - [ ] **One ledger root per tenant.** A hold matches every scan on its root, and no scope is compared. Do not point two tenants at one root, and choose the root from trusted configuration, never from a label a user supplies. With `withsay managed`, give each tenant its own scope. Keep identities, keys and backups separate per tenant.
 - [ ] **A connector write whose reply was lost** (the connector raised or timed out). The SDK records `failed` on apply and `not_restored` on restore, although the store may have changed; today the hold stays partial. Do not retry, and do not release the hold. `withsay --json unlearn show W-0001` gives each action's channel, locator and state; read that item in the store and record what it holds. If a `failed` item holds `[withheld W-0001 #n]`, the write landed and `restore` will not offer that action. `withsay unlearn show --content W-0001` prints the original on a terminal, if a recovery copy was kept. `withsay managed incomplete --scope NAME` lists `partly_applied` holds only, not `partly_restored` ones.
 - [ ] **Overlapping holds.** A restore does not check the other holds: it can put the text back while another one covers it. Before a restore, run `withsay unlearn list` and compare what each hold still in force withheld (`withsay unlearn show --content W-0002`). Do not restore while another hold covers the same text.
+
+## After restoring a store from a backup
+
+A backup can bring back text that a hold had withheld, while the hold still reads `applied`. After restoring a store from a backup, do this before any reader uses it. It covers file-channel holds only. Set the scope variables and run it from `$WITHSAY_ROOT`, the directory that holds the files.
+
+1. `withsay unlearn list`. Do steps 2 to 6 for each withholding that is `applied` or `partly_applied`.
+2. `withsay unlearn show W --content --out FILE`, with FILE a new file outside the repository.
+3. Copy the text under the `subject` line of FILE, up to the first `action` line, into SUBJECT, also outside the repository.
+4. `withsay unlearn plan --text-file SUBJECT --label "replay of W" --paths GLOB`. Give `--paths` once for every file pattern to search. SUBJECT holds the text only: give again the `--marker`, `--tag`, `--scope`, `--purpose` and `--scope-file` options of the first plan. Read the plan: it must list every restored file that holds the subject.
+5. `withsay unlearn apply P`, where P is the draft the plan printed. Add `--yes` when no terminal is attached. It prints the new id, called NEW here.
+6. Delete FILE and SUBJECT. Then run `withsay unlearn verify NEW --request REQUEST` with a positive control. Exit 2 means the subject was found; a `not_observed` result exits 3. Without a control the result is `incomplete`.
+
+REQUEST names each restored file as a route, and one fact the route must still return:
+
+```json
+{"routes": [{"kind": "resume", "name": "file:memory/notes.md", "checkpoint_b64": "BASE64"}],
+ "control": {"source": {"id": "kept-line", "text": "A line that stays in the file."},
+             "markers": ["A line that stays in the file."]},
+ "unobserved": []}
+```
+
+`BASE64` is the base64 of `{"text": "<the whole file as it is now>"}`.
+
+Do not release the old hold. Name an owner for the old hold and for every route under `routes not observed` or `not tested` (`withsay managed operator`, below, takes the hold's id).
+
+A hold planned with `--no-recovery` has no copy for step 2: plan it from your own record of the subject. A store channel (Mem0, a LangGraph Store, Graphiti, pgvector) is not covered by these steps: plan it again from the application with its connector, and check it there.
+
+## A write whose reply was lost (from the next release)
+
+The action reads `unknown` and counts as held. Do not release the hold, and do not apply again under a new operation id.
+
+1. `withsay unlearn show W` lists the unresolved actions.
+2. `withsay unlearn reconcile W` reads file actions itself. For store items, call `reconcile(client, W, connectors)` from the application: each connector reads its item and the daemon classifies what was read. Replaying `apply` with the same `operation_id` then sends what is still pending.
+3. If an action stays unknown, read the item yourself and record what it holds: `withsay unlearn reconcile W --declare N=applied|not-applied|restored|not-restored --operator NAME --note TEXT`. It is signed as your statement, not as an observation.
+
+`reconcile` exits 0 when nothing is left unresolved and 3 otherwise. A binary older than this cannot read a vault that holds an `unknown` action, so do not downgrade until none is left.
+
+## Overlapping holds (from the next release)
+
+- `restore` does not put back text that another active hold covers. It lists the action as `still_withheld` with that hold's id and exits 3; `--dry-run` shows `would_stay_withheld`. Restore or release the other hold, then restore the first one again.
+- A second hold on an item that already held a placeholder has nothing to put back: its action is `skipped`. End it with `withsay unlearn restore W --release-only`. That stops the hold's guard, so use it only when the hold wrote nothing of its own.
+- `restore --from-vault` reads nothing from the ledger, so it checks no coverage by other holds. It says so before it writes. Compare the holds yourself first: `withsay unlearn list`, then `show --content` for each.
+
+The manual checklist above describes the released binary.
 
 ## Not covered here
 
