@@ -2027,4 +2027,6 @@ Each needs a decision before the code that depends on it. Until then no name or 
    there an evicted label always starts partial. After a rotation drops it, it would start with full coverage. Whether
    the rotation applies without `max_bytes` needs a decision.
 6. `run_protected` takes `session=None` by default. The label it then gives `decide` is not stated; with none, every
-   `receipt_required` run without a session holds `receipt_mismatch`.
+   `receipt_required` run without a session holds `receipt_mismatch`. `reconcile_evidence` and `resolve_pending`, which
+   decide again, take no `session` either. A `protected.json` row has no key that carries it, so the rows of §21.2 that
+   must deliver under `receipt_required` cannot be written with the keys listed there.

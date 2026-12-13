@@ -693,9 +693,11 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
 **The same item, held twice.** When the stored item itself carries `source_version`, a second withdrawal finds it by tag
 and replaces the first hold's placeholder with its own, so the store holds no readable copy. That is kept. Under the
 rule above, restoring the first hold reports the item `still_withheld`, because the second hold's tag covers it.
-Restoring the second hold puts the first placeholder back without its `withsay_withheld` flag, so a later restore of the
-first still answers `not_restored` ("changed since it was withheld"): through the connector the original does not come
-back, and it remains in the first hold's vault copy.
+Releasing the second hold alone (`--release-only`) writes nothing, so the second placeholder stays and the first
+restore answers `not_restored` ("changed since it was withheld"). Restoring the second hold puts the first placeholder
+back without its `withsay_withheld` flag, so the first restore answers `not_restored` again. Both were observed with
+the LangGraph connector on core `ddb6a9a`: through it the original does not come back, and it remains in the first
+hold's vault copy.
 
 ### 21.3 Hold scope (F04)
 
