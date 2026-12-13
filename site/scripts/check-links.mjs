@@ -2,7 +2,7 @@
 //  - every local href and #fragment resolves, at whatever base path the build used
 //  - every heading id listed in anchors.json (the build of bce6703) still exists
 //  - no page makes a universal promise
-//  - guides carry `capability`, `tested` and `evidence` frontmatter (warns for now)
+//  - guides carry `capability`, `tested` and `evidence` frontmatter
 //  - the text of the three start pages is in the HTML without scripts
 // `--write-anchors` records the heading ids of out-dir into anchors.json instead of checking.
 import assert from 'node:assert/strict';
@@ -18,8 +18,7 @@ const anchorsFile = path.join(site, 'scripts', 'anchors.json');
 const BANNED = ['proves every action', 'eliminates hallucinations', 'deletes all memory', 'enterprise-ready'];
 const CAPABILITIES = ['observe', 'retry', 'guard', 'protected delivery', 'withdraw', 'restore'];
 const EVIDENCE = ['fixture', 'live', 'mixed'];
-// shortcut: missing guide frontmatter only warns; set true when every guide carries it.
-const GUIDES_MUST_PASS = false;
+const GUIDES_MUST_PASS = true;
 const START_PAGES = ['index', 'quick-start', 'first-receipt'];
 
 if (!fs.existsSync(path.join(out, 'index.html'))) {
