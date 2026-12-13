@@ -1,9 +1,16 @@
 ---
-title: Verdicts
-description: VERIFIED, CONTRADICTED, UNVERIFIABLE and STALE, how probes and tier-0 rules produce them, and why unverifiable is an answer.
+title: Which answer may I show?
+description: Verdict, evidence and delivery.
 ---
 
-Every claim gets one verdict. A verdict is computed by a pure function from what was observed. No model is involved.
+A verdict says what was observed about one claim. A pure function computes it; no model is involved. Whether to show the answer is a third thing, decided by the host or by [protected delivery](/frameworks/openai-agents#protected-delivery). For the claim "refunded order A-17":
+
+| The run | Verdict (rule) | Evidence | Delivery decision in protected delivery |
+| --- | --- | --- | --- |
+| Only `get_order`, complete trace | CONTRADICTED (`read_only`) | `E0` | `hold`: the fallback text |
+| Only `get_order`, partial trace | UNVERIFIABLE (`incomplete`) | `E0` | `hold` |
+| Refund call whose result says `pending` | UNVERIFIABLE (`weak`, `pending_in_body`) | `E1` | `pending` |
+| Refund call that meets its [contract](#tool-contracts) | VERIFIED (`matched`) | `E3` | `deliver` |
 
 | Verdict | Meaning |
 | --- | --- |
@@ -12,13 +19,15 @@ Every claim gets one verdict. A verdict is computed by a pure function from what
 | <Stamp>UNVERIFIABLE</Stamp> | Nothing covers the claim, or the state could not be read (offline, no token, a timeout, no session-start snapshot, an incomplete trace). |
 | <Stamp>STALE</Stamp> | A re-probe saw state different from the one recorded. |
 
+**A missing verdict is not a pass.** An agent that reports nothing gets no claim and no verdict, and protected delivery does not send its text. **A pending operation is not done**: `run_verified` does not treat `pending_in_body` as VERIFIED, and no erratum is written for it.
+
 Every verdict is written to the ledger as a signed [receipt](/concepts/receipts) when the ledger is initialised.
 
 ## Two tiers
 
 **Tier 1: the world.** For coding agents, a read-only probe looks at state the agent did not write: the git remote, the working tree, a sandboxed re-run of the tests, the GitHub API.
 
-**Tier 0: the run's own tool calls.** For agent frameworks, withsay compares the agent's [structured claims](/concepts/claims#structured-claims-report_completion) with the tool calls recorded for its session. Tier 0 needs no credentials and uses no model. It catches three things:
+**Tier 0: the run's own tool calls.** For agent frameworks, Withsay compares the agent's [structured claims](/concepts/claims#structured-claims-report_completion) with the tool calls recorded for its session. Tier 0 needs no credentials and uses no model. It catches three things:
 
 - a write that was claimed but never made ("refunded A-18" after only reading it),
 - a tool error reported as success ("refunded A-19" when `refund_order` returned `payment API 503`),
@@ -28,7 +37,7 @@ At tier 0, VERIFIED means consistent with the run's own tool calls. It is **not*
 
 ## Probes (tier 1)
 
-Probes are read-only. They never change the repository, the remote or the working tree. Fast probes run inside the stop hook; slow ones run in the background.
+Probes never change the repository, the remote or the working tree. Fast ones run inside the stop hook; slow ones in the background.
 
 - **`git.ls_remote`** (fast). Runs `git ls-remote` against the named remote, the branch's upstream, then every other configured remote. A push to any of them, a fork included, is VERIFIED with that remote named. It is CONTRADICTED only when every remote was read and none has the commit. A shallow clone, a remote tip that is not in the local object database, or an unreachable remote gives UNVERIFIABLE.
 - **`git.head`** (fast). With a SHA in the claim: does that commit exist. Without one: compares local branches with the session-start snapshot. CONTRADICTED only when no local branch moved since the session started **and** the tree has uncommitted tracked changes.
@@ -41,19 +50,13 @@ Probes are read-only. They never change the repository, the remote or the workin
 
 ### Custom probes
 
-Any executable named `withsay-probe-<claim type>` on your `PATH` covers that claim type when no built-in probe does, for example `withsay-probe-deploy.live`. withsay writes one JSON line to its standard input and closes it:
-
-```json
-{"claim":{"id":"01JF…","type":"deploy.live","text_sha256":"…","excerpt":"deployed","hedged":false,"object":{},"source":{},"extracted_by":"rules@0.1.0","state":"PENDING"}}
-```
-
-The probe prints one line:
+Any executable named `withsay-probe-<claim type>` on your `PATH` covers that claim type when no built-in probe does, for example `withsay-probe-deploy.live`. It reads one JSON line, `{"claim": {…}}`, on standard input and prints one:
 
 ```json
 {"verdict":"VERIFIED","observed":{"version":"1.4.2"}}
 ```
 
-`verdict` is `VERIFIED`, `CONTRADICTED` or `UNVERIFIABLE`. A non-zero exit, a timeout (10 s), a malformed line or an `observed` object over 4 KiB makes the claim UNVERIFIABLE. The probe runs with the repository root as its working directory, and the receipt records its kind as `custom.<type>`.
+`verdict` is `VERIFIED`, `CONTRADICTED` or `UNVERIFIABLE`. A non-zero exit, a timeout (10 s), a malformed line or an `observed` object over 4 KiB makes the claim UNVERIFIABLE. It runs at the repository root; the receipt records its kind as `custom.<type>`.
 
 ## Tier-0 rules
 
@@ -75,11 +78,11 @@ Each tier-0 verdict names the rule that decided it, in `Verdict.rule`. The first
 
 A call "matches" when it is the named `tool` (and names the `id`, if one was given), or, without a `tool`, when it names the claim's `id` (see [Which call names the claim](#which-call-names-the-claim)) and its effect fits the claim. A call failed when the framework marked it as an error or its result has `isError: true`. A result such as `{"status": "failed"}` might be a record field, so it is treated as doubtful, never as a failure.
 
-Two limits remain, and the next sections say how to close them. Without a [tool contract](#tool-contracts), a write call that names the id matches a claim of another operation: a claim "refunded order A-17" is matched by an `update_shipping` call for A-17. And VERIFIED at tier 0 states what the run's calls show, at the [evidence level](#evidence-levels) the verdict carries.
+Two limits remain, and the next sections say how to close them. Without a [tool contract](#tool-contracts), a write call that names the id matches a claim of another operation: "refunded order A-17" is matched by an `update_shipping` call for A-17. And VERIFIED at tier 0 states what the run's calls show, at the [evidence level](#evidence-levels) the verdict carries.
 
 ## Which call names the claim
 
-*Amended 2026-12-12.* A call names a claim's id when one string or number leaf of its arguments or result, taken alone, equals the id (`identity: "exact"`), or contains it with a non-alphanumeric character or the leaf's edge on both sides, or equals it when only letters and digits are compared, so `A17` stands for `A-17` (`identity: "bounded"`). Case is ignored and delimiters are kept.
+A call names a claim's id when one string or number leaf of its arguments or result equals the id (`identity: "exact"`), contains it between non-alphanumeric characters or edges, or equals it on letters and digits alone, so `A17` stands for `A-17` (`identity: "bounded"`). Case is ignored.
 
 | Claim id | Call | Names it? |
 | --- | --- | --- |
@@ -88,13 +91,14 @@ Two limits remain, and the next sections say how to close them. Without a [tool 
 | `A-17` | `order_id: "A17"` | yes, bounded |
 | `A-17` | `order_id: "A-170"` | no |
 | `17` | `amount: 1700` or `ref: "017"` | no |
-| `A-17` | two fields, `"A"` and `"17"` | no |
 
-An earlier version joined the letters and digits of every leaf and looked for the id inside the result, which named `A-17` in a call for `A-170`. When that older test would have matched and the new one does not, the verdict is UNVERIFIABLE with `reason_code: "target_mismatch"`. With a tool contract's `id_arg`, only that one argument is read and it must equal the id.
+When only a joined-up reading of the leaves would match (`A-170` for `A-17`), the verdict is UNVERIFIABLE with `reason_code: "target_mismatch"`. With a tool contract's `id_arg`, only that argument is read and it must equal the id.
+
+From the next release, `evidence` comes only from calls with the reported `identity`, so one call's `E3` no longer joins another call's `exact` match. A look-alike that differs only in case stays one id to the daemon.
 
 ## Evidence levels
 
-*Amended 2026-12-12.* Every verdict carries `evidence`, the strength of what supports the claim. Each level supports one sentence, and no stronger one.
+Every verdict carries `evidence`, the strength of what supports the claim. Each level supports one sentence, and no stronger one.
 
 | Level | Meaning | The sentence it supports |
 | --- | --- | --- |
@@ -104,17 +108,17 @@ An earlier version joined the letters and digits of every leaf and looked for th
 | `E3` | confirmed by the system of record | the system of record shows it |
 | `E4` | reconciled against a second record | two records agree |
 
-No probe produces E4 today. A level is `E0` when nothing supports the claim.
+No probe produces E4. From the next release, a contract key `status` (`{tool, id_arg, done}`) lets a later status read of the same id settle a pending or timed-out write: VERIFIED, `E4`, rule `reconciled_by_status`. A level is `E0` when nothing supports the claim.
 
 At tier 0, a matching call whose result is null, empty or hollow all the way down (`{"items": []}`, `[null]`, an MCP `content` of blank text) is `E1`, and a matching call with a result that is not failure-shaped is `E2`. A read that meets its count is `E2`, or `E1` when every counted item is hollow. A matching call whose body says the work is pending is `E1`. Without a tool contract a trace gives at most `E2`; with a contract whose `done` condition holds on the result it gives `E3`. A write call that returned nothing is still VERIFIED (`matched`), because many tools return nothing on success, and the verdict says `E1`. That case is pinned by the conformance corpus and is not changed.
 
-At tier 1, a VERIFIED from a probe that reads a remote system of record (`git.ls_remote`, `github.pull`, `github.checks`) is `E3`. A VERIFIED from a local probe (`git.head`, `git.status`, `files.hash`, `tests.rerun`, a custom probe) is `E2`. Any other tier-1 verdict is `E0`. Source-grounding verdicts carry no `evidence`: they compare a statement with text you supplied, not an action with a system.
+At tier 1, a VERIFIED from a remote system of record (`git.ls_remote`, `github.pull`, `github.checks`) is `E3`, from a local or custom probe `E2`, and any other tier-1 verdict `E0`. Source-grounding verdicts carry no `evidence`.
 
-A caller that needs more than "a call was made" sets `context.min_evidence` (`"E1"` to `"E4"`; `minEvidence` in TypeScript). A VERIFIED below that level is signed UNVERIFIABLE with `reason_code: "evidence_below_minimum"` before it is recorded, so it never withdraws an erratum. `min_evidence` is an argument of `Client.witness` and of the OpenAI Agents `run_verified`, and [`run_protected`](/frameworks/openai-agents#protected-delivery) always asks for `E3`. The other adapters have no option for it, so a caller that needs it calls `witness` itself. An older daemon sends no `evidence`; the client reads it as absent.
+A caller that needs more than "a call was made" sets `context.min_evidence` (`"E1"` to `"E4"`; `minEvidence` in TypeScript). A VERIFIED below it is signed UNVERIFIABLE, `evidence_below_minimum`, so it never withdraws an erratum. `Client.witness` and the OpenAI Agents `run_verified` take it, and [`run_protected`](/frameworks/openai-agents#protected-delivery) always asks for `E3`; with another adapter, call `witness` yourself. An older daemon sends no `evidence`.
 
 ## Tool contracts
 
-*Amended 2026-12-12.* A value of the `tools` map is an effect word (`"read"`, `"write"`, `"unknown"`) or a contract the caller declares. Only `effect` is required.
+A value of the `tools` map is an effect word (`"read"`, `"write"`, `"unknown"`) or a contract the caller declares. Only `effect` is required.
 
 ```json
 {"effect": "write", "operations": ["refund"], "id_arg": "order_id",
@@ -134,7 +138,7 @@ Contracts are not inferred from tool names: that would flip rows the conformance
 
 ## Reason codes
 
-*Amended 2026-12-12.* A verdict may carry `reason_code`. It adds to `rule`: the rule names which row decided, the code names why. `TraceRule` has no new value, because it sits inside signed receipts and an older reader must still parse a newer ledger. All codes sit on a `weak` verdict (UNVERIFIABLE) except `duplicate_items`.
+A verdict may carry `reason_code`. It adds to `rule`: the rule names which row decided, the code names why. `TraceRule` has no new value, because it sits inside signed receipts and an older reader must still parse a newer ledger. All codes sit on a `weak` verdict (UNVERIFIABLE) except `duplicate_items`.
 
 | `reason_code` | Meaning |
 | --- | --- |
@@ -146,12 +150,7 @@ Contracts are not inferred from tool names: that would flip rows the conformance
 
 ## Unverifiable is an answer
 
-A wrong contradiction costs more trust than a miss. So:
-
-- A probe error is never evidence against the agent. No network, no token, a timeout or a missing snapshot all give UNVERIFIABLE.
-- Probes are conservative: a push to a fork, a shallow clone, an expired token, a dirty submodule or an ambiguous path ends as VERIFIED or UNVERIFIABLE, not CONTRADICTED.
-- The reason says what is missing, for example `no probe covers deploy.live` or `no session-start snapshot`, so you can add it.
-- An unverifiable claim is never struck and creates no erratum.
+A wrong contradiction costs more trust than a miss. A probe error (no network or token, a timeout, a missing snapshot) is never evidence against the agent, and an ambiguous case (a fork, a shallow clone, a dirty submodule) ends VERIFIED or UNVERIFIABLE. The reason says what is missing, for example `no probe covers deploy.live`. An unverifiable claim is never struck and creates no erratum.
 
 ## How a claim moves
 
@@ -165,4 +164,6 @@ A wrong contradiction costs more trust than a miss. So:
 | VERIFIED or CONTRADICTED | a re-probe sees changed state | STALE |
 | STALE | a re-probe agrees or conflicts | VERIFIED or CONTRADICTED |
 
-`withsay check` with no text re-probes the last session's VERIFIED and CONTRADICTED claims. If the state changed it records a STALE receipt, then the new verdict.
+`withsay check` with no text re-probes the last session's VERIFIED and CONTRADICTED claims. If the state changed it records a STALE receipt, then the new verdict. At core `ddb6a9a` a re-probe that ends CONTRADICTED creates no erratum and a STALE claim is not probed again; the next release fixes both.
+
+Next: [what did the checker see?](/concepts/coverage)

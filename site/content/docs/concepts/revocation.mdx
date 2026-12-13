@@ -1,9 +1,9 @@
 ---
-title: Revocation checks
-description: A source was withdrawn for one tenant. Look for it on the routes you test, and get a signed receipt for what was and was not observed.
+title: Check a withdrawn version
+description: Test routes for a withdrawn source.
 ---
 
-A document, a contract or a policy was withdrawn for one tenant. Two questions follow: can the app's normal retrieval still return it, and can a resumed agent still carry it in its saved state? A revocation check answers both for the routes you test and signs each answer. It reads text only: no model, no embeddings, no network.
+A document or a policy was withdrawn for one tenant: say the refund policy behind the [incident](/concepts/coverage), or here a pricing agreement. Can normal retrieval still return it, and can a resumed agent still carry it in saved state? A revocation check answers for the routes you test and signs each answer. It reads text only: no model, no embeddings, no network.
 
 This is a pilot. It finds literal copies and copies tagged with the withdrawn version. It does not see your store, run your retriever or resume your agent: you pass in what those returned.
 
@@ -37,6 +37,16 @@ const result = await revocationCheck(client, {
 
 From a shell, `withsay revocation-check --request <file or ->` takes the same request as JSON.
 
+Three destinations in one check (core `ddb6a9a`):
+
+| Destination | Result | Do next |
+| --- | --- | --- |
+| Returns the marker | CONTRADICTED `leak_marker` | Remove that copy, run again |
+| Returns results without the control document | UNVERIFIABLE `route_unproven`: it shows nothing | Fix the query or the route so the control is found |
+| Cannot be reached | No result: name it in `unobserved` | Get access; do not count it as clean |
+
+A route with the control and no marker is `not_observed`, still UNVERIFIABLE. No combination yields an overall pass.
+
 ## What a result means
 
 | Verdict | Rule | When |
@@ -55,7 +65,7 @@ The CLI has no exit 0 for this check: it exits 2 when a source was found and 3 o
 
 A receipt records the labels you gave (tenant, source id, route name), hashes of the source version and of each marker, counts, and the rule. It never holds the source text, the markers, the queries, the item ids or the checkpoint. With `privacy.store_excerpts = false` the labels are hashed too. A ledger that holds a revocation receipt cannot be verified by a withsay older than this version.
 
-Nothing here checks that tenant or purpose are meaningful, who withdrew the source, or whether they were entitled to. They are labels you chose, signed by this machine's key.
+Tenant and purpose are labels you chose, signed by this machine's key; nothing checks who withdrew the source or was entitled to.
 
 ## Known limits
 
@@ -64,3 +74,5 @@ The scanner folds case and punctuation, reads JSON, JSON lines, text, base64 and
 Duplicate keys in the request are refused by `withsay revocation-check`, but the daemon op reads the last value, because the request is parsed before the op sees it.
 
 A runnable offline example is in [`examples/revocation-python`](https://github.com/withsay-ai/withsay-examples/tree/main/revocation-python).
+
+Next: [withdraw selected records](/concepts/unlearn)

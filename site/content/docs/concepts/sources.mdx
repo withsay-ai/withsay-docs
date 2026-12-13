@@ -1,9 +1,21 @@
 ---
-title: Checking against a source
-description: Values in a summary or a report, checked against the document the app supplied. Text matching and number parsing, no model.
+title: Check a summary against a source
+description: Values matched to a document.
 ---
 
-A summarizer, a report writer or a RAG agent states facts it took from a document: "revenue grew 12%", "the Berlin office reopened in March". Pass the document as `sources` and withsay checks every such value against it.
+Pass the document an answer was written from as `sources`, and Withsay checks each value by text matching and number parsing, no model. Say the monthly report behind the [incident](/concepts/coverage) reads as follows (core `ddb6a9a`, offline):
+
+> Refunds issued in March were 4,213 dollars. The policy says "a refund is sent only after the order is checked".
+
+| The summary says | Kind | Result |
+| --- | --- | --- |
+| Refunds issued in March were $4.2k. | exact value | VERIFIED `found` |
+| The policy says "a refund is sent only after the order is paid". | misquote | CONTRADICTED `misquote` |
+| The Berlin office cleared 40 cases. | unsupported paraphrase | UNVERIFIABLE `absent` |
+
+The misquote creates an erratum; fix the word and ask again, and remove the scratch `.withsay/` when done.
+
+**Withsay does not extract documents.** Turn a PDF or a web page into text yourself and pass that text; what your extractor drops or garbles is checked as it stands.
 
 ```python
 result = client.witness(
@@ -34,7 +46,7 @@ What it reads: percentages, amounts of money (`$`, `€`, `£`, `¥`, with `k`/`
 
 ## Never a wrongful strike
 
-A contradiction strikes text, so withsay only contradicts when the source is unambiguous:
+A contradiction strikes text, so Withsay only contradicts when the source is unambiguous:
 
 - an approximate value on either side ("about 10%", "nearly", "40+") is never contradicted;
 - a hedged or negated sentence on either side is never evidence;
@@ -45,18 +57,9 @@ A 109-case corpus runs in CI, many of them traps: a single false contradiction o
 
 ## Tables
 
-A count that no sentence states ("the table lists 4 open incidents") is checked against a Markdown table: lines that start and end with `|`, whose second line is `|---|`. The table's caption is the nearest line within the two above it, or its first header cell. Its rows are the lines after the separator, without empty rows and without a row whose first cell is `Total`, `Sum`, `Subtotal` or `All`. A table with a blank cell in any other row is not counted: the blank may be text wrapped from the row above.
+A count that no sentence states ("the table lists 4 open incidents") is checked against a Markdown table (lines that start and end with `|`, a `|---|` second line). Its caption is the nearest line within the two above it, or its first header cell. Rows are counted without empty ones and without a `Total`, `Sum`, `Subtotal` or `All` row.
 
-The count is checked only when exactly one table has a caption whose words are all in the claim, and every other word of the claim only says where the count is stated ("table", "lists", "shows", "recorded"). It is not checked when:
-
-- two tables could be meant;
-- the first column does not name what the caption names ("Open incidents" over a `Team` column: each row is a team), or a column counts ("Count", "Qty", "#");
-- a row is a section heading ("| **EU** | |") or elided ("| … |");
-- the count is approximate or open-ended ("about 5", "at least 3", "more than 3", "40+");
-- the claim names something the caption does not ("5 critical incidents" against "Open incidents", "incidents in 2025");
-- a row is ragged, or reads like a total the rule does not know ("Grand total", "Average");
-- the caption is hedged ("Planned hires");
-- the claimed number appears anywhere in the source, a cell included (it may be what was meant).
+The count is checked only when exactly one table has a caption whose words are all in the claim, and every other word only says where the count is stated ("table", "lists", "shows"). It is not checked when two tables could be meant; the first column does not name what the caption names, or a column counts ("Count", "Qty", "#"); a row is blank in a cell, a section heading, elided, ragged or an unknown total ("Grand total"); the count is approximate or open-ended ("about 5", "at least 3", "40+"); the claim or the caption adds a qualifier or a hedge ("5 critical incidents" against "Open incidents", "Planned hires"); or the claimed number appears anywhere in the source.
 
 ## Quotes
 
@@ -80,7 +83,7 @@ result = client.witness(text=answer, trace=trace, trace_sources=True)
 const result = await client.witness({ text: answer, trace, traceSources: true });
 ```
 
-With `trace_sources`, every read in the trace (a tool whose effect is `read`, by its name or your `tools` map) that succeeded and returned a string becomes a source named `trace:<tool>#<n>` (`n` is the call's position in the trace), after your own sources and within the same limits. They can verify a value: the agent read it. They can contradict one only when the trace is complete (`coverage: "full"`, no call truncated or pending, and every result the agent saw is a string read that is not cut), because a partial trace cannot show that a value was never read. In the receipt these sources carry `"from": "trace"`. A write's result is never a source, since it may only echo what the agent wrote. A result that may hold the agent's own words (a tool whose effect is unknown, such as a shell command or a sub-agent; a result that is not a string; one with a line repeating a string the agent passed as an argument, such as a file it wrote read back or a search that repeats its query) never verifies or contradicts, but it still keeps another source from contradicting a value it states. Declare a fetch tool as `read` in `tools` to use its results.
+With `trace_sources`, every read in the trace that succeeded and returned a string becomes a source named `trace:<tool>#<n>` (`n` is the call's position), after your own sources, within the same limits, and marked `"from": "trace"` in the receipt. It can verify a value. It can contradict one only when the trace is complete (`coverage: "full"`, no call truncated or pending, every result a whole string), because a partial trace cannot show a value was never read. A write's result is never a source. A result that may hold the agent's own words (a tool of unknown effect, such as a shell or a sub-agent; a non-string; a line repeating an argument) never verifies or contradicts, but still stops another source contradicting a value it states. Declare a fetch tool as `read` in `tools` to use its results.
 
 ## What VERIFIED means
 
@@ -95,3 +98,5 @@ With `trace_sources`, every read in the trace (a tool whose effect is `read`, by
 - Check a document the agent read only in part. Pass the whole document; the agent's own reading is a [tool-trace](/concepts/coverage) claim ("read 40 pages" against its page reads).
 
 The [summarizer example](https://github.com/withsay-ai/withsay-examples/tree/main/summarizer-python) runs the whole story offline: witness, block, trace, strike, receipt.
+
+Next: [check a withdrawn version](/concepts/revocation)
