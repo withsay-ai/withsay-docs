@@ -1863,6 +1863,9 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
   §20.3 predicate); Mem0 and Graphiti `single-writer-assumed` with `single_writer=True`, `refused` with `False`.
 - The pgvector connector tells JSON `null`, SQL NULL and `{}` apart when it reads the metadata, its write predicate
   matches each of the three, and `remove` and `restore` write back the kind they read: SQL NULL stays SQL NULL.
+- When `compare_and_set` reports that the delete applied, the outcome is `applied`; a later read that finds an item is
+  noted in `why` (`recreated by another writer after the delete`) and does not change the state. Without
+  `compare_and_set` the same observation is `unknown` (unlearn.md §21.1: never `failed` after the mutating call).
 
 ### 21.2 Evidence requirement (F05)
 
@@ -2002,7 +2005,7 @@ recorder.
 
 ### 21.6 Behaviour changes (old and new)
 
-A caller that opts into nothing sees no change from this section, except rows 9 and E. The changes to withdrawal that every
+A caller that opts into nothing sees no change from this section, except rows 9, E and F. The changes to withdrawal that every
 caller sees are `unlearn.md` §21.5.
 
 | # | Change | Who sees it | Old ↔ new |
@@ -2013,6 +2016,7 @@ caller sees are `unlearn.md` §21.5.
 | 9 | `evidence` comes only from calls with the reported `identity` (§21.3) | Every caller, when the good calls of a claim differ in identity | Before, the strongest evidence of any good call was reported beside the strongest identity of any |
 | D | A second receipt for one claim when the trace differs (§21.2) | Receipt readers under `receipt_required` | Opt-in only; default mode signs as today |
 | E | pgvector: a row whose metadata is JSON `null` can be withheld and struck; SQL NULL stays NULL (§21.1) | pgvector users | Before, such a row was never matched and NULL came back as `{}` |
+| F | A conditional delete that applied is `applied` even when the key is recreated (§21.1) | LangGraph connector users | Before, `failed` although the delete happened |
 
 Unchanged on purpose: `run_verified` / `runVerified`; `decide` with no new argument (every existing `protected.json`
 row keeps its expectation); protocol number 1; the default LangGraph connector (still permissive, now pinned by a test
