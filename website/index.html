@@ -158,6 +158,7 @@ html:not(.js) .static{display:block}
 /* figures: recorded runs drawn in the brand, one file per theme */
 .shot{display:grid;gap:10px}
 .shot img{display:block;width:100%;height:auto}
+.shot .sc{overflow-x:auto}
 .shot .d{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .shot .l{display:none}:root:not([data-theme="light"]) .shot .d{display:block}}
 :root[data-theme="dark"] .shot .l{display:none}:root[data-theme="dark"] .shot .d{display:block}
@@ -273,6 +274,7 @@ html:not(.js) .theme{display:none}
   .ledge{flex-wrap:wrap}.ledge i{display:none}
   .faq>div,.fw,.lessons{grid-template-columns:1fr}
   .vl{grid-template-columns:1fr;gap:16px}
+  .shot img{min-width:680px}
   .ev .hd,.ev .bd,.sees,.ev .ft{padding-left:16px;padding-right:16px}
 }
 @media (max-width:420px){.ev .seg button{font-size:.76rem;padding:10px 4px}.ev .ft{flex-direction:column;gap:2px}}
@@ -355,9 +357,11 @@ html:not(.js) .theme{display:none}
       <h2 id="demo-h">One claim, checked twice.</h2>
       <p class="lead">The agent says it pushed to main. Withsay asks the remote. Before the push, the answer is no. After the push, it’s yes.</p>
       <figure class="shot">
+        <div class="sc">
         <img class="l" src="./assets/withsay-check-demo-light.svg" width="960" height="468" loading="lazy" alt="withsay check &quot;pushed to origin/main&quot; prints a receipt with the claim struck: main is absent on every remote, CONTRADICTED, exit 2. After git push origin main, the same check prints VERIFIED, exit 0.">
         <img class="d" src="./assets/withsay-check-demo-dark.svg" width="960" height="468" loading="lazy" alt="" aria-hidden="true">
-        <figcaption class="cap">Recorded from the commands under Try it locally, in a throwaway repository.</figcaption>
+        </div>
+        <figcaption class="cap">Real output from the two checks, in a throwaway repository.</figcaption>
       </figure>
       <ul class="vl" aria-label="The three verdicts">
         <li><span class="stamp v">Verified</span><span>The evidence backs the claim.</span></li>
@@ -457,8 +461,10 @@ withsay verify</pre>
       <h2 id="unlearn-h">When your agent quotes a fact you retired.</h2>
       <p class="lead">You can’t make a model unlearn something. You can stop feeding it. Unlearn finds an old fact in your agent’s notes and memory, withholds it and checks whether it still turns up.</p>
       <figure class="shot">
+        <div class="sc">
         <img class="l" src="./assets/withsay-unlearn-light.svg" width="960" height="316" loading="lazy" alt="Unlearn in three steps. Apply: the retired Globex discount sentence is replaced by a withheld placeholder and the original goes to a local vault. Verify: a copy the plan never named still states the discount, CONTRADICTED. Restore: the sentence comes back byte-identical, VERIFIED.">
         <img class="d" src="./assets/withsay-unlearn-dark.svg" width="960" height="316" loading="lazy" alt="" aria-hidden="true">
+        </div>
         <figcaption class="cap">A recorded run from lesson 06.</figcaption>
       </figure>
       <p><a class="go" href="./learn/#unlearn">Try Unlearn in lesson 06 <span aria-hidden="true">→</span></a> &nbsp; <a class="go" href="./docs/concepts/unlearn/">How Unlearn works <span aria-hidden="true">→</span></a></p>
