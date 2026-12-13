@@ -1,6 +1,6 @@
 # withsay.ai website
 
-- `index.html`: the site. One self-contained file with six hash-routed views (home, try it, examples, how it works, study, a receipt). It was built from `docs/source/website-mockup.html`; items 23 and 24 below record the open-source and plain-language rewrite, which dropped the pricing view. The in-page specimen notes stay.
+- `index.html`: the site. One self-contained landing page: hero, a four-step demonstration, framework selection, memory withdrawal, an evidence card, limits and contributor links (item 30). Items 1 to 29 are the history of the earlier page, which had six hash-routed views; where they describe a view or section that item 30 removed, they no longer apply.
 - `brand.html`: the brand style guide, copied from `docs/source/brand-style-guide.html` with one bug fix (item 12 below).
 
 ## View locally
@@ -9,9 +9,15 @@ Open `website/index.html` in a browser, or serve the folder:
 
     python3 -m http.server -d website
 
-Then open http://localhost:8000/. The in-browser hash check needs a secure context (`file://` or `localhost`).
+Then open http://localhost:8000/.
 
 The Auto / Light / Dark control at the right of the header switches the theme and remembers the choice (item 13 below).
+
+## Check
+
+    node --test website/tests/site.test.mjs
+
+It reads `index.html` as text: title, links, page order, the four frames, the observed verdicts, the sample labels, hosts and anchors. It does not render the page, so it says nothing about layout or contrast.
 
 ## Changes from the mockup
 
@@ -45,8 +51,10 @@ The Auto / Light / Dark control at the right of the header switches the theme an
 26. The hero receipt no longer shows rows that say what a customer or a guest saw, or "cannot be saved again": the ledger does not record those (`docs/design/lineage.md` draws them as "not recorded"). The rows name the adapter or the connector that acted.
 27. The old tagline was reworded to "Struck, left readable" in `index.html`, `brand.html` and the docs index, and the brand vocabulary line no longer lists the house-banned words. Other wording that used them (a heading about forgetting, a line about the next session, a test count, removal wording) was rewritten. The claim-matching patterns in the demo script read `pass(?:ed)`, so the page holds no banned word in its text and still matches an agent that writes it.
 28. Open: the "Three paths" row for `examples/approved-plan-python` links an example that another package adds; the link is dead until that package lands. The compatibility table of the documentation package is not linked: the README lists the version labels, taken from the manifests, and no number was changed.
-29. No site check is defined for `website/` beyond the Pages workflow, which copies it. The checks run for item 25 to 28 were: every tag balanced, the script parsed by `node --check`, the page loaded in a browser with no console error, and the words of the house list searched for in the page, the README and the docs index.
+29. At the time no site check was defined for `website/` beyond the Pages workflow, which copies it. The checks run for item 25 to 28 were: every tag balanced, the script parsed by `node --check`, the page loaded in a browser with no console error, and the words of the house list searched for in the page, the README and the docs index.
 
-Snippets follow §7 to §9 of the design. §12 asks that each be copied from a marked region of an `examples/` file; those files did not exist when this was written, so the snippets must be re-checked against `examples/` once it lands.
+30. Framework review, page 19: the homepage is a guided decision. The title is "Withsay | Verify AI agent actions with tool evidence", the two hero buttons are "Try a failed action" and "Choose your framework", the header links to GitHub and the star request follows the demonstration. The demonstration has four steps (predict, inspect, change, build), each with a stable id (`#frame-predict` and so on); without JavaScript all of them show. The views "Try it", "Examples", "How it works", "Study" and "A receipt" and the older home sections are gone, most of their subject matter being in the docs; the study is now one paragraph under the contributor links. The old `#demo`, `#examples`, `#product`, `#study` and `#receipt` links still land on the page.
+
+    Every sample carries `data-sample`, the word "Simulation" and the tested revision, and states only what a run showed. The sources are the lessons `actions.protected.wrong-target` (and its TypeScript twin) and `withdrawal.late-copy`, run at core `ddb6a9a`. When the tested revision changes, rerun them and update the samples, the preview-card text, the commands and `REVISION` in the test.
 
 Noted and not changed, because they are design drift and not rule breaks: the receipt's top edge is solid where the guide shows it dashed, and some sizes and durations are slightly off the type and motion scales. In `brand.html`, mute on paper is stated as 6.6:1 but computes to 6.25:1 (it is 6.65:1 on sheet). It still passes 4.5:1, so the figure was left as it is.
