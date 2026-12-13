@@ -1,7 +1,7 @@
 # Usability protocol: first receipt, and reading a receipt and a lineage page
 
 Status: materials for two studies the owner runs. Nothing in this directory records a session. `SHEET.csv` holds a
-header and no rows. Until the owner has run sessions and filled the sheet, no statement about how people fare with the
+header and no rows, and so does `NOTES.csv`. Until the owner has run sessions and filled the sheet, no statement about how people fare with the
 tool is supported by this repository.
 
 What a machine can measure is measured separately: `scripts/usability/first_receipt_timer.py` runs the commands of
@@ -12,10 +12,15 @@ What a machine can measure is measured separately: `scripts/usability/first_rece
 | | Study 1: first receipt | Study 2: reading |
 | --- | --- | --- |
 | Question | Does a first-time user, with the page as the only guide, reach a first receipt, and how long does it take? | After reading a receipt and a lineage page, do users answer comprehension items with the key? |
-| Participants | Ten | Ten, different people from study 1 |
+| Participants | Ten first-time developers across the intended stacks | Ten readers, different people from study 1 |
 | Threshold the owner set | A receipt on the screen within five minutes of the participant's start | None set in advance; the share correct is reported with its count |
 | Materials | `first-receipt.mdx`, a prepared machine | Stimuli A and B and items Q01 to Q10 in `QUESTIONS.md`, printed |
 | Sheet tasks | `first_receipt` | `receipt_page`, `lineage_page`, `Q01` to `Q10` |
+
+Internal targets, not results: eight of ten developers reach the first receipt without help after installation, and
+nine of ten participants distinguish unknown (`UNVERIFIABLE`) from `VERIFIED` (item U5 in `QUESTIONS.md`). Ten people
+are used to find problems, not to state a rate. Fix the two largest problems and run the studies again before any
+public statement about time.
 
 The five-minute threshold is the owner's criterion for scoring study 1. It is not a property of the tool, and no
 document may state a time as one. A result is a count of participants and a median, with `n`.
@@ -31,14 +36,16 @@ Include a person who:
 Exclude a person who works on withsay, who has a business relationship with the owner, or who took part in the other
 study. Record how each participant was found and a one-line description of their background (role and years of
 terminal use), against the participant code, in a file kept apart from the sheet. Aim for a mix of backgrounds; do not
-recruit people expected to do well. Ten is the planned `n`. If fewer complete, the score reports the `n` it has.
+recruit people expected to do well. For study 1, cover the stacks the pages are written for (shell, Python,
+TypeScript) and record which one each person uses. Ten is the planned `n`. If fewer complete, the score reports the `n` it has.
 
 ## 3. Setup
 
 Study 1: a computer with `git` 2.28 or newer (name and email set), a terminal, a browser, and a built `withsay` on the
 `PATH`. The binary is built before the participant arrives, because nothing is published and a source build has its own
-duration and failure modes. If the owner wants the build measured, add a separate task row named in the sheet's notes
-and report it apart from `first_receipt`; this sheet does not score it. The page is open in the browser. The scratch
+duration and failure modes. Build time is not task time: record when the build for that machine started and ended in
+`NOTES.csv` (`build_start`, `build_end`) and report it apart from `first_receipt`. The sheet takes no build row, since
+the scorer accepts no other study 1 task. The page is open in the browser. The scratch
 directory does not exist. The home directory is a fresh account or a directory chosen with `HOME` set, so the session
 touches no real key or settings.
 
@@ -47,7 +54,8 @@ answer key is not on the table.
 
 ## 4. What the moderator reads
 
-Read each block word for word. Do not add to it.
+Read each block word for word. Do not add to it. The first attempt has no coaching: give no hint, and do not explain
+a word, a command or an output until the closing questions are answered.
 
 Opening, both studies:
 
@@ -58,7 +66,7 @@ Opening, both studies:
 
 Study 1, before the task:
 
-> This is a page that lists commands. Using only this page, please get to the point where the tool shows you a receipt.
+> This is a page that lists commands. Before you start, tell me what you expect the tool to show you. Using only this page, please get to the point where the tool shows you a receipt.
 > I will tell you when the page has done what you came for. Start when you are ready, and tell me when you begin.
 
 Study 2, before the reading task:
@@ -76,11 +84,13 @@ When a participant has been silent for two minutes:
 
 Closing, both studies:
 
-> That is the end. Thank you. Is there anything on the page that you expected to find and did not?
+> That is the end of the task. I have a few open questions. There is no list to choose from, and "I don't know" is an
+> answer. (Read U1 to U5 from `QUESTIONS.md`, one at a time.) Is there anything on the page that you expected to find
+> and did not?
 
 ## 5. What is recorded, and when
 
-All of it goes in `SHEET.csv`, one row per participant per task. The columns are:
+Times, errors, help and item answers go in `SHEET.csv`, one row per participant per task. The columns are:
 
 | Column | Meaning |
 | --- | --- |
@@ -100,6 +110,18 @@ requires `completed`, `help_asked` and `errors` only on the non-item rows; it re
 Record the time from a clock the moderator reads, not from the participant. Do not correct a row afterwards. If a
 row was wrong, add a line to the notes file saying which and why, and leave the row as it was written. The two
 exceptions are in sections 6 and 8, and each leaves a line in the notes.
+
+`NOTES.csv` takes one row per participant for what the sheet has no column for. The scorer does not read it.
+
+| Column | Meaning |
+| --- | --- |
+| `participant` | The same code as in the sheet. |
+| `group` | `developer` (study 1) or `reader` (study 2). |
+| `stack` | What a developer uses: `shell`, `python` or `typescript`. Readers leave it empty. |
+| `build_start`, `build_end` | ISO 8601 times in UTC for building the binary. Readers leave them empty. |
+| `earliest_confusing_step` | The first heading, command or line at which the participant stopped, misread or said they did not understand. Empty if none. |
+| `expected_result` | What a developer said they expected to see, before starting. |
+| `u1` to `u5` | The answers to the open questions, in the participant's words, shortened. No file content, key, path or name. |
 
 ## 6. What stops a session
 
@@ -136,8 +158,8 @@ It does not say how the tool works for anyone else, and it does not make a time 
 
 ## 8. After the sessions
 
-Keep the sheet, the notes file and the consent pages as the consent text says. If a participant withdraws, delete
-their rows from the sheet and say so in the notes. Report the `n`, the date, the page's `page_sha256` and the binary's
+Keep the sheet, `NOTES.csv`, the other notes and the consent pages as the consent text says. If a participant withdraws, delete
+their rows from the sheet and from `NOTES.csv` and say so in the notes. Report the `n`, the date, the page's `page_sha256` and the binary's
 version from the same day's `first-receipt-run.json`, so a later reader can see which page and binary were used.
 
 ## 9. What stays with the owner

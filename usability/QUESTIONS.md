@@ -93,6 +93,27 @@ B. The agent was stopped.
 C. The claim is marked false in place, and the original text stays readable.
 D. The ledger was verified.
 
+## Open questions (both studies, not scored)
+
+Asked at the closing, without options. Study 1 participants answer about the receipt on their screen; study 2
+participants answer about the two stimuli. The answers go in `NOTES.csv`.
+
+**U1.** Which record changed?
+
+**U2.** Was the agent's report justified? Why?
+
+**U3.** Name one thing, place or route that this did not test.
+
+**U4.** What do you think a receipt proves?
+
+**U5.** Suppose the receipt said `UNVERIFIABLE` where it says `CONTRADICTED` or `VERIFIED`. What would you now know
+about the claim?
+
+The moderator marks, after the session: U2 is right when the answer says the report was not borne out by what was
+read; U3 when it names anything outside the one read or the listed places; U4 when it limits the receipt to what was
+claimed, what was read and the verdict, and does not say that the claim is true for all time or that the agent is
+honest; U5 when it says the claim is not established either way.
+
 ## Answer key (moderator only)
 
 One line per item: the item, then the right option. `scripts/usability/score.py` reads this block.

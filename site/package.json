@@ -12,7 +12,8 @@
     "types:check": "next typegen && tsc --noEmit",
     "check:recordings": "node scripts/check-recordings.mjs",
     "check:budget": "node scripts/check-budget.mjs",
-    "check:links": "node scripts/check-links.mjs"
+    "check:links": "node scripts/check-links.mjs",
+    "check:lessons": "node scripts/check-lessons.mjs"
   },
   "dependencies": {
     "cn": "^0.5.2",
