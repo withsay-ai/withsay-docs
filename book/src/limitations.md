@@ -55,13 +55,14 @@ Until a run against the real product is recorded for an item, treat it as unsupp
 - Codex hook event names and `Stop` input fields. `withsay init --harness codex` writes `.codex/hooks.json` from an unconfirmed design; Codex runs a new or changed hook only after you trust it in `/hooks`.
 - OpenCode event shapes, and whether an idle handler can read the last assistant message. The shim is `plugins/opencode/withsay.ts`. OpenCode cannot be kept working by a hook, so a contradiction there never blocks.
 - Hook support in Cursor, Gemini CLI, Copilot CLI, Amp, Aider, Cline and Goose: not supported and not planned before v1.0. `withsay check` works with any agent's text from your shell.
-- The pgvector connector has not run against a hosted or production PostgreSQL. From the next release a suite runs it on a local PostgreSQL 16 with a stand-in daemon.
+- The pgvector connector has not run against a hosted or production PostgreSQL. A suite runs it on a local PostgreSQL 16 with a stand-in daemon.
 
 ### Protected delivery
 
 *Added 2026-12-12; unreleased.* [`run_protected`](https://withsay.ai/docs/frameworks/openai-agents/#protected-delivery) (OpenAI Agents adapters) does not cover the cases below.
 
 - A write tool with no contract: it is treated as a read.
+- A write that failed or timed out being issued again. Without `operations` and `idempotency_arg`, a send-back lets the model call the write tool again, up to `max_retries + 1` times. For a tool that is not idempotent use `assurance="high"` or `max_retries=0`.
 - Hosted tools, handoffs and streaming.
 - Durable idempotency: the operation id is not stored, and nothing stops your code from running an operation twice.
 - An action performed in an earlier run of the same conversation: it must be performed again or confirmed by your code.
@@ -157,7 +158,8 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 
 - A LangGraph `BaseStore` has no conditional write. Without a `compare_and_set` of your own, the connector either refuses to mutate (`require_conditional=True`) or keeps a window between read and write in which another writer's edit can be lost. A writer that goes around your `compare_and_set` is not excluded.
 - Mem0 and Graphiti have no conditional write here.
-- The pgvector connector ran against PostgreSQL 16.11 with pgvector 0.7.0 in `test_postgres_real.py`: 47 passed, 2 expected failures for the JSON null finding. On plain sqlite, `CAST(x AS jsonb)` is not a JSON cast, so the metadata predicate compares nothing.
+- `strike --undo` withdraws the correction even when a struck file could not be put back; it names that file. Running it again signs another withdrawal receipt.
+- The pgvector connector ran against PostgreSQL 16.11 with pgvector 0.7.0 in `test_postgres_real.py`: 56 passed. On plain sqlite, `CAST(x AS jsonb)` is not a JSON cast, so the metadata predicate compares nothing.
 
 #### Session state
 
@@ -188,7 +190,7 @@ A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial cov
 
 An engineering review of 12 December 2026 raised 36 findings. This repository's response to it is `docs/design/review-response.md`. What the work behind these pages did and did not cover:
 
-- **Not run against live providers.** No finding about a memory connector was run against a hosted store. The real stores used are LangGraph's `InMemoryStore` and PostgreSQL: the pgvector connector ran against PostgreSQL 16.11 with pgvector 0.7.0 in `test_postgres_real.py`: 47 passed, 2 expected failures for the JSON null finding. Mem0 (open source and platform), other LangGraph stores and Graphiti with a graph database were not used. Every connector behaviour on these pages (undo with several corrections, restore with metadata edited during a hold, `on_incomplete`, the recheck version tag) was shown on in-memory doubles. A live-provider matrix is an owner action and is not done.
+- **Not run against live providers.** No finding about a memory connector was run against a hosted store. The real stores used are LangGraph's `InMemoryStore` and PostgreSQL: the pgvector connector ran against PostgreSQL 16.11 with pgvector 0.7.0 in `test_postgres_real.py`: 56 passed. Mem0 (open source and platform), other LangGraph stores and Graphiti with a graph database were not used. Every connector behaviour on these pages (undo with several corrections, restore with metadata edited during a hold, `on_incomplete`, the recheck version tag) was shown on in-memory doubles. A live-provider matrix is an owner action and is not done.
 - **No independent cryptographic audit** of the receipt and bundle formats has been done. A check inside this repository, including any second reader written by the same project, is not one.
 - **No customer traffic.** Nothing here was measured on a customer's agents, and no usability test with first-time users has been run.
 - **Rekor against a local stand-in only.** `withsay anchor submit` and `readback` were run against a server on the loopback address that can be made to lie in ten ways. The submission is shaped for Rekor v2; the read calls are shaped for the v1 API from its public description and were not checked against a live log. Submission to the real log, with an independent readback, has not been done.
@@ -200,7 +202,7 @@ An engineering review of 12 December 2026 raised 36 findings. This repository's 
 - **`on_incomplete="stop"` and `require_plan_digest` default to off.** Turning either on is a choice per caller or per repository, or one setting for both: `profile = "strict"` (or `WITHSAY_PROFILE=strict`) turns on `require_plan_digest` in the daemon and makes the Python and TypeScript clients default `on_incomplete` to `"stop"` through `health.profile`. See [Defaults profile](cli.md#defaults-profile). No default was changed; making `strict` the default is the owner's decision (O14), and it is one line, `DEFAULT_PROFILE` in `crates/withsay-core/src/config.rs`.
 - **The daemon binds a plan digest and checks no approver.** An `approval` sent with an apply is the caller's declaration, recorded as declared by the caller and not authenticated; it is not an authorisation.
 - **A delivery report is the host's word.** `delivery_report` records what the host says it did with a reply. Withsay.ai did not observe it, the daemon cannot tell who the host is, and the `reporter` is a declaration too. See [Withholding a subject](https://withsay.ai/docs/concepts/unlearn/#approving-a-plan-the-digest).
-- **Graphiti and pgvector.** Their connectors follow the same strike, undo, restore, recheck and `on_incomplete` rules as the Mem0 and LangGraph Store connectors and pass the same shared fixtures. Graphiti has only run against in-memory doubles: no graph database was used. The pgvector connector ran against PostgreSQL 16.11 with pgvector 0.7.0 in `test_postgres_real.py`: 47 passed, 2 expected failures for the JSON null finding.
+- **Graphiti and pgvector.** Their connectors follow the same strike, undo, restore, recheck and `on_incomplete` rules as the Mem0 and LangGraph Store connectors and pass the same shared fixtures. Graphiti has only run against in-memory doubles: no graph database was used. The pgvector connector ran against PostgreSQL 16.11 with pgvector 0.7.0 in `test_postgres_real.py`: 56 passed.
 
 ## Design risks
 

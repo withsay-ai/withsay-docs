@@ -96,7 +96,7 @@ Entry points: `withsay`, and under it `claude-agent-sdk`, `langchain`, `openai-a
 
 ## Release pipeline (built, not run)
 
-`.github/workflows/release.yml` builds binaries for macOS and Linux, the Python wheel and sdist, and the TypeScript tarball, with `SHA256SUMS` and a manifest. It has not been run: it starts only when the owner pushes a tag beginning with `v`. Signing and each registry publish step stay off until the owner configures them, and the crates job would be refused today because workspace dependencies carry no version. `scripts/release/dry_run.sh` builds what it can for your own machine and uploads nothing.
+`.github/workflows/release.yml` builds binaries for macOS and Linux, the Python wheel and sdist, and the TypeScript tarball, with `SHA256SUMS` and a manifest. It has not been run: it starts only when the owner pushes a tag beginning with `v`. Signing and each registry publish step stay off until the owner configures them, and the crates job would be refused today because workspace dependencies carry no version. Signing and publishing also wait for a release decision about the built files, read from the repository variable `RELEASE_DECISION`. The gate is a consistency check, not an authorization: anyone who can set repository variables can pass it. `scripts/release/dry_run.sh` builds what it can for your own machine and uploads nothing.
 
 `install.sh` is for a release you name:
 

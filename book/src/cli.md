@@ -239,6 +239,7 @@ withsay unlearn apply   DRAFT [--yes] [--dry-run] [--resume] [--allow-empty] [--
 withsay unlearn verify  ID [--request PATH|-] [--marker-file PATH]
 withsay unlearn restore ID [--channel NAME]... [--dry-run] [--force] [--release-only]
 withsay unlearn restore ID --from-vault --yes [--channel NAME]...
+withsay unlearn reconcile ID [--declare N=OUTCOME]... [--operator NAME] [--note TEXT]
 withsay unlearn show    ID [--content [--out PATH]]
 withsay unlearn list    [--state STATE] [--drafts [--prune]]
 withsay unlearn lineage ID [FLAGS]
@@ -307,6 +308,10 @@ Puts back what a withholding replaced. A file placeholder is put back where it s
 - `--force` also puts back a placeholder that was edited but still starts as written (`[withheld W-0042 #3`); it never writes where no placeholder stands.
 - `--release-only` stops the guard and the notice and leaves every channel as it is. For a `--no-recovery` withholding it is the only way to stop the guard. It works for a declaration whose manifest the vault lacks.
 - `--from-vault --yes` is the recovery path for a ledger that no longer holds the declaration. It finds `W-id` in the vault by id (the vault of this ledger, else the one directory that holds it; more than one is refused), puts the files back under the same compare-and-set, reads nothing from the ledger and signs nothing. Store items need a connector and the declaration, and are listed as not restored here. It exits 64 without `--yes`.
+
+### `reconcile`
+
+*From the next release.* Settles actions of [unknown outcome](https://withsay.ai/docs/concepts/unlearn/#when-the-outcome-is-unknown). `--declare N=applied|not-applied|restored|not-restored` records your own statement and needs `--operator`. It exits 0 when nothing is left unknown and 3 otherwise.
 
 ### `show`, `list` and `lineage`
 
