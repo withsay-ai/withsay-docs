@@ -8,7 +8,7 @@ evidence: fixture
 
 `GraphitiConnector` finds the Graphiti facts (`EntityEdge.fact`) that repeat an active erratum and strikes them in place, on the same edge. It is async, like Graphiti, takes a `withsay.AsyncClient`, needs `withsay serve` and writes to your graph. Read from `graphiti-core` 0.32.1.
 
-**It assumes one writer.** Graphiti has no conditional write, so do not add episodes to the same groups while you strike, withdraw or restore. From the next release `single_writer=False` makes `remove` and `restore` write nothing and say so.
+**It assumes one writer.** Graphiti has no conditional write, so do not add episodes to the same groups while you strike, withdraw or restore. From the next release `single_writer=False` makes `strike`, `undo`, `remove` and `restore` write nothing and say so.
 
 ```python
 from withsay import AsyncClient

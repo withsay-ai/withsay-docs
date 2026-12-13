@@ -27,12 +27,12 @@ guard.undo()                         # restore rows whose erratum has since been
 `where` is required. A dict means equality on those columns; `None` means the whole table. No SQL fragment can be given. The only SQL sent, built from allow-listed (`[A-Za-z_][A-Za-z0-9_]{0,62}`), always double-quoted identifiers and `%s` parameters:
 
 ```sql
-SELECT "id", "text", "meta" FROM T [WHERE "k" = %s AND … AND "id" > %s] ORDER BY "id" LIMIT %s
+SELECT "id", "text", "meta", "meta" IS NULL FROM T [WHERE "k" = %s AND … AND "id" > %s] ORDER BY "id" LIMIT %s
 UPDATE T SET "text" = %s, "meta" = %s WHERE "id" = %s AND "text" = %s AND CAST("meta" AS jsonb) = CAST(%s AS jsonb) [AND "k" = %s …]
 INSERT INTO T ("c1", …) VALUES (%s, …)
 ```
 
-The `UPDATE` is a compare-and-set on the text and on the metadata as it was read. Withdrawing and restoring a withheld record use the same predicates, on `DELETE` too, and add `CAST("embedding" AS text) = %s` (your `vector_column`) when one is set. `to_json` (default `json.dumps` with `allow_nan=False`) builds the metadata parameter; pass `psycopg.types.json.Jsonb` or `psycopg2.extras.Json` if your driver refuses a string for a `jsonb` column. On a database where `CAST(x AS jsonb)` is not a JSON cast (plain sqlite turns both sides into a number), the metadata predicate compares nothing; the text predicate still applies.
+The `UPDATE` is a compare-and-set on the text and on the metadata as it was read (`"meta" IS NULL` when the column held SQL NULL, which the fourth column of the `SELECT` tells from JSON `null`). Withdrawing and restoring a withheld record use the same predicates, on `DELETE` too, and add `CAST("embedding" AS text) = %s` (your `vector_column`) when one is set. `to_json` (default `json.dumps` with `allow_nan=False`) builds the metadata parameter; pass `psycopg.types.json.Jsonb` or `psycopg2.extras.Json` if your driver refuses a string for a `jsonb` column. On a database where `CAST(x AS jsonb)` is not a JSON cast (plain sqlite turns both sides into a number), the metadata predicate compares nothing; the text predicate still applies.
 
 ## Supported columns
 
@@ -43,13 +43,13 @@ The `UPDATE` is a compare-and-set on the text and on the metadata as it was read
 | Metadata | `jsonb`, `json` or text holding a JSON object. Without one: `ALTER TABLE … ADD COLUMN withsay jsonb` |
 | Vector | Optional `vector_column`, compared as text |
 
-The released tests run these statements on `sqlite3` only, so the PostgreSQL types in this table are shown by the suite below, from the next release.
+The PostgreSQL types in this table are shown by the suite below; the other pgvector tests run these statements on `sqlite3`.
 
-NULL metadata: the released connector matches SQL NULL with `IS NULL` but writes it back as `{}`, and it never writes a row whose metadata is JSON `null`. From the next release SQL NULL, JSON `null` and `{}` are told apart, such a row can be struck and withheld, and each kind is written back as read.
+NULL metadata: the released connector matches SQL NULL with `IS NULL` but writes it back as `{}`, and it never writes a row whose metadata is JSON `null`. From the next release SQL NULL, JSON `null` and `{}` are told apart, and `remove` and `restore` write back the kind they read. A row whose metadata is JSON `null` is matched: a delete withholds it and restores the same kind. A placeholder and a strike need an object to carry their keys, so they report `skipped: metadata` as before.
 
 ## Two connections
 
-From the next release the repository holds a suite that runs the connector on a real PostgreSQL while a second connection edits the same rows. One case changes only the metadata between the scan and the write: the connector reports `changed`, and the second writer's value stays. Run it from `clients/python`, with `initdb` on your `PATH` or `WITHSAY_PG_DSN` set:
+The repository holds a suite that runs the connector on a real PostgreSQL while a second connection edits the same rows. One case changes only the metadata between the scan and the write: the connector reports `changed`, and the second writer's value stays. Run it from `clients/python`, with `initdb` on your `PATH` or `WITHSAY_PG_DSN` set:
 
 ```sh
 uv run --with 'psycopg[binary]' --all-extras pytest tests/pgvector/test_postgres_real.py
