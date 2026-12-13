@@ -1989,7 +1989,7 @@ async def ack_delivery(client, decision, *, sink: str, delivered_sha256: str, ou
 the least recently used recorder that is not in flight; when only in-flight ones remain it drops the oldest calls
 of the largest and marks it partial. A run marks its recorder in flight for its duration. Adapters take
 `scope: str | None = None`; the map key is `scope + "\x1f" + session` when it is set. The evicted-label filter is
-never emptied and grows from 2^20 to 2^22 bits (512 KiB per process): under 1% of new labels start partial up to
+never emptied and grows from 2^20 to 2^22 bits (512 KiB for each registry, one filter per registry as in §20.4): under 1% of new labels start partial up to
 200,000 evictions, about 14% at 1,000,000. An evicted label always starts partial, as today. Defaults keep today's
 behaviour.
 
