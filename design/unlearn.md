@@ -658,6 +658,8 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   `partly_applied` with action 0 pending, labelled "no connector was given for this channel": a bug, fixed here.
   `unlearn_restore`: unknown actions are listed in `unresolved`; when
   nothing else is eligible the error is `invalid_state` "… have an unknown outcome; reconcile them first".
+  Today's "nothing to restore" stays `bad_request` for compatibility; the new `invalid_state` error can succeed after
+  `reconcile`.
 - Daemon-actor (file) actions are read by the daemon itself in `unlearn_reconcile`; the caller sends no result.
 - CLI: `withsay unlearn reconcile W-… [--declare N=applied|not-applied|restored|not-restored --operator NAME --note TEXT]`.
   Exit 0 when nothing is left unresolved, 3 otherwise.
