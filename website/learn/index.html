@@ -514,7 +514,7 @@ html:not(.js) .static{display:block}
         <div class="track" role="group" aria-label="Lesson 01 steps"></div>
         <div class="desk">
           <div class="slip" aria-live="polite"></div>
-          <div class="term">
+          <div class="term wrap">
             <div class="h"><span><b>notes</b> / scratch repository</span><span>Replay</span></div>
             <pre tabindex="0" aria-label="Terminal for lesson 01"></pre>
             <div class="ft"><span>Recorded run · examples/unlearn-cli · 13 Dec 2026</span><span>Ids, times and hashes will differ</span></div>
@@ -1015,7 +1015,7 @@ cat notes/pricing.md</pre>
       bind: (s, a) => { legend(s, term0); s.querySelector("[data-act]").addEventListener("click", e => { term0.hi(null); a.act(e.currentTarget); }); }},
     {label: "Apply", html: () => `
       <h3>The notes now read a placeholder.</h3>
-      <p>Apply put <code>[withheld W-0000 #0]</code> where the words were, in both files. The originals went to a vault under <code>WITHSAY_HOME</code>, outside your repository.</p>
+      <p>Apply put a placeholder such as <code>[withheld W-0000 #0]</code> where the words were, in both files. The originals went to a vault under <code>WITHSAY_HOME</code>, outside your repository.</p>
       <p>It ends with “nothing was verified”. Applying a change isn’t checking it, and Unlearn keeps the two apart.</p>
       <div class="do"><button type="button" class="p" data-act>Search for copies</button></div>`,
       bind: actOn},
