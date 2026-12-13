@@ -637,7 +637,8 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   | apply | equals the action's placeholder `[withheld W-… #n]` | `Applied` | `applied_reconciled` |
   | apply | its salted hash equals the action's pre-hash (original) | back to `Intent`; returned in `pending` to be sent again under the same `operation_id` | none |
   | apply | anything else, item present | `Skipped("conflict: changed since it was read")`; vault copy kept | `skipped` |
-  | apply | absent, or `available: false` | stays `unknown` | none |
+  | apply | not a delete and absent; or `available: false` | stays `unknown` | none |
+  | apply | the action is a delete, `available: true`, `present: false` | `Applied` | `applied_reconciled` |
   | restore | equals the vault original | `Restored` | `restored_reconciled` |
   | restore | equals the placeholder | back to restore-pending; returned in `pending` with its original | none |
   | restore | anything else, item present | `NotRestored("conflict: changed since it was read")` | `not_restored` |
@@ -772,6 +773,7 @@ A caller that changes nothing sees no change, except rows 1 to 4 and A.
 | 5 | A vault manifest may hold `unknown`; a binary older than this work cannot read that manifest | Anyone downgrading mid-reconciliation | stated in the design and the runbook; a test holds that the new binary reads a manifest written by `ddb6a9a` |
 | 6 | New receipts: `outcome_unknown`, `applied_reconciled`, `restored_reconciled`, `reconciled_declared`, `still_withheld`, `delivery_acked`, `restore_unknown`, `restore_declared`; `observed` keys `covered_after_restore`, `declared`, `operation`; `/withholding/scope_h` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
 | A | A connector's `restore` answers `not_restored` or `unknown`, never `failed` (§21.1) | Callers that read restore states | Before, `failed` made `unlearn_report` reject the whole batch |
+| C | A delete whose reply was lost reconciles as `applied` when the item is absent (§21.1) | Callers of `reconcile` | New op; nothing existing changes |
 
 Unchanged on purpose: protocol number 1; the default LangGraph connector (still permissive).
 
@@ -787,8 +789,6 @@ Unchanged on purpose: protocol number 1; the default LangGraph connector (still 
 - A hold covers an original only where the guard matches it: by that hold's markers or version tags. A copy the guard
   cannot match is put back.
 - `restore --from-vault` reads nothing from the ledger, so it checks no coverage.
-- Reconciliation never settles an action from an absent item. A delete that happened but whose reply was lost therefore
-  stays `unknown` until the operator declares it.
 - A replay sent while the first call is still dispatching returns the same pending actions. Nothing here locks them,
   so the host runs one call per `operation_id` at a time.
 - A manifest that holds `unknown` cannot be read by an older binary (§21.5, row 5). The runbook says so.
