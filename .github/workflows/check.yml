@@ -40,4 +40,7 @@ jobs:
           pnpm run check:recordings
           pnpm run test:demo
           DOCS_BASE_PATH=/docs pnpm build
+          pnpm run check:links
           pnpm run check:budget
+          pnpm build
+          pnpm run check:links
