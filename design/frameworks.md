@@ -2017,7 +2017,7 @@ caller sees are `unlearn.md` §21.5.
 
 | # | Change | Who sees it | Old ↔ new |
 | --- | --- | --- | --- |
-| 6 | New receipts: `delivery_acked`, `reconciled_by_status`; `observed` key `operation` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
+| 6 | New receipts: `delivery_acked`, `reconciled_by_status`; `observed` keys `operation`, `reported` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
 | 7 | `Intent.digest` | none | unchanged when `params` is None (a test pins one known digest) |
 | 8 | Everything else in §21.1 to §21.5 | none unless opted in | defaults are today's |
 | 9 | `evidence` comes only from calls with the reported `identity` (§21.3) | Every caller, when the good calls of a claim differ in identity | Before, the strongest evidence of any good call was reported beside the strongest identity of any |
