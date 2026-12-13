@@ -79,10 +79,21 @@ test('the demonstration says what the runs showed', () => {
   has(text(byId('case-cancelled')), 'Verified', 'E3', 'deliver', 'Cancelled A-17');
   has(text(byId('case-wrong-id')), 'A-170', 'did not run', 'Unverifiable', 'E0', 'target_mismatch', 'hold',
     'We could not confirm the requested change.');
-  has(text(byId('case-no-report')), 'No verdict', 'no_report', 'hold', 'We could not confirm the requested change.');
+  has(text(byId('case-no-report')), 'No verdict', 'claim_target_mismatch, no_report', 'hold', 'We could not confirm the requested change.');
   has(text(byId('frame-build')), 'run_protected', 'runProtected', 'openai-agents 0.27.0', '@openai/agents 0.23.2',
     'tests/openai_agents/test_protected.py', 'Hosted tools');
   assert.ok(!byId('demo').includes('Contradicted'), 'no run in the demonstration ended CONTRADICTED');
+});
+
+// design/frameworks.md §12 and design/review-response.md WP18 require these of the site.
+test('the limits earlier designs require are still stated', () => {
+  const frameworks = text(byId('frameworks'));
+  has(frameworks, 'structured claims with its own tool calls', 'no credentials', 'no model', 'only read', 'after a tool error',
+    'fewer were fetched', 'Check a Git claim', 'Evaluate a restricted workflow', 'Inspect a bundle', 'scripted, offline');
+  has(text(byId('limits')), 'not an observation of the world', 'never struck', 'partial', 'not who approved',
+    'does not confirm who signed');
+  has(byId('limits'), './docs/limitations/#what-the-december-2026-review-covered-and-did-not');
+  has(text(byId('evidence')), 'at most E2', 'No probe produces E4');
 });
 
 test('every sample is labelled a simulation with the tested revision', () => {
@@ -128,7 +139,7 @@ test('ids are unique, in-page links land, and the old view links still work', ()
   const ids = [...markup.matchAll(/\sid="([^"]*)"/g)].map((m) => m[1]);
   assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
   for (const l of links) if (l.href.startsWith('#')) assert.ok(ids.includes(l.href.slice(1)), l.href);
-  for (const [, ref] of markup.matchAll(/\saria-controls="([^"]*)"/g)) assert.ok(ids.includes(ref), ref);
+  for (const [, ref] of markup.matchAll(/\s(?:aria-controls|data-copy)="([^"]*)"/g)) assert.ok(ids.includes(ref), ref);
   for (const old of ['home', 'demo', 'examples', 'product', 'study', 'receipt']) assert.ok(ids.includes(old), `#${old}`);
 });
 

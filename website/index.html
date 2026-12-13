@@ -137,7 +137,7 @@ html:not(.js) [data-switch],html:not(.js) [data-copy]{display:none}
 .tabs{margin-bottom:-26px}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.cmd{display:grid;gap:8px;justify-items:start}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;justify-items:start}
 .cmd pre{justify-self:stretch}
 .rows p+p{margin-top:8px}
 </style>
@@ -239,7 +239,7 @@ html:not(.js) [data-switch],html:not(.js) [data-copy]{display:none}
       <div class="r"><span>tool call</span><i></i><span>cancel(order_id="A-17")</span></div>
       <div class="r"><span>tool result</span><i></i><span>{"status":"cancelled"}</span></div>
       <div class="r"><span>claim verdict</span><i></i><span><span class="stamp s">No verdict</span></span></div>
-      <div class="r"><span>reason</span><i></i><span>no_report</span></div>
+      <div class="r"><span>reasons</span><i></i><span>claim_target_mismatch, no_report</span></div>
       <div class="r"><span>decision</span><i></i><span>hold</span></div>
       <div class="r"><span>customer reads</span><i></i><span class="bl">“We could not confirm the requested change.”</span></div>
     </div>
@@ -359,6 +359,8 @@ npm test</pre><button type="button" data-copy="build-ts-cmd">Copy</button></div>
         <div><a href="./docs/frameworks/mcp/">MCP proxy</a><span>Any MCP client; it checks only what goes through the proxy</span></div>
         <div><a href="./docs/frameworks/opentelemetry/">OpenTelemetry</a><span>Checks exported spans after the fact</span></div>
       </div>
+      <p>With no credentials and no model, an adapter compares the agent’s structured claims with its own tool calls. It catches a claimed write when the run only read, success claimed after a tool error, and N sources claimed when fewer were fetched.</p>
+      <p>Run one, scripted, offline: <a href="https://github.com/withsay-ai/withsay-examples/tree/main/cli">Check a Git claim</a> · <a href="https://github.com/withsay-ai/withsay-examples/tree/main/approved-plan-python">Evaluate a restricted workflow</a> · <a href="https://github.com/withsay-ai/withsay-examples/tree/main/lineage-python">Inspect a bundle</a></p>
       <p class="f">The clients are not on PyPI or npm yet: install them from the repository.</p>
     </div>
   </section>
@@ -380,7 +382,7 @@ npm test</pre><button type="button" data-copy="build-ts-cmd">Copy</button></div>
       <div class="r"><span>a CRM export</span><i></i><span class="yl">never checked</span></div>
       <div class="r"><span>the scope as a whole</span><i></i><span class="yl">not resolved</span></div>
     </div>
-    <p><b>Limit:</b> in the same run with the third store’s note reworded to “Enterprise clients renewing get eighteen percent off.”, the check reported <code>not_observed</code> and the note stayed. A paraphrase with no marker is not found.</p>
+    <p><b>Limit:</b> in a variant run where the third store’s note read “Enterprise clients renewing get eighteen percent off.”, the check reported <code>not_observed</code> and the note stayed. A paraphrase with no marker is not found.</p>
   </div>
 </div>
       <p><a href="./docs/concepts/unlearn/">How withdrawal works</a> · <a href="./docs/memory/">Memory connectors</a></p>
@@ -402,6 +404,7 @@ npm test</pre><button type="button" data-copy="build-ts-cmd">Copy</button></div>
     </div>
   </div>
 </div>
+      <p class="f">VERIFIED means the evidence named in the receipt matched the claim. A tool trace alone supports at most E2 unless you declare what a completed result looks like. No probe produces E4 today.</p>
     </div>
   </section>
 
@@ -410,12 +413,15 @@ npm test</pre><button type="button" data-copy="build-ts-cmd">Copy</button></div>
     <div class="page">
       <h2>What it does not do.</h2>
       <div class="rows">
-        <div><span class="fl">A false tool result</span><span>If a tool reports success falsely and no check reads the system of record, Withsay believes the tool.</span></div>
+        <div><span class="fl">A false tool result</span><span>In a framework adapter, VERIFIED means consistent with the run’s own tool calls. It is not an observation of the world; a tool that reports success falsely passes.</span></div>
         <div><span class="fl">No evidence</span><span>A claim nothing covers is unverifiable. It is never struck and never called false.</span></div>
+        <div><span class="fl">A cut check</span><span>By default the write or the answer goes on, and only the returned fields say the check was partial. <code>on_incomplete="stop"</code> raises or holds instead.</span></div>
+        <div><span class="fl">Approval</span><span>A withdrawal can be bound to the digest of the reviewed plan. The daemon checks the digest, not who approved.</span></div>
+        <div><span class="fl">A bundle’s signer</span><span>A check that takes its keys from the bundle does not confirm who signed.</span></div>
         <div><span class="fl">Reworded memory</span><span>A copy that a memory store has reworded can be missed.</span></div>
         <div><span class="fl">Not yet shown</span><span>The memory connectors have not been run against live stores, and there has been no independent cryptographic audit.</span></div>
       </div>
-      <p><a href="./docs/limitations/">Know what remains unverified</a></p>
+      <p><a href="./docs/limitations/">Know what remains unverified</a> · <a href="./docs/limitations/#what-the-december-2026-review-covered-and-did-not">What the December 2026 review did not run</a></p>
     </div>
   </section>
 </div>
