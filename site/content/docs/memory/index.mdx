@@ -112,7 +112,16 @@ With `on_incomplete="stop"` (`onIncomplete: 'stop'` in TypeScript), Mem0's `add`
 
 ## Connector support
 
-*Added 2026-12-12; unreleased.* The LangGraph Store and pgvector connectors have a `SUPPORT` mapping on each instance, with the keys `discovery`, `conditional_mutation`, `recovery_fidelity`, `version_propagation`, `write_interception` and `retrieval_coverage`, and the values `enforced`, `fixture-only` and `unsupported`. Read it from your own instance. On the LangGraph connector `conditional_mutation` is `enforced` only when you pass `compare_and_set`, and that is as strong as your function.
+*Added 2026-12-12; unreleased.* The LangGraph Store and pgvector connectors have a `SUPPORT` mapping on each instance, with the keys `discovery`, `conditional_mutation`, `recovery_fidelity`, `version_propagation`, `write_interception` and `retrieval_coverage`, and the values `enforced`, `fixture-only` and `unsupported`. Read it from your own instance. On the LangGraph connector the values are:
+
+| Key | Value |
+| --- | --- |
+| `discovery` | `fixture-only` |
+| `conditional_mutation` | `enforced` when you pass `compare_and_set`, which is as strong as your function; otherwise `unsupported` |
+| `recovery_fidelity` | `fixture-only` |
+| `version_propagation` | `fixture-only` |
+| `write_interception` | `fixture-only`, and the connector's `put` only |
+| `retrieval_coverage` | `unsupported`: `reprobe` never sets `complete` |
 
 The table is what was exercised as of 12 December 2026. Every cell is **fixture-only**: shown on test doubles or an in-memory store, not on a production provider.
 
