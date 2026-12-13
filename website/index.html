@@ -205,12 +205,6 @@ td:first-child{white-space:nowrap}
 .fw a:hover .n span{transform:translateX(3px)}
 .fw .t{font-size:.92rem;color:var(--mute)}
 
-/* unlearn: three moves */
-.moves{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}
-.moves li{border-top:2px solid var(--ink);padding:14px 0 0;display:grid;gap:6px;align-content:start}
-.moves span{font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.moves b{font:700 1.08rem/1.25 var(--sans);letter-spacing:-.01em}
-
 /* good to know */
 .faq{border-top:2px solid var(--ink)}
 .faq>div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:8px 24px;padding:18px 0;border-bottom:1px solid var(--rule)}
@@ -278,7 +272,7 @@ html:not(.js) .theme{display:none}
   html{scroll-padding-top:110px}
   .ledge{flex-wrap:wrap}.ledge i{display:none}
   .faq>div,.fw,.lessons{grid-template-columns:1fr}
-  .vl,.moves{grid-template-columns:1fr;gap:16px}
+  .vl{grid-template-columns:1fr;gap:16px}
   .ev .hd,.ev .bd,.sees,.ev .ft{padding-left:16px;padding-right:16px}
 }
 @media (max-width:420px){.ev .seg button{font-size:.76rem;padding:10px 4px}.ev .ft{flex-direction:column;gap:2px}}
@@ -460,18 +454,13 @@ withsay verify</pre>
   <section class="leaf rv" id="unlearn" aria-labelledby="unlearn-h">
     <aside class="stub"><span class="no">05</span><span class="t">Unlearn</span><p>Changes no model</p></aside>
     <div class="page">
-      <h2 id="unlearn-h">Take back a fact your agent keeps quoting.</h2>
+      <h2 id="unlearn-h">When your agent quotes a fact you retired.</h2>
       <p class="lead">You can’t make a model unlearn something. You can stop feeding it. Unlearn finds an old fact in your agent’s notes and memory, withholds it and checks whether it still turns up.</p>
       <figure class="shot">
         <img class="l" src="./assets/withsay-unlearn-light.svg" width="960" height="316" loading="lazy" alt="Unlearn in three steps. Apply: the retired Globex discount sentence is replaced by a withheld placeholder and the original goes to a local vault. Verify: a copy the plan never named still states the discount, CONTRADICTED. Restore: the sentence comes back byte-identical, VERIFIED.">
         <img class="d" src="./assets/withsay-unlearn-dark.svg" width="960" height="316" loading="lazy" alt="" aria-hidden="true">
         <figcaption class="cap">A recorded run from lesson 06.</figcaption>
       </figure>
-      <ol class="moves">
-        <li><span>Apply</span><b>Withhold the old fact.</b>The original goes to a local vault.</li>
-        <li><span>Verify</span><b>Look for copies.</b>If one still turns up, the verdict says so.</li>
-        <li><span>Restore</span><b>Put it back.</b>Byte for byte, from the vault.</li>
-      </ol>
       <p><a class="go" href="./learn/#unlearn">Try Unlearn in lesson 06 <span aria-hidden="true">→</span></a> &nbsp; <a class="go" href="./docs/concepts/unlearn/">How Unlearn works <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
