@@ -80,7 +80,7 @@ Until a run against the real product is recorded for an item, treat it as unsupp
 
 - **A withdrawn fact comes back in other words.** Only literal copies, tagged items and declared derivatives are reached. Action: Run `verify` on each route; read `not_observed` as unknown. Evidence needed: a matcher of meaning; none is built.
 - **Another writer's edit is lost.** A LangGraph `BaseStore` has no conditional write. Action: Pass `compare_and_set`, or set `require_conditional=True`. Evidence needed: A conditional write in the store.
-- **A correction recorded during a write is missed.** A correction recorded between a write's check and its recheck (`on_incomplete="stop"`) is found at the next strike or scan, not by the recheck. Action: Run `strike(apply=True)` again after concurrent corrections. Evidence needed: A recheck that also reads corrections.
+- **A correction recorded during a write is missed.** A correction recorded between a write's check and its recheck is found at the next strike or scan, not by the recheck. This is the recheck under `on_incomplete="stop"`. Action: Run `strike(apply=True)` again after concurrent corrections. Evidence needed: A recheck that also reads corrections.
 
 ### Withholding a subject
 
