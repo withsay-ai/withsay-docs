@@ -682,8 +682,8 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   before `reconcile` moved it back to pending. `read` is added to the LangGraph, pgvector, Mem0 and Graphiti
   connectors.
 
-`restored_reconciled`, and `restore_declared` with `restored`, are restore rules: when no action of the hold is left
-held, the guard is released as §21.2 says (`released`, once). `applied_reconciled`, and a declaration of `applied`,
+`restored_reconciled`, and `restore_declared` with `restored`, are restore rules: after one, the guard is released
+when the rule of §21.2 ("When the guard is released") allows it (`released`, once). `applied_reconciled`, and a declaration of `applied`,
 `not_applied` or `not_restored`, never release it. A declared `not_applied` is stored as `Failed`.
 
 One claim type per rule stays:
@@ -709,8 +709,13 @@ One claim type per rule stays:
 - When every action of the hold is restored or still withheld, the hold's own guard is released (the existing
   `released` receipt, once). Restoring the same hold again later is allowed, restores what is no longer covered, and
   signs no second `released`.
-  A hold that released its guard while an action is `still_withheld` answers `partly_restored` with `still_withheld`
-  listed, not `released`. `released` is answered only when no action is left `Applied`.
+  Status of that restore, with `still_withheld` listed in both cases: `partly_restored` when it put at least one
+  action back, `released` when it put none back (the guard is released and every placeholder stays, which is what
+  `--release-only` leaves). `--release-only` itself is unchanged and answers `released`.
+- **When the guard is released, in one rule.** An action in `Intent` or `unknown` keeps the guard. An `Applied`
+  action keeps it too, unless it has a `still_withheld` receipt newer than its apply (another hold then guards the
+  text). Every other state is as today. The rule is evaluated at the end of a restore and after a restore-phase
+  `unlearn_reconcile`.
 - When a restore or release ends another hold's cover, the reply gains `now_eligible: [{"id": "W-0001", "n": [1]}]`.
 - Serialization: the decision generation is stored with the hold. At `unlearn_report` (restore phase), if
   `guard_generation` moved, coverage is computed again for the actions reported restored; a covered one is returned
