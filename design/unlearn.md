@@ -729,7 +729,9 @@ daemon lists `restore_coverage`, it writes nothing and returns `skipped`, why `a
 capability the daemon has no cover rule, so the connector overwrites as today: a skip there would let the first restore
 put the text back while the second hold has nothing applied.) The store keeps the first hold's placeholder and flag. The
 second hold's markers and tags still guard the text. Restoring the first hold while the second is active reports
-`still_withheld`. After the second is released or restored (it has nothing to write for that item), the first restore
+`still_withheld`. The second hold has nothing to put back for that item, so it is ended with `--release-only`
+(`restore(..., release_only=True)`); a plain restore of a hold whose only actions were skipped answers "nothing to
+restore" as today, and its apply answers `partly_applied`. After the second is released, the first restore
 finds its own placeholder and puts the original back. On core `ddb6a9a` the second withdrawal replaced the placeholder
 and the original could not come back through the connector.
 
