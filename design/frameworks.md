@@ -1979,8 +1979,10 @@ async def ack_delivery(client, decision, *, sink: str, delivered_sha256: str, ou
 - **Evidence and identity from the same calls** (daemon, `withsay-tier0`, rows 5 and 6 of §4.6). Over the good calls,
   `identity` is the strongest of them, and `evidence` is the strongest among the good calls with that identity. Today
   the two maxima are taken apart, so a look-alike call's E3 joins another call's `exact`: for a claim about `A-17`,
-  where the `A-17` call returned open and an `a-17` or `A17` call returned cancelled, the verdict is VERIFIED, E3,
-  `exact`. This is a verdict rule for every caller, not an option. No pinned corpus scenario may change.
+  where the `A-17` call returned open and an `A17` call returned cancelled, the verdict is VERIFIED, E3,
+  `exact`. A call for `a-17` is not changed by this rule: §4.6 reads ids without regard to case, so it is `exact`
+  for the daemon and the verdict stays VERIFIED, E3. That case is closed in protected delivery by
+  `target_ambiguous` above, which compares bytes; `witness` and `run_verified` keep it as a limit (§21.7). This is a verdict rule for every caller, not an option. No pinned corpus scenario may change.
 - New closed-list reasons in all: `recording_failed`, `missing_receipt`, `receipt_mismatch`, `stale_evidence`,
   `params_not_authorized`, `operation_conflict`, `operation_in_flight`, `outcome_unknown`, `deadline_exceeded`,
   `target_ambiguous`. TypeScript uses the same strings.
@@ -2049,6 +2051,7 @@ red, by design); release signing and registry jobs (stay off).
   This is kept: creation tools return the id only in the result. A contract with `id_arg` reads that argument alone,
   and protected delivery needs `exact` and E3. A wrong target that shares no characters with the claimed one
   (`A-18`) is `weak` without a reason code; `target_mismatch` is given only when the old concatenated test finds the id.
+- Two ids that differ only in case are one id for the daemon (§4.6). Only protected delivery tells them apart.
 - `delivery_acked` records what the host reports. It does not show that a person received the text.
 - `MemoryOperations` is in one process and forgets on restart.
 - A process that evicts millions of sessions marks a growing share of new labels partial (the safe direction); restart
