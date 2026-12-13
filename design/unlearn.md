@@ -714,9 +714,9 @@ One claim type per rule stays:
 - When every action of the hold is restored or still withheld, the hold's own guard is released (the existing
   `released` receipt, once). Restoring the same hold again later is allowed, restores what is no longer covered, and
   signs no second `released`. A hold that released its guard and later has every action restored answers `restored`.
-  Status of that restore, with `still_withheld` listed in both cases: `partly_restored` when it put at least one
-  action back, `released` when it put none back (the guard is released and every placeholder stays, which is what
-  `--release-only` leaves). `--release-only` itself is unchanged and answers `released`.
+  Status of a restore: `released` is answered only when the hold has no action put back (the guard is released and
+  every placeholder stays, which is what `--release-only` leaves); otherwise `restored` or `partly_restored`, also for
+  a plain restore that follows `--release-only`. `--release-only` itself is unchanged and answers `released`.
 - **When the guard is released, in one rule.** An action in `Intent` or `unknown` keeps the guard. An `Applied`
   action keeps it too, unless it has a `still_withheld` receipt newer than its apply (another hold then guards the
   text). Every other state is as today. The rule is evaluated at the end of a restore and after a restore-phase

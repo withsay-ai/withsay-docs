@@ -1148,7 +1148,7 @@ What undo restores: the text byte-identical; flags per F35 (they stay in the val
 Limits: (0) F39 (d): while an item is struck its value carries the original claim under `withsay_original`; and on a store with an index, each connector `put` re-embeds the item through the **store's own** embedder (the parallel of F38; withsay calls no model); (1) F39 (c): only `connector.put` is guarded; `aput`, `batch` and the store handed to a graph are not; (2) F39 (b): an item first stored with its own `index` argument is re-indexed with the connector's `index`, and on a store with a default TTL the re-`put` (which never passes `ttl`) gives the item that default, so an item stored with `ttl=None` may later be deleted by the store: do not strike on a TTL-configured store until this is checked (u); every write is preceded by `store.get` and skipped as `"changed"` when the value differs from the scan (§15.2), and that get-then-put is not atomic; (3) sync only: `asearch` / `aput` are not used, and calling this from inside a running event loop on an async-only store is (u); (4) the flags are ordinary value keys: they show up in `filter` matches and to anything that reads the value; (5) one `text_key` per connector; make one connector per value shape; (6) §14.5 limits 3, 5, 6, 7 apply as written; (7) with `index=False`, `InMemoryStore` keeps the item's previous vectors (read in its source, not run), so a semantic `search` matching the claim still returns the struck item, now carrying the marker; use `index=None` (the store's fields) for the vectors to follow the struck text.
 
 ### 15.6 pgvector (agent PG)
-`clients/python/src/withsay/pgvector.py`; imports `._strike`, the client core and the standard library only; `conn` is typed `Any`. Works with a PEP 249 connection whose placeholder is `%s` and whose rows are sequences: psycopg 3 and psycopg2 by their docs' examples ✔, not run (u).
+`clients/python/src/withsay/pgvector.py`; imports `._strike`, the client core and the standard library only; `conn` is typed `Any`. Works with a PEP 249 connection whose placeholder is `%s` and whose rows are sequences: psycopg 3 and psycopg2 by their docs' examples ✔, not run (u). *Amended 2026-12-13:* `tests/pgvector/test_postgres_real.py` now runs it on a local PostgreSQL 16 through psycopg 3; psycopg2 has not been run. The `TESTED_WITH` string below is still the one in the source.
 ```python
 TESTED_WITH = "DB-API 2.0, %s placeholders (psycopg 3, psycopg2); not run against PostgreSQL"
 class PgvectorConnector:
@@ -1169,11 +1169,11 @@ The only SQL, built from quoted identifiers and `%s`; T = `"schema"."table"` or 
 
 | | Statement | Parameters |
 | --- | --- | --- |
-| Scan | `SELECT "id", "text", "meta" FROM T` + `W` + ` ORDER BY "id" LIMIT %s`, where the conditions are one `"k" = %s` per `where` key in the dict's order, then `"id" > %s` on every page after the first, and `W` is empty with no condition, else ` WHERE ` + the conditions joined by ` AND ` | `where` values, then the last id of the previous page, then n = `min(500, limit - seen)` |
+| Scan | `SELECT "id", "text", "meta", "meta" IS NULL FROM T` + `W` + ` ORDER BY "id" LIMIT %s`, where the conditions are one `"k" = %s` per `where` key in the dict's order, then `"id" > %s` on every page after the first, and `W` is empty with no condition, else ` WHERE ` + the conditions joined by ` AND ` | `where` values, then the last id of the previous page, then n = `min(500, limit - seen)` |
 | Write | `UPDATE T SET "text" = %s, "meta" = %s WHERE "id" = %s AND "text" = %s` + one ` AND "k" = %s` per `where` key | new text, `to_json(meta)`, id, **the text that was read**, `where` values |
 | Insert | `INSERT INTO T ("c1", "c2", …) VALUES (%s, %s, …)` | `values`, in the dict's order |
 
-- **Scan:** keyset pages by id; `cursor.fetchall()`; then `conn.commit()` to end the read transaction. Row: `Change.id` = `str(id)` (the raw id is what goes back as a parameter); text skipped unless a non-empty `str`; metadata `None` → `{}`, a `dict` as is, a `str` → `json.loads`; anything that is not an object afterwards → the row can only be reported, `skipped: "metadata"`.
+- **Scan:** keyset pages by id; `cursor.fetchall()`; then `conn.commit()` to end the read transaction. Row: `Change.id` = `str(id)` (the raw id is what goes back as a parameter); text skipped unless a non-empty `str`; metadata `None` → `{}`, a `dict` as is, a `str` → `json.loads`; anything that is not an object afterwards → the row can only be reported, `skipped: "metadata"`. (Amended, §21.1: the fourth column, `"meta" IS NULL`, tells SQL NULL, read as `{}` and written back as NULL, from JSON `null`, which is not an object.)
 - **Write:** compare-and-set on the old text. `cursor.rowcount == 1` → `conn.commit()`, applied. `0` → `skipped: "changed"` (edited, deleted or moved out of scope since the scan). An exception → `conn.rollback()`, `skipped` = its message. One commit per row, because a failed statement poisons a PostgreSQL transaction (u).
 - **The connector owns the connection's transaction state.** Give it a dedicated connection with nothing uncommitted on it. Stated first in the docstring.
 - **`check(text)`** = `refuse(client, [text], session, strict=…)`: for write paths the connector does not own (an ORM, `PGVector.add_texts`). **`insert(values)`** = `check(values[text_column])` when that is a `str`, then the insert statement and `conn.commit()`. The vector value is whatever the caller's driver adapts; the connector does not look at it.
@@ -1794,7 +1794,7 @@ Connector rules:
 - Without it and with `require_conditional=False` (default): the behaviour before this section, and the module docstring keeps limit 7.
 - `SUPPORT: Mapping[str, str]` on the connector instance: keys `discovery`, `conditional_mutation`, `recovery_fidelity`, `version_propagation`, `write_interception`, `retrieval_coverage`; values `"enforced"`, `"fixture-only"`, `"unsupported"`. `conditional_mutation` is `"enforced"` only when `compare_and_set` is set.
 
-pgvector: the UPDATE and DELETE predicates add `AND CAST(<meta> AS jsonb) = CAST(%s AS jsonb)` with the metadata read at locate, and `AND CAST(<vec> AS text) = %s` when `vector_column` is set. `rowcount == 0` stays `"changed"`. On a database where `CAST(x AS jsonb)` is not a JSON cast (plain sqlite makes both sides a number) the metadata predicate compares nothing. Behaviour change: remove, restore and strike skip a row whose metadata (or vector) changed since the scan.
+pgvector: the UPDATE and DELETE predicates add `AND CAST(<meta> AS jsonb) = CAST(%s AS jsonb)` with the metadata read at locate (`<meta> IS NULL` when the column held SQL NULL, which the reads tell from a JSON `null` with an extra `<meta> IS NULL` column), and `AND CAST(<vec> AS text) = %s` when `vector_column` is set. `rowcount == 0` stays `"changed"`. On a database where `CAST(x AS jsonb)` is not a JSON cast (plain sqlite makes both sides a number) the metadata predicate compares nothing. Behaviour change: remove, restore and strike skip a row whose metadata (or vector) changed since the scan.
 
 Barrier fixture for the tests:
 
@@ -1859,10 +1859,15 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
   return `skipped` and `restore` `not_restored`, why
   `"this store offers no atomic precondition; use a controlled writer"`, and `SUPPORT["writers"] = "refused"`.
 - Every connector carries `SUPPORT["writers"]`; Mem0 and Graphiti gain a `SUPPORT` with that key only. Values:
-  LangGraph `conditional` when `compare_and_set` is given (with or without `enforced`), else `single-writer-assumed`; pgvector `conditional` (its update carries the
-  §20.3 predicate); Mem0 and Graphiti `single-writer-assumed` with `single_writer=True`, `refused` with `False`.
-- The pgvector connector tells JSON `null`, SQL NULL and `{}` apart when it reads the metadata, its write predicate
-  matches each of the three, and `remove` and `restore` write back the kind they read: SQL NULL stays SQL NULL.
+  LangGraph `conditional` when `compare_and_set` is given (with or without `enforced`), `refused` when
+  `require_conditional=True` is set without one, else `single-writer-assumed`; pgvector `conditional` (its update carries the
+  §20.3 predicate); Mem0 and Graphiti `single-writer-assumed` with `single_writer=True`, `refused` with `False`. With
+  `single_writer=False`, `strike` and `undo` also answer `skipped` with the same sentence; `add` is unchanged (a new
+  write needs no precondition).
+- The pgvector connector tells JSON `null`, SQL NULL and `{}` apart when it reads the metadata, and `remove` and
+  `restore` write back the kind they read: SQL NULL stays SQL NULL. A row whose metadata is JSON `null` is matched: a
+  delete withholds it and restores the same kind. A placeholder and a strike need an object to carry their keys, so
+  they report `skipped: metadata` as before.
 - A read after a delete that still finds the item (LangGraph, pgvector, Mem0 answer `failed` today). When the delete
   was conditional and the store reported that it applied (LangGraph with `compare_and_set`, pgvector's matched row),
   the outcome is `applied`, and `why` notes `recreated by another writer after the delete`. In every other case,
@@ -2027,7 +2032,7 @@ caller sees are `unlearn.md` §21.5.
 | 8 | Everything else in §21.1 to §21.5 | none unless opted in | defaults are today's |
 | 9 | `evidence` comes only from calls with the reported `identity` (§21.3) | Every caller, when the good calls of a claim differ in identity | Before, the strongest evidence of any good call was reported beside the strongest identity of any |
 | D | A second receipt for one claim when the trace differs (§21.2) | Receipt readers under `receipt_required` | Opt-in only; default mode signs as today |
-| E | pgvector: a row whose metadata is JSON `null` can be withheld and struck; SQL NULL stays NULL (§21.1) | pgvector users | Before, such a row was never matched and NULL came back as `{}` |
+| E | pgvector: a row whose metadata is JSON `null` is matched: a delete withholds it and restores the same kind; a placeholder and a strike report `skipped: metadata` as before; SQL NULL stays NULL (§21.1) | pgvector users | Before, such a row was never matched and NULL came back as `{}` |
 | F | An item found after a delete: `applied` when a conditional delete reported success, else `unknown` (§21.1) | LangGraph (default connector included), pgvector and Mem0 users, with `unlearn_reconcile` | Before, `failed`, also when the delete had happened |
 | G | Under stop, an `unlearn_scan` reply without `generation` refuses the write (§21.1) | New client with a daemon older than §20.1 | Before, the write went through unchecked |
 | H | A Deep Agents `task` call is recorded as pending and its trace as `partial` (§21.9) | Deep Agents users whose lead agent claims delegated work | Before, VERIFIED `matched` when the task description named the id, or CONTRADICTED `tool_not_called` when the claim named the sub-agent's tool |
