@@ -104,7 +104,7 @@ for await (const msg of query({ prompt: 'Refund order A-17.', options })) {
 ## Limits
 
 - No protected delivery: only the [OpenAI Agents adapter](/frameworks/openai-agents#protected-delivery) has it.
-- From the next release, Python records an `Agent` or `Task` call as pending: a sub-agent's return is not proof of its work.
+- From the next release, an `Agent` or `Task` call is recorded as pending: a sub-agent's return is not proof of its work.
 - The slow test re-run probe is not available through callbacks (there is no background rewake). To get it, load withsay's Claude Code hooks file, `plugins/claude-code/hooks/hooks.json`, through the SDK's settings.
 - Python has no `SessionStart` event, so errata are injected at the first `UserPromptSubmit`.
 - On newer Claude Code versions a subagent's last message may hold only its closing text, so `SubagentStop` may see fewer claims.
