@@ -19,7 +19,7 @@
 
 - Built from the playbook's tutorial shelf ("Learn Withsay"): lesson 01 is the beginner lesson, catch a missing push; lesson 02 is the intermediate lesson, keep a pending order out of the cancelled queue; lesson 03 is the local lab from the homepage. The advanced lesson (trace a retired price) is a link to the memory withdrawal docs until it runs against a pinned build.
 - Lessons 01 and 02 replay recorded output and run nothing. Lesson 01's terminal is the output of the homepage lab, run against core 3618c31 on December 13, 2026, with one commit hash (`fa8d46c`) used throughout. Lesson 02's five tool results and their `decision.status`, `items[0].state` and `decision.reasons` are rows of `spec/conformance/clients/protected.json`, with the order id shown as A-17. The `ValueError` text is the one `clients/python/src/withsay/protected.py` raises for a write contract without `id_arg` and `done`.
-- Same tokens, components and motion as the homepage (copied, not shared, because each page is self-contained). Progress is kept in this browser only, under `withsay-learn` in `localStorage`. Without JavaScript each lesson shows its full record as a static transcript or table.
+- Same tokens, components and motion as the homepage (copied, not shared, because each page stands alone). Progress is kept in this browser only, under `withsay-learn` in `localStorage`. Without JavaScript each lesson shows its full record as a static transcript or table.
 - The homepage links it from the header, the footer and the local lab section.
 
 ## View locally
