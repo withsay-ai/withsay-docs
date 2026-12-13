@@ -605,7 +605,7 @@ And the ways it could act **wrongly**: a marker that an authorised document also
 ## 21. Framework review: uncertain outcomes, overlapping holds, hold scope, approval binding
 
 **Added 2026-12-13 (framework review).** Four changes, to §3.3, §5, §6, §8 and the connector interface of §10.2. The
-behaviour changes for a caller that changes nothing are rows 1 to 4 and A of §21.5. Fixtures: the exchanges of
+behaviour changes for a caller that changes nothing are rows 1 to 4, A and B of §21.5. Fixtures: the exchanges of
 `spec/conformance/unlearn/wire.json` whose name starts `reconcile:`, `restore coverage:`, `scan scope:`,
 `plan support:` or `approval binding:`.
 
@@ -718,14 +718,15 @@ One claim type per rule stays:
   `covered_after_restore: <count>`. This is detection. Prevention is the store's `compare_and_set`.
 - SDK: `Restored.still_withheld: tuple[Mapping, ...]`, `.now_eligible`, `.needs_attention: tuple[str, ...]`.
 
-**The same item, held twice.** When the stored item itself carries `source_version`, a second withdrawal finds it by tag
-and replaces the first hold's placeholder with its own, so the store holds no readable copy. That is kept. Under the
-rule above, restoring the first hold reports the item `still_withheld`, because the second hold's tag covers it.
-Releasing the second hold alone (`--release-only`) writes nothing, so the second placeholder stays and the first
-restore answers `not_restored` ("changed since it was withheld"). Restoring the second hold puts the first placeholder
-back without its `withsay_withheld` flag, so the first restore answers `not_restored` again. Both were observed with
-the LangGraph connector on core `ddb6a9a`: through it the original does not come back, and it remains in the first
-hold's vault copy.
+**The same item, held twice.** When a connector's `remove` finds that the item is already a Withsay placeholder of
+another hold (the connector's own withheld flag, or text that is exactly a `[withheld W-… #n]` placeholder), and the
+daemon lists `restore_coverage`, it writes nothing and returns `skipped`, why `already withheld by W-…`. (Without that
+capability the daemon has no cover rule, so the connector overwrites as today: a skip there would let the first restore
+put the text back while the second hold has nothing applied.) The store keeps the first hold's placeholder and flag. The
+second hold's markers and tags still guard the text. Restoring the first hold while the second is active reports
+`still_withheld`. After the second is released or restored (it has nothing to write for that item), the first restore
+finds its own placeholder and puts the original back. On core `ddb6a9a` the second withdrawal replaced the placeholder
+and the original could not come back through the connector.
 
 ### 21.3 Hold scope (F04)
 
@@ -764,7 +765,7 @@ an action that has no recovery copy.
 
 ### 21.5 Behaviour changes (old and new)
 
-A caller that changes nothing sees no change, except rows 1 to 4 and A.
+A caller that changes nothing sees no change, except rows 1 to 4, A and B.
 
 | # | Change | Who sees it | Old ↔ new |
 | --- | --- | --- | --- |
@@ -775,6 +776,7 @@ A caller that changes nothing sees no change, except rows 1 to 4 and A.
 | 5 | A vault manifest may hold `unknown`; a binary older than this work cannot read that manifest | Anyone downgrading mid-reconciliation | stated in the design and the runbook; a test holds that the new binary reads a manifest written by `ddb6a9a` |
 | 6 | New receipts: `outcome_unknown`, `applied_reconciled`, `restored_reconciled`, `reconciled_declared`, `still_withheld`, `delivery_acked`, `restore_unknown`, `restore_declared`, `reconciled_by_status`; `observed` keys `covered_after_restore`, `declared`, `operation`; `/withholding/scope_h` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
 | A | A connector's `restore` answers `not_restored` or `unknown`, never `failed` (§21.1) | Callers that read restore states | Before, `failed` made `unlearn_report` reject the whole batch |
+| B | A second withdrawal of an item that is already a placeholder is `skipped` (§21.2) | Anyone holding one item twice | Only with `restore_coverage`; an older daemon gets today's overwrite |
 | C | A delete whose reply was lost reconciles as `applied` when the item is absent (§21.1) | Callers of `reconcile` | New op; nothing existing changes |
 
 Unchanged on purpose: protocol number 1; the default LangGraph connector (still permissive).
@@ -801,6 +803,3 @@ Each needs a decision before the code that depends on it. Until then no name or 
 
 1. The verdict of `restored_reconciled`: the table of §21.1 gives it that of `restored`, and no rule has that name.
    `restored_identical` is VERIFIED and `restored_reported` is UNVERIFIABLE.
-11. The same item held twice (§21.2): for the first hold's original to come back, restoring the second would have to
-    put the first flag back. Also, while the first hold is active and carries the tag, restoring the second is itself
-    covered and writes nothing.
