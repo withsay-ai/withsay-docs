@@ -1859,7 +1859,7 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
   return `skipped` and `restore` `not_restored`, why
   `"this store offers no atomic precondition; use a controlled writer"`, and `SUPPORT["writers"] = "refused"`.
 - Every connector carries `SUPPORT["writers"]`; Mem0 and Graphiti gain a `SUPPORT` with that key only. Values:
-  LangGraph default `single-writer-assumed`, `enforced` `conditional`; pgvector `conditional` (its update carries the
+  LangGraph `conditional` when `compare_and_set` is given (with or without `enforced`), else `single-writer-assumed`; pgvector `conditional` (its update carries the
   §20.3 predicate); Mem0 and Graphiti `single-writer-assumed` with `single_writer=True`, `refused` with `False`.
 - The pgvector connector tells JSON `null`, SQL NULL and `{}` apart when it reads the metadata, its write predicate
   matches each of the three, and `remove` and `restore` write back the kind they read: SQL NULL stays SQL NULL.
