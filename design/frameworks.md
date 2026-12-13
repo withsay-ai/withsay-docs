@@ -2096,6 +2096,18 @@ written through such a tool, while a guarded connector refuses the same text.
   `on_incomplete` as the answer gate does.
 - A tool that is not in `write_tools`, and a write the adapter does not see, stay unchecked (`unlearn.md` §8).
 
+### 21.11 Choices fixed while building (daemon)
+
+- **Replay key.** A receipt is replayed for the same `(session, operation, claim hash, trace_sha256)` only when the
+  verdict, reason and observation are the same too. `tools` and `min_evidence` are not in the key, so a changed
+  contract that changes the verdict signs a new receipt.
+- **An ambiguous write without a `status` contract** is `weak` (UNVERIFIABLE), E1. A timeout is not a failure, so it
+  is never `all_failed`.
+- **`delivery_ack`** replies `{"receipt", "index", "display", "replayed"?}`. It is keyed by the operation, not the
+  session: two sessions that run the same intents share its acknowledgements.
+- **`receipt_get`** returns a claim's newest verdict receipt. The hash of an older receipt of a claim that was
+  recorded again reads as `missing`, which holds under `receipt_required`.
+
 ### 21.8 Not settled by this text
 
 Nothing is open. The limits are in §21.7.
