@@ -1,15 +1,28 @@
 ---
-title: A prompt app
-description: Withhold a retired clause from a prompt template and its few-shot file, and send back an answer that still repeats it.
+title: Change an obsolete prompt
+description: Withhold a retired clause from a prompt.
+capability: withdraw
+tested: withsay 0.1.0 (unreleased), unlearn-prompt-python, 2026-12-13
+evidence: fixture
 ---
 
-A prompt app is a template, a few example files and one model call. This guide withholds a subject from the template and the examples, and checks the answer. It is built on [`examples/unlearn-prompt-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-prompt-python). Read [Withholding a subject](/concepts/unlearn) first for the vocabulary.
+**Capability: withdraw.** Tested offline with a scripted model on 2026-12-13, which is not production evidence.
+
+This guide withholds a retired clause from a prompt template and its few-shot file, and checks the answer. It is built on [`examples/unlearn-prompt-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-prompt-python). Read [Withholding a subject](/concepts/unlearn) first.
 
 > Withsay changes no model. A withholding acts on the channels listed below and on nothing else.
 
 ## The scenario
 
-A template file and a few-shot file both hold a retired pricing clause. After apply, the rendered prompt holds the placeholder instead of the clause. The example's scripted model still says the clause anyway, and the output guard sends that answer back. The example also prints a line stating that the model's weights are not reached.
+The prompt exists in three places, and apply reaches them differently:
+
+| Where the clause is | Before | After apply |
+| --- | --- | --- |
+| Source template, in `--paths` | `15% loyalty discount for Globex` | `[withheld W-0042 #1]` |
+| Rendered snapshot or cache file, not in `--paths` | the same clause | unchanged: render it again, or list it |
+| The provider's prompt cache | the same clause | never reached |
+
+The example's scripted model still says the clause afterwards, and the output guard sends that answer back.
 
 ## Channels
 
