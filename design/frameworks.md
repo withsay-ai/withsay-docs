@@ -2034,6 +2034,8 @@ red, by design); release signing and registry jobs (stay off).
 - A process that evicts millions of sessions marks a growing share of new labels partial (the safe direction); restart
   it or raise `max_sessions`.
 - An item deleted and recreated with exactly the hold's placeholder is treated as that placeholder at restore.
+- A correction recorded between a write's check and its recheck is found at the next strike or scan, not by the
+  recheck.
 - The digest of an intent with `params` is not promised to be equal in Python and TypeScript: the two write some
   numbers differently (`1.0` and `1`).
 - A `timeout` error is not a statement that the request did nothing.
