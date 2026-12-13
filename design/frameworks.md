@@ -1827,3 +1827,191 @@ Behaviour change: a recorder past 5,000 calls or 6 MiB drops its oldest calls as
 - The existing `sdk` cohort, `sdk.py`, `reference.json` and the 24 gates are not edited. The raw strict-SDK gate therefore stays as it was.
 
 A `/1` run directory verifies with the bench revision that made it.
+
+---
+
+## 21. Framework review: conditional writes, evidence, protected actions, session budget, service bounds
+
+**Added 2026-12-13 (framework review).** Five additions on top of §20. Each is opt-in or additive except where §21.6
+says otherwise. Fixtures: `spec/conformance/clients/protected.json` and the exchanges of
+`spec/conformance/unlearn/wire.json` whose name starts `plan support:`. The withdrawal changes of the same review are
+`unlearn.md` §21.
+
+New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_coverage`, `hold_scope`, `channel_support`, `approval_binding` (listed in a new `unlearn::CAPABILITIES`), `receipt_required`, `status_contract`, `delivery_ack`, `request_bounds` (listed in `engine.rs`). Every wire member below is optional and is **sent only when `health.capabilities` lists its capability** (an older daemon may reject or ignore it). `protocol` stays `1`.
+
+### 21.1 Conditional factory and plan disclosure (F03)
+
+```python
+@classmethod
+def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGraphStoreConnector"
+# ValueError("an enforced connector needs compare_and_set") when it is None. Sets require_conditional=True,
+# strict=True, on_incomplete="stop". SUPPORT["writers"] = "conditional".
+```
+
+- `SUPPORT` gains key `writers`: `"conditional"` | `"single-writer-assumed"` | `"refused"`.
+- `unlearn_plan` channel params gain `support: {string: string}` (at most 16 entries, sent with `channel_support`).
+  The plan result echoes it as `channels[].support` and the plan text prints
+  `writers: …   conditional mutation: …` under the channel, before any approval.
+- `Applied.conflicts`, `Restored.conflicts`: `{"remove": n}` / `{"restore": n}` counted from outcomes whose `why`
+  starts `conflict:`; `Report.conflicts` for `strike` and `undo`; `replan` is
+  `"<n> item(s) changed since they were read; plan again"` when any count is not zero.
+- Mem0 and Graphiti connectors (Python; Mem0 in TypeScript): `single_writer: bool = True`. `False` makes `remove`
+  return `skipped` and `restore` `not_restored`, why
+  `"this store offers no atomic precondition; use a controlled writer"`, and `SUPPORT["writers"] = "refused"`.
+
+### 21.2 Evidence requirement (F05)
+
+- `decide(..., evidence: Literal["observational", "receipt_required"] = "observational",
+  receipts: Mapping[str, Mapping[str, Any]] | None = None, started_at: str | None = None)`.
+  New reasons: **`recording_failed`** (`result.recorded` is false), **`missing_receipt`** (a matched verdict has no
+  receipt, or `receipts` has no entry for it), **`receipt_mismatch`** (the entry's `claim_sha256`, `session` or
+  `operation` is not this run's), **`stale_evidence`** (its `trace_sha256` is not `result.trace_sha256`, or
+  `recorded_at` is before `started_at`). Each one holds; `text` is the fallback. `Decision` gains
+  `evidence: str` and `trace: Mapping | None` (restricted diagnostics, never shown).
+- Daemon: `witness` `context.evidence: "receipt_required"` and `context.operation` (1 to 64 of `A-Za-z0-9._-`).
+  A result that could not be recorded carries `recorded: false` and `record_error: "<kind>"`. The same
+  `(session, operation, claim hash)` recorded before returns that receipt with `replayed: true` on the verdict and
+  signs nothing. New op **`receipt_get`** `{"receipts": [hash, … ≤ 64]}` →
+  `{"receipts": {hash: {"index", "claim_sha256", "session", "operation", "trace_sha256", "recorded_at", "verdict",
+  "evidence"}}, "missing": [hash]}`.
+- `run_protected(..., evidence="observational")` / `runProtected({evidence})`: with `"receipt_required"` a daemon
+  without the capability is a hold `capability_missing` before the model runs; `context.operation` is the first 32
+  hex of sha256 over the sorted intent digests; after the gate it calls `receipt_get` and passes the result to
+  `decide`.
+- `reconcile_evidence(client, decision, *, intents, contracts, render, fallback=FALLBACK) -> Decision`: sends the
+  kept trace again with the same operation and decides again. It never calls a tool or the model.
+- Fixture rows added to `spec/conformance/clients/protected.json` (new optional row keys `evidence`, `receipts`,
+  `started_at`): recorded with receipt (deliver), unrecorded (hold `recording_failed`), recorded flag without receipt
+  (hold `missing_receipt`), mixed batch (one item without receipt: hold, `partial` not added, `missing_receipt`),
+  delayed acknowledgment (first unrecorded, then the reconciled result delivers), stale evidence, mismatched claim.
+  The existing rows carry no `evidence` key and keep their expectations.
+
+### 21.3 Protected action (F06)
+
+Every option is opt-in. `Decision.policy` stays `verified-action/1` unless one of them is used, then
+`verified-action/2`.
+
+```python
+@dataclass(frozen=True)
+class Intent:
+    operation_id: str; tool: str; target: str; scope: str | None = None
+    params: Mapping[str, Any] | None = None      # approved arguments other than id_arg and idempotency_arg
+    # digest: unchanged when params is None; else the JSON list gains a fifth member,
+    #         json.dumps(params, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+class OperationStore(Protocol):
+    def begin(self, operation_id: str, digest: str) -> Literal["new", "done", "in_flight", "conflict"]: ...
+    def finish(self, operation_id: str, digest: str, decision_json: str) -> None: ...
+    def get(self, operation_id: str) -> str | None: ...
+class MemoryOperations: ...            # thread-safe, in process
+class FileOperations:                  # one file per operation, created with O_EXCL, fsynced
+    def __init__(self, directory: str | os.PathLike[str]) -> None: ...
+
+async def run_protected(agent, input, *, intents, contracts, render, fallback=FALLBACK, session=None, client=None,
+                        max_retries=2, run_config=None, hooks=None,
+                        evidence="observational", classify: Literal["declared", "all"] = "declared",
+                        operations: OperationStore | None = None,
+                        assurance: Literal["standard", "high"] = "standard", **runner_kwargs) -> Decision
+async def resolve_pending(client, decision, *, intents, contracts, render, observe: Callable[[Intent], Awaitable[str]],
+                          deadline_s: float, interval_s: float = 1.0, fallback=FALLBACK) -> Decision
+async def ack_delivery(client, decision, *, sink: str, delivered_sha256: str, outcome: Literal["delivered", "failed"]) -> Mapping[str, Any]
+```
+
+- Pre-dispatch guard: for an intent with `params`, the parsed arguments without `id_arg` and `idempotency_arg` must
+  equal `params` (JSON equality, numbers as parsed). Otherwise the tool is not called and the reason is
+  **`params_not_authorized`**.
+- Contract key `idempotency_arg` (SDK only, removed before the contract goes to the daemon): the guard sets that
+  argument to `intent.operation_id`, whatever the model sent.
+- `classify="all"`: every tool of the agent must be in `contracts` with `effect` `"read"` or `"write"`; otherwise
+  `ValueError` before the run.
+- `operations`: `begin` per intent before the model runs. `conflict` (same id, other digest) → hold
+  **`operation_conflict`**. `in_flight` → status `pending`, reason **`operation_in_flight`**. All `done` → the stored
+  decision is returned with `replayed=True` and no tool runs. A run that ends in `deliver`, `corrected` or a hold
+  with no item `pending` or `unknown` calls `finish`; anything else stays in flight.
+- A write call that ended in a timeout is recorded in the trace with `ambiguous: true`; `decide` gives that item
+  state `unknown`, reason **`outcome_unknown`** (not `call_rejected`).
+- Daemon contract key **`status`**: `{"tool", "id_arg", "done"}`. When the claim's write call is pending or
+  ambiguous and a later call of `status.tool` with the same id satisfies `status.done`, the verdict is VERIFIED at
+  **E4**, rule `reconciled_by_status`. Without a `status` key nothing changes (the pinned corpus must not move).
+  `resolve_pending` calls the host's `observe` (a read, never the mutation), records it as a call of `status.tool`,
+  asks `witness` again and returns `deliver` on E4, else `pending` with **`deadline_exceeded`** at the deadline.
+- `ack_delivery` → daemon op **`delivery_ack`** `{"operation", "response_sha256", "sink", "outcome"}`: a signed
+  receipt, rule `delivery_acked`. `delivered_sha256` unlike `decision.response_sha256` is recorded as
+  `outcome: "mismatch"` and raised. The same `(operation, sink, response_sha256, outcome)` again is `replayed`.
+- `assurance="high"` requires `classify="all"`, `evidence="receipt_required"`, an `operations` store and `params`
+  on every intent; a missing one is `ValueError`.
+- Direct `decide` (built only if a test against core `ddb6a9a` first reproduces it): a call of the intent's tool whose `id_arg` equals the
+  target ignoring case, or in letters and digits only, and is not byte-equal, adds **`target_ambiguous`** to that
+  item, which is then not `succeeded`.
+- New closed-list reasons in all: `recording_failed`, `missing_receipt`, `receipt_mismatch`, `stale_evidence`,
+  `params_not_authorized`, `operation_conflict`, `operation_in_flight`, `outcome_unknown`, `deadline_exceeded`,
+  `target_ambiguous`. TypeScript uses the same strings.
+
+### 21.4 Process budget for session state (F07)
+
+`withsay.sessions.configure(max_sessions: int = 1024, max_bytes: int | None = None)` (TypeScript
+`configureSessions`). With `max_bytes`, the map sums `TraceRecorder.bytes` across recorders; over budget it evicts
+the least recently used recorder that is not in flight; when only in-flight ones remain it drops the oldest calls
+of the largest and marks it partial. A run marks its recorder in flight for its duration. Adapters take
+`scope: str | None = None`; the map key is `scope + "\x1f" + session` when it is set. The evicted-label filter
+becomes two filters rotated every 50,000 evictions. Defaults keep today's behaviour.
+
+The two rotated filters replace the single, never emptied filter of §20.4, also under the defaults: a label is
+remembered as evicted for at least 50,000 further evictions, and after at most 100,000 it is forgotten and starts with
+full coverage. `TraceRecorder.bytes` is new; today the running total is private.
+
+### 21.5 Service bounds and verifier report (F09, F10)
+
+- The `busy` error gains `data.retry_after_ms`. Config `serve.request_timeout_ms` (default 30000): a request past
+  it returns error `timeout` with `data.retry_after_ms`. The SDKs keep both on the raised error;
+  `run_protected` holds with `witness_unavailable` and `Decision.retry_after_ms`.
+- `health` gains `load: {"connections", "pending", "unresolved": {"count", "oldest_age_s"}}` (counts only).
+- `witness` `context.timing: true` → `timing: {"queue_ms", "check_ms", "record_ms", "encode_ms"}`.
+- `cargo xtask load --clients 1,10,50 --requests N --out FILE` drives a release daemon and writes the percentiles.
+- `withsay verify --expect-head <index>:<root hash> [--key FILE] --json` reports `signatures`,
+  `history: {"expected_head", "observed_head", "consistent", "unchecked_suffix", "missing"}` and
+  `current_state: "not_established"`. `spec/verifier/verify.mjs` prints the same three parts.
+
+### 21.6 Behaviour changes (old and new)
+
+A caller that opts into nothing sees no change from this section, apart from the filter rotation of §21.4. The changes
+to withdrawal that every caller sees are `unlearn.md` §21.5.
+
+| # | Change | Who sees it | Old ↔ new |
+| --- | --- | --- | --- |
+| 6 | New receipt: `delivery_acked`; `observed` key `operation` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
+| 7 | `Intent.digest` | none | unchanged when `params` is None (a test pins one known digest) |
+| 8 | Everything in §21.1 to §21.5 | none unless opted in | defaults are today's |
+
+Unchanged on purpose: `run_verified` / `runVerified`; `decide` with no new argument (every existing `protected.json`
+row keeps its expectation); protocol number 1; the default LangGraph connector (still permissive, now pinned by a test
+and labelled); bench protocol `withsay-bench/2`, its gates, cohorts, reference and seed; the raw strict-SDK gate (stays
+red, by design); release signing and registry jobs (stay off).
+
+### 21.7 Limits and what is not built
+
+- **No authenticated tenant and no host identity for approvals** (`unlearn.md` §21.6). `Intent.scope`, the adapters'
+  `scope` and `guard_scope` are all declared by the host.
+- **No prevention without a conditional write.** `single_writer=True` is an assumption, not a check, and
+  `compare_and_set` is only as good as the caller's: a writer that goes around it is not excluded.
+- `delivery_acked` records what the host reports. It does not show that a person received the text.
+- `MemoryOperations` is in one process and forgets on restart.
+- The digest of an intent with `params` is not promised to be equal in Python and TypeScript: the two write some
+  numbers differently (`1.0` and `1`).
+- A `timeout` error is not a statement that the request did nothing.
+- `withsay verify --expect-head` compares the log with a head the caller kept. It says nothing about the current state
+  of any store (`current_state: "not_established"`).
+
+### 21.8 Not settled by this text
+
+Each needs a decision before the code that depends on it. Until then no name or value is added for it.
+
+1. `resolve_pending` adds a call and asks `witness` again with the same session, operation and claim. Under
+   `receipt_required`, §21.2 returns the first receipt, whose `trace_sha256` is not the new trace's, so `decide` holds
+   with `stale_evidence`. As written, `resolve_pending` cannot reach `deliver` with `receipt_required`, and so not with
+   `assurance="high"`. Any second run of the same intents in one session with another trace is held the same way.
+2. `conflicts` counts `why` starting `conflict:`. Connectors say `changed` when their own re-read differs, and
+   `strike` and `undo` report `changed` for a refused conditional write, so those are not counted.
+3. The Mem0 and Graphiti connectors have no `SUPPORT` today. Which connectors carry `writers`, and its value for
+   pgvector and for `single_writer=True`, is not given.
+4. The verdict and claim type of `delivery_acked` are not given.
