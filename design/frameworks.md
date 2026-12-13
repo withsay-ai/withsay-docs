@@ -1792,7 +1792,7 @@ Connector rules:
 - Without it and with `require_conditional=False` (default): the behaviour before this section, and the module docstring keeps limit 7.
 - `SUPPORT: Mapping[str, str]` on the connector instance: keys `discovery`, `conditional_mutation`, `recovery_fidelity`, `version_propagation`, `write_interception`, `retrieval_coverage`; values `"enforced"`, `"fixture-only"`, `"unsupported"`. `conditional_mutation` is `"enforced"` only when `compare_and_set` is set.
 
-pgvector: the UPDATE and DELETE predicates add `AND <meta> = CAST(%s AS jsonb)` with the metadata read at locate, and `AND CAST(<vec> AS text) = %s` when `vector_column` is set. `rowcount == 0` stays `"changed"`. On a database where `CAST(x AS jsonb)` is not a JSON cast (plain sqlite makes both sides a number) the metadata predicate compares nothing. Behaviour change: remove, restore and strike skip a row whose metadata (or vector) changed since the scan.
+pgvector: the UPDATE and DELETE predicates add `AND CAST(<meta> AS jsonb) = CAST(%s AS jsonb)` with the metadata read at locate, and `AND CAST(<vec> AS text) = %s` when `vector_column` is set. `rowcount == 0` stays `"changed"`. On a database where `CAST(x AS jsonb)` is not a JSON cast (plain sqlite makes both sides a number) the metadata predicate compares nothing. Behaviour change: remove, restore and strike skip a row whose metadata (or vector) changed since the scan.
 
 Barrier fixture for the tests:
 

@@ -80,7 +80,7 @@ applied = U.apply(client, plan, [mem0_connector, store_guard])
 
 ## What was run
 
-The strike, undo, restore, recheck and `on_incomplete` cases run on test doubles and on LangGraph's `InMemoryStore` (`langgraph-checkpoint` 4.3.2). The `compare_and_set`, overlapping-writer and withheld `source_version` cases run on test doubles only. No persistent or hosted store was used. A recheck keeps an item's `source_version` tag.
+The strike, undo, restore, recheck and `on_incomplete` cases run on test doubles and on LangGraph's `InMemoryStore` (`langgraph-checkpoint` 4.3.2). The `compare_and_set` and overlapping-writer cases run on test doubles only. The refusal of a withheld `source_version` on `put` runs on test doubles in the client tests and on `InMemoryStore` in the public benchmark. No persistent or hosted store was used. A recheck keeps an item's `source_version` tag.
 
 ## Example
 
