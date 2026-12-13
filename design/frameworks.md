@@ -1949,6 +1949,9 @@ async def ack_delivery(client, decision, *, sink: str, delivered_sha256: str, ou
 - `ack_delivery` → daemon op **`delivery_ack`** `{"operation", "response_sha256", "sink", "outcome"}`: a signed
   receipt, rule `delivery_acked`. `delivered_sha256` unlike `decision.response_sha256` is recorded as
   `outcome: "mismatch"` and raised. The same `(operation, sink, response_sha256, outcome)` again is `replayed`.
+  `delivery_ack` needs at least one receipt recorded for `operation`; otherwise `invalid_state`. The `delivery_acked`
+  receipt takes the claim type of that receipt and verdict UNVERIFIABLE (`observed.reported: "by the host; not
+  observed"`).
 - `assurance="high"` requires `classify="all"`, `evidence="receipt_required"`, an `operations` store and `params`
   on every intent; a missing one is `ValueError`.
 - Direct `decide`: a call of the intent's tool whose `id_arg` equals the
@@ -2034,4 +2037,3 @@ Each needs a decision before the code that depends on it. Until then no name or 
    `strike` and `undo` report `changed` for a refused conditional write, so those are not counted.
 3. The Mem0 and Graphiti connectors have no `SUPPORT` today. Which connectors carry `writers`, and its value for
    pgvector and for `single_writer=True`, is not given.
-4. The verdict and claim type of `delivery_acked` are not given.

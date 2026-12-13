@@ -613,8 +613,9 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
 
 ### 21.1 Uncertain outcome and reconciliation (F01)
 
-- New action state **`unknown`** (Rust `ActionState::Unknown(String)`, the string is the connector's sentence, at
-  most 200 characters). New `Outcome.state` value `"unknown"` in both client languages.
+- New action state **`unknown`** (Rust `ActionState::Unknown { phase, why }`, `phase` `apply` or `restore`, `why`
+  the connector's sentence of at most 200 characters; the manifest stores both). An `unknown` action counts as held: it
+  is in `remaining` and its hold keeps its guard. New `Outcome.state` value `"unknown"` in both client languages.
 - Who reports it: the SDK's `_act` maps a connector **exception** to `unknown` (today `failed` / `not_restored`).
   A connector that itself knows the write was rejected keeps returning `failed` / `not_restored`. In every
   connector (LangGraph, pgvector, Mem0, Graphiti), an exception raised before the connector's first mutating call to the
@@ -623,8 +624,8 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   `restore` never returns `failed`; the four connectors that do so today return `not_restored`, and `_act` maps a
   `failed` from any other connector's `restore` to `not_restored` before it reports. Without the capability the SDK sends today's states.
 - `unlearn_report` accepts `state: "unknown"` in both phases. The action leaves `Intent` (or the restore-pending
-  list) and is journaled as unknown. One signed receipt per channel, new rule **`outcome_unknown`** (verdict
-  UNVERIFIABLE, same shape as `failed`). Status words do not change (`partly_applied`, `partly_restored`); every
+  list) and is journaled as unknown. One signed receipt per channel, new rules **`outcome_unknown`** (apply phase) and
+  **`restore_unknown`** (restore phase), table below. Status words do not change (`partly_applied`, `partly_restored`); every
   reply of `unlearn_apply`, `unlearn_report`, `unlearn_restore`, `unlearn_show` gains **`unresolved: [n, …]`**
   (present only when not empty).
 - New op **`unlearn_reconcile`**. Params: `{"id", "results": [{"n", "available": bool, "present": bool,
@@ -643,10 +644,12 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   | restore | absent, or `available: false` | stays `unknown` | none |
 
   `declare` with `declared_by` settles an action that stays unknown; it is signed with
-  `observed.declared: "by the operator; not observed"` (rule `reconciled_declared`). The read-back text is hashed and
+  `observed.declared: "by the operator; not observed"` (rule `reconciled_declared` in the apply phase, `restore_declared` in the restore phase). The read-back text is hashed and
   never stored. Reply: `{"id", "status", "actions": [{"n", "state", "decision", "receipt"}], "pending": […],
   "unresolved": […], "receipts"}`. The same results for an action already settled the same way return
   `replayed: true` and sign nothing. An `n` that is not unknown and was not settled this way is `bad_request`.
+  `decision` in that reply is `"settled"`, `"pending"` (sent back to be dispatched again), `"unknown"` (stays) or
+  `"declared"`.
 - `unlearn_apply` with a known `operation_id` (a replay) returns the stored result with `status` and `pending`
   recomputed from the current action states (`pending` is the actions still `Intent`), plus `unresolved`. A fully
   successful apply therefore replays as `applied` with nothing pending. On core `ddb6a9a` it replays as
@@ -675,6 +678,22 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   before `reconcile` moved it back to pending. `read` is added to the LangGraph, pgvector, Mem0 and Graphiti
   connectors.
 
+`restored_reconciled`, and `restore_declared` with `restored`, are restore rules: when no action of the hold is left
+held, the guard is released as §21.2 says (`released`, once). `applied_reconciled`, and a declaration of `applied`,
+`not_applied` or `not_restored`, never release it. A declared `not_applied` is stored as `Failed`.
+
+One claim type per rule stays:
+
+| Rule | Phase | Claim type and verdict |
+| --- | --- | --- |
+| `outcome_unknown` | apply | those of `failed` (UNVERIFIABLE) |
+| `restore_unknown` | restore | those of `not_restored` |
+| `applied_reconciled` | apply | those of `applied` |
+| `restored_reconciled` | restore | those of `restored` |
+| `reconciled_declared` | apply | claim type of `failed`, UNVERIFIABLE |
+| `restore_declared` | restore | claim type of `not_restored`, UNVERIFIABLE |
+| `still_withheld` | restore | those of `not_restored` |
+
 ### 21.2 Overlapping holds (F02)
 
 - At `unlearn_restore`, under the daemon lock, each eligible action's original (text and `source_version`) is matched
@@ -686,6 +705,8 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
 - When every action of the hold is restored or still withheld, the hold's own guard is released (the existing
   `released` receipt, once). Restoring the same hold again later is allowed, restores what is no longer covered, and
   signs no second `released`.
+  A hold that released its guard while an action is `still_withheld` answers `partly_restored` with `still_withheld`
+  listed, not `released`. `released` is answered only when no action is left `Applied`.
 - When a restore or release ends another hold's cover, the reply gains `now_eligible: [{"id": "W-0001", "n": [1]}]`.
 - Serialization: the decision generation is stored with the hold. At `unlearn_report` (restore phase), if
   `guard_generation` moved, coverage is computed again for the actions reported restored; a covered one is returned
@@ -734,6 +755,8 @@ With `approval_binding`: a `plan_sha256` that is not the applied plan's digest, 
 `unlearn.revoked_approvers`, or (when config `unlearn.require_reviewer = true`) an irreversible plan without a
 `reviewer` different from `approver`: each is `invalid_state`, nothing applied, message ends "preview the plan again".
 All values stay "declared by the caller; not authenticated".
+Here `scope` is the subject's `scope` (§3.1), not `guard_scope`, and an irreversible plan is one with a delete or with
+an action that has no recovery copy.
 
 ### 21.5 Behaviour changes (old and new)
 
@@ -746,7 +769,7 @@ A caller that changes nothing sees no change, except rows 1 to 4 and A.
 | 3 | A replayed `apply` settles actions that are still pending | Callers retrying with the same `operation_id` | Before, the retry did nothing and the hold stayed partial; a replay of a fully successful apply answered `partly_applied` |
 | 4 | First open of a root rebuilds `index.sqlite` once (schema 3) | Every existing root | as schema 2 in PR #12 |
 | 5 | A vault manifest may hold `unknown`; a binary older than this work cannot read that manifest | Anyone downgrading mid-reconciliation | stated in the design and the runbook; a test holds that the new binary reads a manifest written by `ddb6a9a` |
-| 6 | New receipts: `outcome_unknown`, `applied_reconciled`, `restored_reconciled`, `reconciled_declared`, `still_withheld`, `delivery_acked`; `observed` keys `covered_after_restore`, `declared`, `operation`; `/withholding/scope_h` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
+| 6 | New receipts: `outcome_unknown`, `applied_reconciled`, `restored_reconciled`, `reconciled_declared`, `still_withheld`, `delivery_acked`, `restore_unknown`, `restore_declared`; `observed` keys `covered_after_restore`, `declared`, `operation`; `/withholding/scope_h` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
 | A | A connector's `restore` answers `not_restored` or `unknown`, never `failed` (§21.1) | Callers that read restore states | Before, `failed` made `unlearn_report` reject the whole batch |
 
 Unchanged on purpose: protocol number 1; the default LangGraph connector (still permissive).
@@ -773,20 +796,8 @@ Unchanged on purpose: protocol number 1; the default LangGraph connector (still 
 
 Each needs a decision before the code that depends on it. Until then no name or value is added for it.
 
-2. Verdicts: `applied_reconciled` is a `subject.withheld` rule, so it is UNVERIFIABLE (U4). The verdicts of
-   `restored_reconciled`, `reconciled_declared` and `still_withheld` are not given.
-3. Claim type: a rule carries one claim type today, and `outcome_unknown` and `reconciled_declared` occur in both
-   phases.
-4. The values of the `decision` member of the `unlearn_reconcile` reply are not listed.
-5. The status word of a hold that released its guard with `still_withheld` actions: today `released` overrides the
-   status computed from the actions.
-6. §21.4: "a `scope` that is not the subject's" is read here as the subject's `scope`, not `guard_scope`; "an
-   irreversible plan" as a plan with a delete or without a recovery copy. Both readings need confirming.
-7. Whether an `unknown` action counts as held (in `remaining`), which decides whether its hold keeps its guard.
-8. Where the phase of an `unknown` action is kept: the state carries only the sentence, and the table of §21.1 is by
-   phase.
-9. Whether a `restored_reconciled` or `reconciled_declared` receipt with nothing left held releases the guard. Today
-   the index does that for restore rules only; a `failed` apply keeps it.
+1. The verdict of `restored_reconciled`: the table of §21.1 gives it that of `restored`, and no rule has that name.
+   `restored_identical` is VERIFIED and `restored_reported` is UNVERIFIABLE.
 10. Whether a replay recomputes `actions` too. The stored list does not hold the caller's actions, so a replay that says
     `applied` lists nothing as acted on.
 11. The same item held twice (§21.2): for the first hold's original to come back, restoring the second would have to
