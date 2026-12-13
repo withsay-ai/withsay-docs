@@ -1853,11 +1853,14 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
   The plan result echoes it as `channels[].support` and the plan text prints
   `writers: …   conditional mutation: …` under the channel, before any approval.
 - `Applied.conflicts`, `Restored.conflicts`: `{"remove": n}` / `{"restore": n}` counted from outcomes whose `why`
-  starts `conflict:`; `Report.conflicts` for `strike` and `undo`; `replan` is
+  starts `conflict:` or `changed`; `Report.conflicts` counts the `changed` results of `strike` and `undo`; `replan` is
   `"<n> item(s) changed since they were read; plan again"` when any count is not zero.
 - Mem0 and Graphiti connectors (Python; Mem0 in TypeScript): `single_writer: bool = True`. `False` makes `remove`
   return `skipped` and `restore` `not_restored`, why
   `"this store offers no atomic precondition; use a controlled writer"`, and `SUPPORT["writers"] = "refused"`.
+- Every connector carries `SUPPORT["writers"]`; Mem0 and Graphiti gain a `SUPPORT` with that key only. Values:
+  LangGraph default `single-writer-assumed`, `enforced` `conditional`; pgvector `conditional` (its update carries the
+  §20.3 predicate); Mem0 and Graphiti `single-writer-assumed` with `single_writer=True`, `refused` with `False`.
 
 ### 21.2 Evidence requirement (F05)
 
@@ -2031,9 +2034,4 @@ red, by design); release signing and registry jobs (stay off).
 
 ### 21.8 Not settled by this text
 
-Each needs a decision before the code that depends on it. Until then no name or value is added for it.
-
-2. `conflicts` counts `why` starting `conflict:`. Connectors say `changed` when their own re-read differs, and
-   `strike` and `undo` report `changed` for a refused conditional write, so those are not counted.
-3. The Mem0 and Graphiti connectors have no `SUPPORT` today. Which connectors carry `writers`, and its value for
-   pgvector and for `single_writer=True`, is not given.
+Nothing is open. The limits are in §21.7.
