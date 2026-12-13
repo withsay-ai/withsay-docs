@@ -58,7 +58,7 @@ After a strike, the Claude Agent SDK, LangChain / Deep Agents and Google ADK ada
 
 ## Strikes in memory stores
 
-The memory connectors strike items in Mem0, Graphiti, a LangGraph Store or a pgvector table with the marker `STRUCK <erratum>:` followed by the erratum. Each `strike` is a dry run unless `apply=True`; `undo()` restores the original once the erratum is withdrawn. A strike in a store is not a ledger receipt: its trail is the `withsay_*` keys on the item.
+The memory connectors strike items in Mem0, Graphiti, a LangGraph Store or a pgvector table with the marker `STRUCK <erratum>:` followed by the erratum. Each `strike` is a dry run unless `apply=True`; `undo()` restores the original once the erratum is withdrawn. A strike in a store is not a ledger receipt: its trail is the `withsay_*` keys on the item. A memory that is already struck is left as it is; a later correction about the same memory is not added to it.
 
 Undo needs the **current item**, not your copy of the old one: it reads again and leaves an item as `changed` when its text no longer matches the strike, so a later edit is never overwritten. A write between that read and the put is excluded only by a conditional write on the item's **exact revision** (pgvector conditions its update on the row as read; LangGraph needs your `compare_and_set`). See [Memory connectors](/memory). From the next release, a report counts `changed` items in `conflicts` and says `plan again`.
 

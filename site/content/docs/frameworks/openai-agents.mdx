@@ -148,7 +148,7 @@ Each of these is off unless you ask for it (function and option names are camelC
 | contract `status` with `resolve_pending` | reads the status, never repeats the write |
 | `assurance="high"` | requires `params`, `classify="all"`, receipts and `operations` |
 
-With any of them, a write that may have happened is held instead of being sent back to the model, which might write again. Without them the send-back is `run_verified`'s. `ack_delivery` records what your host says it showed; it needs `receipt_required` and does not prove a person saw it.
+With any of them, a write that may have happened is held instead of being sent back to the model, which might write again. Without them the send-back is `run_verified`'s. Without `operations` and `idempotency_arg`, a send-back lets the model call the write tool again, up to `max_retries + 1` times. For a tool that is not idempotent use `assurance="high"` or `max_retries=0`. `ack_delivery` records what your host says it showed; it needs `receipt_required` and does not prove a person saw it.
 
 ### What it does not cover
 
@@ -233,7 +233,7 @@ When a tool raises, the SDK's default handler replaces the error with a fixed st
 - No write-back refusal: `run_verified` and the guardrail cannot stop a tool before it runs. `run_protected` refuses one thing: a contracted write to a target no intent names.
 - Streaming (`Runner.run_streamed`, `stream: true`) and agents with a structured `output_type` are not supported.
 - Output guardrails run only on the final agent of a handoff chain.
-- From the next release, Python records an agent used as a tool as pending: its return is not proof of the work.
+- From the next release, a sub-agent used as a tool is checked at the lead's final answer, not at its own. Python records its return as pending: it is not proof of the work.
 
 ## Withholding a subject
 

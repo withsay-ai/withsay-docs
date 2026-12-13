@@ -127,6 +127,10 @@ The action reads `unknown` and counts as held. Do not release the hold, and do n
 
 The manual checklist above describes the released binary.
 
+## Undoing a strike
+
+`strike --undo` withdraws the correction even when a struck file could not be put back; it names that file. Running it again signs another withdrawal receipt.
+
 ## Not covered here
 
 Isolation between operating-system users, machines and processes; the strength of whatever sits behind an external signer; backups, which are yours; a second failure during a recovery.
