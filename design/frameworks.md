@@ -1956,9 +1956,7 @@ of the largest and marks it partial. A run marks its recorder in flight for its 
 `scope: str | None = None`; the map key is `scope + "\x1f" + session` when it is set. The evicted-label filter
 becomes two filters rotated every 50,000 evictions. Defaults keep today's behaviour.
 
-The two rotated filters replace the single, never emptied filter of §20.4, also under the defaults: a label is
-remembered as evicted for at least 50,000 further evictions, and after at most 100,000 it is forgotten and starts with
-full coverage. `TraceRecorder.bytes` is new; today the running total is private.
+`TraceRecorder.bytes` is new; today the running total is private.
 
 ### 21.5 Service bounds and verifier report (F09, F10)
 
@@ -1974,8 +1972,8 @@ full coverage. `TraceRecorder.bytes` is new; today the running total is private.
 
 ### 21.6 Behaviour changes (old and new)
 
-A caller that opts into nothing sees no change from this section, apart from the filter rotation of §21.4. The changes
-to withdrawal that every caller sees are `unlearn.md` §21.5.
+A caller that opts into nothing sees no change from this section. The changes to withdrawal that every caller sees are
+`unlearn.md` §21.5.
 
 | # | Change | Who sees it | Old ↔ new |
 | --- | --- | --- | --- |
@@ -2015,3 +2013,6 @@ Each needs a decision before the code that depends on it. Until then no name or 
 3. The Mem0 and Graphiti connectors have no `SUPPORT` today. Which connectors carry `writers`, and its value for
    pgvector and for `single_writer=True`, is not given.
 4. The verdict and claim type of `delivery_acked` are not given.
+5. §21.4 says the defaults keep today's behaviour, and two rotated filters do not: §20.4 never empties its filter, so
+   there an evicted label always starts partial. After a rotation drops it, it would start with full coverage. Whether
+   the rotation applies without `max_bytes` needs a decision.

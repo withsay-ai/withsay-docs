@@ -644,8 +644,11 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   never stored. Reply: `{"id", "status", "actions": [{"n", "state", "decision", "receipt"}], "pending": […],
   "unresolved": […], "receipts"}`. The same results for an action already settled the same way return
   `replayed: true` and sign nothing. An `n` that is not unknown and was not settled this way is `bad_request`.
-- `unlearn_apply` with a known `operation_id` (a replay) returns the stored result plus the current `pending`
-  (actions still `Intent`) and `unresolved`. `unlearn_restore`: unknown actions are listed in `unresolved`; when
+- `unlearn_apply` with a known `operation_id` (a replay) returns the stored result with `status` and `pending`
+  recomputed from the current action states (`pending` is the actions still `Intent`), plus `unresolved`. A fully
+  successful apply therefore replays as `applied` with nothing pending. On core `ddb6a9a` it replays as
+  `partly_applied` with action 0 pending, labelled "no connector was given for this channel": a bug, fixed here.
+  `unlearn_restore`: unknown actions are listed in `unresolved`; when
   nothing else is eligible the error is `invalid_state` "… have an unknown outcome; reconcile them first".
 - Daemon-actor (file) actions are read by the daemon itself in `unlearn_reconcile`; the caller sends no result.
 - CLI: `withsay unlearn reconcile W-… [--declare N=applied|not-applied|restored|not-restored --operator NAME --note TEXT]`.
@@ -669,10 +672,6 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   before `reconcile` moved it back to pending. `read` is added to the LangGraph, pgvector, Mem0 and Graphiti
   connectors.
 
-An `unknown` action still counts as held (in `remaining`), so the hold keeps its guard, and the daemon keeps with it the
-phase it came from, which the table above needs. A `restored_reconciled` or `reconciled_declared` receipt that leaves
-nothing held releases the guard, as the other restore rules do in the index today.
-
 ### 21.2 Overlapping holds (F02)
 
 - At `unlearn_restore`, under the daemon lock, each eligible action's original (text and `source_version`) is matched
@@ -690,6 +689,13 @@ nothing held releases the guard, as the other restore rules do in the index toda
   with `covered_by: […]`, the reply's `reasons` say to plan that hold again, and the receipt's `observed` gains
   `covered_after_restore: <count>`. This is detection. Prevention is the store's `compare_and_set`.
 - SDK: `Restored.still_withheld: tuple[Mapping, ...]`, `.now_eligible`, `.needs_attention: tuple[str, ...]`.
+
+**The same item, held twice.** When the stored item itself carries `source_version`, a second withdrawal finds it by tag
+and replaces the first hold's placeholder with its own, so the store holds no readable copy. That is kept. Under the
+rule above, restoring the first hold reports the item `still_withheld`, because the second hold's tag covers it.
+Restoring the second hold puts the first placeholder back without its `withsay_withheld` flag, so a later restore of the
+first still answers `not_restored` ("changed since it was withheld"): through the connector the original does not come
+back, and it remains in the first hold's vault copy.
 
 ### 21.3 Hold scope (F04)
 
@@ -732,7 +738,7 @@ A caller that changes nothing sees no change, except rows 1 to 4.
 | --- | --- | --- | --- |
 | 1 | A connector exception during `remove` or `restore` is reported `unknown`, not `failed` / `not_restored` | SDK callers that read action states | new client + old daemon: today's states are sent. Old client + new daemon: unchanged |
 | 2 | A restore whose text another active hold still covers is not put back (`still_withheld`) | Anyone restoring under two overlapping holds | It was a reappearance of withheld text; no option turns it off. Old clients see an action that is neither acted nor pending; they list it under "looked at" |
-| 3 | A replayed `apply` settles actions that are still pending | Callers retrying with the same `operation_id` | Before, the retry did nothing and the hold stayed partial |
+| 3 | A replayed `apply` settles actions that are still pending | Callers retrying with the same `operation_id` | Before, the retry did nothing and the hold stayed partial; a replay of a fully successful apply answered `partly_applied` |
 | 4 | First open of a root rebuilds `index.sqlite` once (schema 3) | Every existing root | as schema 2 in PR #12 |
 | 5 | A vault manifest may hold `unknown`; a binary older than this work cannot read that manifest | Anyone downgrading mid-reconciliation | stated in the design and the runbook; a test holds that the new binary reads a manifest written by `ddb6a9a` |
 | 6 | New receipts: `outcome_unknown`, `applied_reconciled`, `restored_reconciled`, `reconciled_declared`, `still_withheld`, `delivery_acked`; `observed` keys `covered_after_restore`, `declared`, `operation`; `/withholding/scope_h` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
@@ -774,3 +780,13 @@ Each needs a decision before the code that depends on it. Until then no name or 
    status computed from the actions.
 6. §21.4: "a `scope` that is not the subject's" is read here as the subject's `scope`, not `guard_scope`; "an
    irreversible plan" as a plan with a delete or without a recovery copy. Both readings need confirming.
+7. Whether an `unknown` action counts as held (in `remaining`), which decides whether its hold keeps its guard.
+8. Where the phase of an `unknown` action is kept: the state carries only the sentence, and the table of §21.1 is by
+   phase.
+9. Whether a `restored_reconciled` or `reconciled_declared` receipt with nothing left held releases the guard. Today
+   the index does that for restore rules only; a `failed` apply keeps it.
+10. Whether a replay recomputes `actions` too. The stored list does not hold the caller's actions, so a replay that says
+    `applied` lists nothing as acted on.
+11. The same item held twice (§21.2): for the first hold's original to come back, restoring the second would have to
+    put the first flag back. Also, while the first hold is active and carries the tag, restoring the second is itself
+    covered and writes nothing.

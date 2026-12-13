@@ -1,6 +1,6 @@
 # Response to the engineering review of 12 December 2026
 
-**13 December 2026:** the §2.4 row "Tenant isolation inside the daemon" is superseded by [`unlearn.md` §21.3](unlearn.md) (an opt-in hold scope, declared by the host, not authentication).
+**13 December 2026:** the §2.4 row "Tenant isolation inside the daemon" is superseded by [`unlearn.md` §21.3](unlearn.md) (an opt-in hold scope, declared by the host, not authentication); the later framework review is in [`unlearn.md`](unlearn.md) §21 and [`frameworks.md`](frameworks.md) §21.
 
 Status: plan. Reviewed revision: `72371f1` (local `main`). Review: `Withsay-Engineering-Review.pdf`, 22 pages, with the
 reviewer's check scripts (`WithsayChecks.py`, `WithsayCrosscheck.mjs`).
