@@ -1150,7 +1150,7 @@ Limits: (0) F39 (d): while an item is struck its value carries the original clai
 ### 15.6 pgvector (agent PG)
 `clients/python/src/withsay/pgvector.py`; imports `._strike`, the client core and the standard library only; `conn` is typed `Any`. Works with a PEP 249 connection whose placeholder is `%s` and whose rows are sequences: psycopg 3 and psycopg2 by their docs' examples ✔, not run (u). *Amended 2026-12-13:* `tests/pgvector/test_postgres_real.py` now runs it on a local PostgreSQL 16 through psycopg 3; psycopg2 has not been run. The `TESTED_WITH` string below is still the one in the source.
 ```python
-TESTED_WITH = "DB-API 2.0, %s placeholders (psycopg 3, psycopg2); not run against PostgreSQL"
+TESTED_WITH = "DB-API 2.0, %s placeholders (psycopg 3, psycopg2); PostgreSQL 16 run with psycopg 3"
 class PgvectorConnector:
     def __init__(self, conn: Any, *, table: str, id_column: str, text_column: str, metadata_column: str,
                  where: dict[str, Any] | None, session: str | None, client: Client | None = None, schema: str | None = None,
