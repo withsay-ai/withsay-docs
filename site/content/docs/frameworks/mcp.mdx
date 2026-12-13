@@ -1,17 +1,25 @@
 ---
-title: MCP proxy
-description: withsay mcp sits between any MCP client and an MCP server, records the tool calls and answers report_completion itself.
+title: Understand the proxy boundary
+description: What the MCP proxy can and cannot see.
+capability: observe
+tested: withsay 0.1.0 (unreleased), scripted stdio client, 2026-12-13
+evidence: fixture
 ---
 
-`withsay mcp -- <server command>` is what an MCP client launches instead of the server. It works with any MCP client and any stdio MCP server, with no daemon and no client library.
+**Capability: observe**, advisory only. Tested with a scripted MCP client on 2026-12-13, which is not production evidence.
 
-- It forwards every message unchanged and records each `tools/call` and its outcome.
-- It adds one tool, `report_completion`, to the server's `tools/list`.
-- When the agent calls `report_completion`, the proxy checks the claims against the calls it saw and answers the call itself. A contradiction comes back as a failed tool call (`isError: true`) carrying the correction, so the model keeps working. That is the proxy's send-back.
+`withsay mcp -- <server command>` is what an MCP client launches instead of the server. It works with any MCP client and any stdio MCP server, with no daemon and no client library. It forwards every message, records each `tools/call`, and adds one tool, `report_completion`.
 
 ## Set it up
 
-Initialise a ledger root once, then point your MCP client's server entry at the proxy:
+Initialise a ledger root once, then point your MCP client's server entry at the proxy.
+
+**The proxy cannot make the agent report.** With no report nothing is checked, no receipt is signed and the answer reaches the user as it is. It also cannot see tools outside this server.
+
+```text
+with a report  tools/call recorded; report_completion is checked, isError with the correction if contradicted
+without one    tools/call recorded and forwarded; nothing else happens
+```
 
 ```sh
 withsay init --harness none --root /abs/project
@@ -50,7 +58,7 @@ Without `--read` / `--write`, a tool's effect comes from its listing: `readOnlyH
 
 The proxy sees only the tools behind it. The agent may have other tools, so the trace coverage is `path`, never `full` (see [Coverage](/concepts/coverage)). A claimed write that was never made is therefore UNVERIFIABLE through MCP; only a framework adapter, which sees every tool call, can contradict it. Error claims need the claim to name its `tool`.
 
-The MCP path is also advisory: an agent that never calls `report_completion` is not checked. A restarted proxy starts with an empty trace, so claims about calls made before the restart are UNVERIFIABLE, never falsely VERIFIED.
+A restarted proxy starts with an empty trace, so claims about calls made before the restart are UNVERIFIABLE, never falsely VERIFIED.
 
 The proxy takes effects from `--read` and `--write` and has no tool contract, so a VERIFIED through it is at most `E2` (see [Evidence levels](/concepts/verdicts#evidence-levels)). It has no `on_incomplete` option: an unresolved guard result is not held back.
 
@@ -68,12 +76,7 @@ Withsay changes no model; a withholding acts on the channels you give it and on 
 The server behind the proxy is not touched. [`examples/unlearn-mcp-otel-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-mcp-otel-python) runs a fake orders server whose tools return a record that holds the subject, with and without `--withhold`: `WITHSAY_BIN=/path/to/withsay uv run main.py`. The client in it is scripted, and it says so.
 
 <Callout title="Not reachable here">
-
-- The system of record behind the server: withhold the subject there.
-- Resources and prompts the client fetches, tools of servers not behind the proxy, and binary or image parts.
-- `.withsay/mcp/<session>.jsonl`: it holds the tool arguments and results the proxy saw, including the subject before replacement. It is not a channel of any plan; rotate or delete those files yourself if they matter.
-- A paraphrase, another language or a split marker.
-
+The system of record behind the server, resources and prompts, other servers' tools, binary parts and paraphrases. `.withsay/mcp/<session>.jsonl` holds arguments and results, the subject included: delete it yourself if that matters.
 </Callout>
 
 ## Example

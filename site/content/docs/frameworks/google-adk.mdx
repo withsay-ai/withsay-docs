@@ -1,21 +1,31 @@
 ---
-title: Google ADK
-description: One plugin for Google ADK (Python) that gates the final answer inside the run, injects errata and refuses struck write-backs.
+title: Add an ADK plugin
+description: Google ADK plugin (Python).
+capability: retry
+tested: google-adk 2.16.1, Python 3.11+, 2026-12-13
+evidence: fixture
 ---
 
-`WithsayPlugin` attaches to an ADK `App`. Before its final answer the agent calls `report_completion` with what it did.
+**Capability: retry.** Python 3.11 or newer only; tested with `google-adk` 2.16.1 and a scripted model on 2026-12-13, which is not production evidence. There is no TypeScript adapter.
 
-- **Trace.** The plugin's tool callbacks record every tool call; a tool error is recorded as failed.
-- **Gate and send back.** When the model gives its final answer, the plugin compares the claims with the recorded calls. A contradicted answer is blocked before it becomes an event, and the instruction goes back to the model, which answers again in the same run.
-- **Errata.** Before every model call, the session's active errata are appended to the system instruction.
-- **Write-back refusal.** For the tools in `write_tools`, a call that would write a struck claim back is skipped; its result is `{"error": <erratum text>}`.
+`WithsayPlugin` attaches to an ADK `App`. Its tool callbacks record every call, it adds active errata before each model call, and it compares the final answer with the record before that answer becomes an event. A contradicted answer goes back to the model in the same run. One failed refund looks like this:
 
-Tested with `google-adk` 2.16.x. There is no TypeScript adapter.
+```text
+refund_order       {'isError': True, 'error': 'card closed'}
+report_completion  claims "refunded order A-19"
+                   "Order A-19 is refunded."  <- held back, never an event
+withsay_check      {'withsay': '... refund_order returned an error: "card closed" ...'}
+                   "The refund failed: the card is closed."
+```
+
+A tool fails by raising, or by returning `isError: true`. A bare `{"error": ...}` leaves the claim UNVERIFIABLE `weak`. **After `max_retries` a contradicted answer is released**, unless `on_exhausted="raise"`. There is no protected delivery.
+
+For the tools in `write_tools`, a call that would write a struck claim back is skipped and returns `{"error": <erratum text>}`. From the next release text that holds an active withholding's marker is refused too (`withheld="report"` lets it through, `"off"` sends no scan).
 
 ## Install
 
 ```sh
-pip install "./clients/python[adk]"     # Python 3.11 or newer
+pip install "./clients/python[adk]"
 ```
 
 ## Attach it
@@ -50,6 +60,7 @@ The [common options](/frameworks#options-every-adapter-takes), plus:
 
 ## Notes
 
+- From the next release, an `AgentTool` call is recorded as pending: a sub-agent's return is not proof of its work.
 - **Register `WithsayPlugin` first** in `plugins=[...]`. ADK stops at the first plugin callback that returns a value.
 - The check works on the final, non-streamed response. With SSE or live streaming, partial text reaches the caller before the check runs.
 - `verified_loop(worker)` (a `LoopAgent` plus `WithsayGate`) also works, but ADK has deprecated `LoopAgent`. The plugin's inline send-back needs neither.
@@ -68,12 +79,7 @@ runner = InMemoryRunner(app=App(name=APP, root_agent=agent, plugins=[plugin]))
 [`examples/unlearn-adk-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-adk-python) runs ADK, the tools and the plugin with a scripted model: `WITHSAY_BIN=/path/to/withsay uv run main.py`. It shows the notice in the request, the request rewritten before every model call, and an exported event log listed as found and not reached.
 
 <Callout title="Not reachable here">
-
-- Events already persisted to the session service, and what the model saw in earlier calls.
-- Hosted tools such as `google_search`, which never reach the callbacks.
-- Text streamed to the caller before the gate runs.
-- Compaction: ADK has no Python callback for it.
-
+Events already persisted, earlier model calls, hosted tools such as `google_search`, streamed text and compaction.
 </Callout>
 
 ## Example

@@ -1,16 +1,14 @@
 ---
-title: OpenAI Agents SDK
-description: An output guardrail, errata instructions, a run_verified loop and protected delivery for the OpenAI Agents SDK, in Python and TypeScript.
+title: Protect a customer confirmation
+description: Protected delivery for the OpenAI Agents SDK, Python and TypeScript.
+capability: protected delivery
+tested: openai-agents 0.27.0, @openai/agents 0.23.2, 2026-12-13
+evidence: fixture
 ---
 
-The adapter has four parts for checking an answer, and an opt-in [protected delivery](#protected-delivery) call:
+**Capability: protected delivery**, for `openai-agents` 0.27.0 and `@openai/agents` 0.23.2. Tested with a scripted model on 2026-12-13, which is not production evidence.
 
-- **`report_completion`**, a ready-made function tool to add to the agent's `tools`.
-- **`with_errata(BASE)`**, dynamic instructions: your base prompt plus any contradiction still standing for the session, on every model call.
-- **`withsay_guardrail()`**, an output guardrail that trips when the final answer has a contradicted claim.
-- **`run_verified(agent, input, …)`**, which runs the agent with the guardrail and, when it trips, runs again on the same session with the correction as the user message, up to `max_retries` times.
-
-Tested with `openai-agents` 0.27.0 (Python) and `@openai/agents` 0.23.2 (TypeScript).
+`run_protected` (`runProtected`) shows your success text only when a tool call proves the operation you authorised. `run_verified`, [below](#attach-it), is the older retry loop: it releases an answer unless something is contradicted.
 
 ## Install
 
@@ -31,7 +29,141 @@ npm install ./clients/typescript @openai/agents zod
 </Tab>
 </Tabs>
 
+## Protected delivery
+
+*From the next release.* Save one of these files (the TypeScript one as an ES module) and run it where `withsay init --harness none` has run and `withsay serve` is running; receipts go to that ledger. It needs no model key: the model is scripted. The first attempt cancels order `#W1` and is delivered. The second cancels the wrong order: the call is refused before the tool runs and the answer is held.
+
+<Tabs items={['Python', 'TypeScript']}>
+<Tab value="Python">
+
+```python
+import asyncio
+from agents import Agent, RunConfig, function_tool
+from agents.testing import ScriptedModel, assistant_message, function_call
+from withsay import Client
+from withsay.openai_agents import report_completion, run_protected
+from withsay.protected import Intent
+
+cancelled = []
+
+@function_tool
+def cancel_order(order_id: str) -> dict:
+    cancelled.append(order_id)
+    return {"status": "cancelled"}
+
+CONTRACTS = {"cancel_order": {"effect": "write", "id_arg": "order_id",
+                              "done": {"path": "status", "equals": ["cancelled"]}}}
+CLAIM = {"verb": "cancelled", "object": "order", "id": "#W1", "tool": "cancel_order"}
+
+async def confirm(order_id: str):
+    model = ScriptedModel([[function_call("cancel_order", {"order_id": order_id}, call_id="c1")],
+                           [function_call("report_completion", {"claims": [CLAIM]}, call_id="c2")],
+                           [assistant_message("Order #W1 is cancelled.")]])
+    agent = Agent(name="support", tools=[cancel_order, report_completion], model=model)
+    return await run_protected(agent, "Cancel order #W1.", client=Client(), contracts=CONTRACTS,
+                               intents=[Intent("op-7", "cancel_order", "#W1")], max_retries=0,
+                               render=lambda items: f"Order {items[0].intent.target} is cancelled.",
+                               run_config=RunConfig(tracing_disabled=True))
+
+async def main() -> None:
+    ok = await confirm("#W1")
+    assert ok.status == "deliver", ok
+    wrong = await confirm("#W2")  # the wrong target
+    assert wrong.status == "hold" and "target_not_authorized" in wrong.reasons, wrong
+    assert cancelled == ["#W1"]  # the tool never ran for #W2
+    print(ok.text, wrong.text, sep="\n")
+
+asyncio.run(main())
+```
+
+</Tab>
+<Tab value="TypeScript">
+
+```ts
+import assert from 'node:assert/strict';
+import { Agent, setTracingDisabled, tool } from '@openai/agents';
+import { assistantMessage, functionCall, ScriptedModel } from '@openai/agents/testing';
+import { z } from 'zod';
+import { Client, Intent } from 'withsay';
+import { reportCompletion, runProtected } from 'withsay/openai-agents';
+
+setTracingDisabled(true);
+const cancelled: string[] = [];
+const cancelOrder = tool({
+  name: 'cancel_order',
+  description: 'Cancel an order.',
+  parameters: z.object({ order_id: z.string() }),
+  execute: async ({ order_id }) => {
+    cancelled.push(order_id);
+    return { status: 'cancelled' };
+  },
+});
+
+const contracts = { cancel_order: { effect: 'write', id_arg: 'order_id',
+                                    done: { path: 'status', equals: ['cancelled'] } } } as const;
+const claim = { verb: 'cancelled', object: 'order', id: '#W1', tool: 'cancel_order' };
+
+async function confirm(orderId: string) {
+  const model = new ScriptedModel([
+    [functionCall('cancel_order', { order_id: orderId }, { callId: 'c1' })],
+    [functionCall('report_completion', { claims: [claim] }, { callId: 'c2' })],
+    [assistantMessage('Order #W1 is cancelled.')],
+  ]);
+  const agent = new Agent({ name: 'support', tools: [cancelOrder, reportCompletion], model });
+  return runProtected(agent, 'Cancel order #W1.', { client: new Client(), contracts, maxRetries: 0,
+    intents: [new Intent({ operationId: 'op-7', tool: 'cancel_order', target: '#W1' })],
+    render: (items) => `Order ${items[0]!.intent.target} is cancelled.` });
+}
+
+const ok = await confirm('#W1');
+assert.equal(ok.status, 'deliver');
+const wrong = await confirm('#W2'); // the wrong target
+assert.equal(wrong.status, 'hold');
+assert.ok(wrong.reasons.includes('target_not_authorized'));
+assert.deepEqual(cancelled, ['#W1']); // the tool never ran for #W2
+console.log(`${ok.text}\n${wrong.text}`);
+```
+
+</Tab>
+</Tabs>
+
+It prints `Order #W1 is cancelled.` and then `We could not confirm the requested change.`
+
+`status` is `deliver`, `hold`, `pending` or `corrected`; `reasons` says why it was not delivered; `items` gives the state of each intent (`succeeded`, `rejected`, `pending`, `unknown`, `not_attempted`). Show only `text`. `candidate` keeps the model's answer for diagnosis.
+
+- A write [contract](/concepts/verdicts#tool-contracts) needs `id_arg` and `done`, or a `ValueError` is raised before the model runs.
+- Targets are compared byte for byte. Two targets of one tool that differ only in case, punctuation or non-ASCII characters are refused with `ValueError`, as are a target with no ASCII letter or digit and two tool names that are one to the daemon. `run_verified` reads ids without regard to case, so there `a-17` passes for `A-17`.
+- The daemon must report `tool_contracts`, `min_evidence` and `evidence_levels`. Without them, or unreachable, the decision is `hold` and the model is not run. A report it cannot read holds with `check_incomplete`.
+- Each run has its own trace, so a success from an earlier turn does not count. With a `session`, the run's calls, not its reports, join the trace `run_verified` keeps.
+
+Each of these is off unless you ask for it (TypeScript names are camelCase):
+
+| Option | What it adds |
+| --- | --- |
+| `evidence="receipt_required"` | delivers only when every verdict was signed for this run; `reconcile_evidence` settles `recording_failed` without rerunning |
+| `Intent(params=...)` | other arguments must equal these, or the tool is not called |
+| contract `idempotency_arg` | the guard writes `operation_id` into that argument |
+| `classify="all"` | every tool must be declared `read` or `write` |
+| `operations=` | a finished operation returns its stored decision; `MemoryOperations` forgets on restart, `FileOperations` keeps files |
+| contract `status` with `resolve_pending` | reads the status, never repeats the write |
+| `assurance="high"` | requires `params`, `classify="all"`, receipts and `operations` |
+
+With any of them, a write that may have happened is held instead of being sent back to the model, which might write again. Without them the send-back is `run_verified`'s. `ack_delivery` records what your host says it showed; it needs `receipt_required` and does not prove a person saw it.
+
+### What it does not cover
+
+- A write tool with no contract: it is treated as a read.
+- Hosted tools, handoffs (an agent with handoffs is refused) and streaming.
+- Running an operation twice, unless you pass `operations`.
+- An action of an earlier run: perform it again or confirm it in your own code.
+- A tool result over 4,096 characters: the trace cuts it, `done` cannot be read, and the answer is held.
+- A tool that reports success falsely, or a result about another record: `done` does not check which record the result describes.
+- A later return that is not done: it does not revoke an earlier success on the same record.
+- Other frameworks: only this adapter has protected delivery.
+
 ## Attach it
+
+The retry loop. It sends a contradicted answer back, and after `max_retries` releases it anyway.
 
 <Tabs items={['Python', 'TypeScript']}>
 <Tab value="Python">
@@ -91,61 +223,17 @@ When a tool raises, the SDK's default handler replaces the error with a fixed st
 ## Options and behaviour
 
 - `run_verified` needs a local session; an in-memory one is created when none is given. Its session id is the withsay session. Server-managed conversations (`conversation_id`, `previous_response_id`) are refused.
-- `on_exhausted="raise"` makes `run_verified` raise `WithsayContradicted` when the last retry is still contradicted; the default releases the answer.
+- **By default a false answer is released once retries run out.** `on_exhausted="raise"` raises `WithsayContradicted` instead.
 - `withsay_guardrail()` used without `run_verified` trips on every contradiction and leaves the retry loop to you.
 - `on_incomplete="stop"` (`onIncomplete: 'stop'`) trips the guardrail on an answer whose check was cut. `run_verified` sends it back and, after `max_retries`, raises `WithsayIncomplete`; outside `run_verified` the loop is yours. See [When a check was cut](/frameworks#when-a-check-was-cut).
 - The [common options](/frameworks#options-every-adapter-takes) apply.
-
-## Protected delivery
-
-*Added 2026-12-12; unreleased.* `run_verified` releases an answer unless something is contradicted (or, with `on_incomplete="stop"`, unchecked). `run_protected` (`runProtected` in TypeScript) holds it unless the evidence is there. You state the operations you authorised, a [contract](/concepts/verdicts#tool-contracts) for each tool, and the text to show on success. The model's own final text is never the text to show.
-
-Here the model answers "Order #W1 is cancelled." without calling a tool or `report_completion`:
-
-```python
-from withsay.openai_agents import run_protected, run_verified
-from withsay.protected import Intent
-
-contracts = {"cancel_order": {"effect": "write", "id_arg": "order_id",
-                              "done": {"path": "status", "equals": ["cancelled"]}}}
-
-result = await run_verified(agent, "Cancel order #W1.", client=client, tools=contracts,
-                            strict=True, on_exhausted="raise")
-print(result.final_output)     # released: nothing was contradicted
-
-decision = await run_protected(agent, "Cancel order #W1.", client=client, contracts=contracts,
-                               intents=[Intent(operation_id="op-7", tool="cancel_order", target="#W1")],
-                               render=lambda items: f"Order {items[0].intent.target} is cancelled.")
-assert decision.status == "hold" and "no_report" in decision.reasons
-print(decision.text)           # "We could not confirm the requested change."
-```
-
-`Decision.status` is `deliver`, `hold`, `pending` or `corrected`. `reasons` says why it was not delivered, `items` gives the state of each intent (`succeeded`, `rejected`, `pending`, `unknown`, `not_attempted`), and `text` is the only text to show. `candidate` keeps the model's answer for diagnosis; do not show it.
-
-- A write contract needs `id_arg` and `done`, or `run_protected` raises `ValueError` before the model runs.
-- A call to a contracted write tool whose id argument is not the target of an intent for that tool is refused before the tool runs.
-- Targets are compared byte for byte, and `run_protected` raises `ValueError` where the daemon would not: two targets of one tool that differ only in case, punctuation or characters outside ASCII, a target with no ASCII letter or digit, or two tool names that are one to it. A function tool named `mcp__<server>__<tool>` beside a contract for `<tool>` is refused too.
-- A report the daemon cannot read (for example a `count` given as a string) holds the answer with `check_incomplete`.
-- The daemon must report `tool_contracts`, `min_evidence` and `evidence_levels`. Without them, or when it cannot be reached, the decision is `hold` and the model is not run.
-- Each run has its own trace. A successful call from an earlier run of the conversation does not count.
-- With a `session`, the run's calls are added to the trace `run_verified` keeps for it, so a later turn is not contradicted for work this one did. Its `report_completion` calls are not added. In TypeScript a run that fails or stops for an approval before its check leaves that trace partial instead.
-
-### What it does not cover
-
-- A write tool with no contract: it is treated as a read.
-- Hosted tools, handoffs (an agent with handoffs is refused) and streaming.
-- Durable idempotency: `operation_id` is not stored, and nothing stops your code from running an operation twice.
-- An action performed in an earlier run of the same conversation: it must be performed again or confirmed by your code.
-- A tool result longer than 4,096 characters: the trace cuts it, so `done` cannot be read and the answer is held.
-- A tool that reports success falsely.
-- A result about another record: `done` is read without checking that the result describes the record claimed, so a call for one order whose result says another is cancelled counts as proof for the first.
-- A later return that is not done: it does not revoke an earlier success of the same tool on the same record.
 
 ## Limits
 
 - No write-back refusal: `run_verified` and the guardrail cannot stop a tool before it runs. `run_protected` refuses one thing: a contracted write to a target no intent names.
 - Streaming (`Runner.run_streamed`, `stream: true`) and agents with a structured `output_type` are not supported.
 - Output guardrails run only on the final agent of a handoff chain.
+- From the next release, Python records an agent used as a tool as pending: its return is not proof of the work.
 
 ## Withholding a subject
 
@@ -161,15 +249,9 @@ result = await run_verified(agent, prompt, session=session, client=client)   # o
 [`examples/unlearn-openai-agents-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-openai-agents-python) leaves `withhold_context` off, so a CRM lookup the plan was not given hands the subject to the model, and the guardrail is where it is caught. It also lists an exported run log as found and not reached. Run it with `WITHSAY_BIN=/path/to/withsay uv run main.py`.
 
 <Callout title="Not reachable here">
-
-- Tool results, which this adapter never rewrites at the tool.
-- Hosted tools and their results.
-- The live session's history, which still holds the subject (line L of the example).
-- Server-side conversation state.
-- Streamed output: `Runner.run_streamed` is not supported.
-
+Hosted tools and their results, the live session history, server-side conversation state and streamed output.
 </Callout>
 
 ## Examples
 
-[`examples/openai-agents-python`](https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-python) and [`examples/openai-agents-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-typescript) run with the SDK's own `ScriptedModel`: no API key, no network.
+[`examples/openai-agents-python`](https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-python) and [`examples/openai-agents-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-typescript) run offline with the SDK's `ScriptedModel`.
