@@ -620,7 +620,8 @@ New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_c
   A connector that itself knows the write was rejected keeps returning `failed` / `not_restored`. In every
   connector (LangGraph, pgvector, Mem0, Graphiti), an exception raised before the connector's first mutating call to the
   store is `failed` in `remove` and `not_restored` in `restore`; an exception raised by that call or after it is
-  `unknown`. A connector does not catch the second kind: it returns `Outcome("unknown", why)` or lets it reach `_act`.
+  `unknown`. So is a connector's own read after the write that contradicts it (the item is still there after a
+  delete): `unknown`, not `failed`. A connector does not catch the second kind: it returns `Outcome("unknown", why)` or lets it reach `_act`.
   `restore` never returns `failed`; the four connectors that do so today return `not_restored`, and `_act` maps a
   `failed` from any other connector's `restore` to `not_restored` before it reports. Without the capability the SDK sends today's states.
 - `unlearn_report` accepts `state: "unknown"` in both phases. The action leaves `Intent` (or the restore-pending

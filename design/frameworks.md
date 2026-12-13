@@ -1863,9 +1863,11 @@ def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGr
   §20.3 predicate); Mem0 and Graphiti `single-writer-assumed` with `single_writer=True`, `refused` with `False`.
 - The pgvector connector tells JSON `null`, SQL NULL and `{}` apart when it reads the metadata, its write predicate
   matches each of the three, and `remove` and `restore` write back the kind they read: SQL NULL stays SQL NULL.
-- When `compare_and_set` reports that the delete applied, the outcome is `applied`; a later read that finds an item is
-  noted in `why` (`recreated by another writer after the delete`) and does not change the state. Without
-  `compare_and_set` the same observation is `unknown` (unlearn.md §21.1: never `failed` after the mutating call).
+- A read after a delete that still finds the item (LangGraph, pgvector, Mem0 answer `failed` today). When the delete
+  was conditional and the store reported that it applied (LangGraph with `compare_and_set`, pgvector's matched row),
+  the outcome is `applied`, and `why` notes `recreated by another writer after the delete`. In every other case,
+  the default LangGraph connector included, it is `unknown` (unlearn.md §21.1); without `unlearn_reconcile` it stays
+  `failed`.
 - Under `on_incomplete="stop"`, an `unlearn_scan` reply without its `generation` member (§20.1) raises
   `WithsayIncomplete("the daemon reports no hold generation; the write cannot be rechecked")` before the write; under
   proceed the connector warns once per process.
@@ -2021,7 +2023,7 @@ caller sees are `unlearn.md` §21.5.
 | 9 | `evidence` comes only from calls with the reported `identity` (§21.3) | Every caller, when the good calls of a claim differ in identity | Before, the strongest evidence of any good call was reported beside the strongest identity of any |
 | D | A second receipt for one claim when the trace differs (§21.2) | Receipt readers under `receipt_required` | Opt-in only; default mode signs as today |
 | E | pgvector: a row whose metadata is JSON `null` can be withheld and struck; SQL NULL stays NULL (§21.1) | pgvector users | Before, such a row was never matched and NULL came back as `{}` |
-| F | A conditional delete that applied is `applied` even when the key is recreated (§21.1) | LangGraph connector users | Before, `failed` although the delete happened |
+| F | An item found after a delete: `applied` when a conditional delete reported success, else `unknown` (§21.1) | LangGraph (default connector included), pgvector and Mem0 users, with `unlearn_reconcile` | Before, `failed`, also when the delete had happened |
 | G | Under stop, an `unlearn_scan` reply without `generation` refuses the write (§21.1) | New client with a daemon older than §20.1 | Before, the write went through unchecked |
 
 Unchanged on purpose: `run_verified` / `runVerified`; `decide` with no new argument (every existing `protected.json`
