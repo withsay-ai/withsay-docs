@@ -17,10 +17,11 @@
 
 ## The Learn page
 
-- Built from the playbook's tutorial shelf ("Learn Withsay"): lesson 01 is the beginner lesson, catch a missing push; lesson 02 is the intermediate lesson, keep a pending order out of the cancelled queue; lesson 03 is the local lab from the homepage. The advanced lesson (trace a retired price) is a link to the memory withdrawal docs until it runs against a pinned build.
-- Lessons 01 and 02 replay recorded output and run nothing. Lesson 01's terminal is the output of the homepage lab, run against core 3618c31 on December 13, 2026, with one commit hash (`fa8d46c`) used throughout. Lesson 02's five tool results and their `decision.status`, `items[0].state` and `decision.reasons` are rows of `spec/conformance/clients/protected.json`, with the order id shown as A-17. The `ValueError` text is the one `clients/python/src/withsay/protected.py` raises for a write contract without `id_arg` and `done`.
+- A ladder of playgrounds, one per level of agent: lesson 01 checks a one-prompt summary against its source report; lesson 02 breaks a refund tool in LangChain, OpenAI Agents, Google ADK or Claude Agent SDK tabs; lesson 03 is protected delivery with OpenAI Agents; lesson 04 is a Deep Agents coordinator and billing sub-agent; lesson 05 checks a coding agent's push claim. Unlearn is a featured part after the ladder: why it works at the application level, lesson 06 (a retired price, in a terminal replay) and lesson 07 (Unlearn in eight frameworks, with what each integration supports). Lesson 08 runs both on your machine.
+- Every verdict and instruction on the page is the daemon's own. The 32 summaries in lesson 01, the 18 refund traces in lesson 02 and the sub-agent and coordinator traces in lesson 04 were sent to a real `withsay serve` with `Client.witness` on December 13, 2026, in the shape the adapters record. Lesson 03's results are rows of `spec/conformance/clients/protected.json`, with the order id shown as A-17. Lessons 05 to 07 replay recorded command output. Agent replies after a correction are scripted, as in the examples, and labelled "Scripted".
+- Not covered, because there is no real example yet: OpenAI Agents handoffs, ADK multi-agent, and autonomous agents other than the coding agent. The MCP proxy is left out of lesson 02 because it sees only its own calls.
 - Same tokens, components and motion as the homepage (copied, not shared, because each page stands alone). Progress is kept in this browser only, under `withsay-learn` in `localStorage`. Without JavaScript each lesson shows its full record as a static transcript or table.
-- The homepage links it from the header, the footer and the local lab section.
+- The homepage links it from the header ("Learn"), the footer and the local lab section.
 
 ## View locally
 
