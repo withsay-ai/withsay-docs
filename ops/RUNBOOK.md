@@ -75,6 +75,14 @@ For an external signer, rotate on the signer's side. withsay does not rotate an 
 
 `withsay managed incomplete --scope NAME` lists the scope's withholdings in the state `partly_applied`, with age and operator, and exits 3 while any has none. `withsay managed operator --scope NAME --op W-0001 --name NAME` names one. Finish or restore the operation with `withsay unlearn`; naming an operator does not act on it.
 
+## Integration checklist: operations under manual review
+
+This is not a drill. Three paths are not supported today (`site/content/docs/limitations.mdx`). A person handles each one until the changes of §21 (`design/unlearn.md`) are built.
+
+- [ ] **One ledger root per tenant.** A hold matches every scan on its root, and no scope is compared. Do not point two tenants at one root. With `withsay managed`, give each tenant its own scope.
+- [ ] **A connector write whose reply was lost** (the connector raised or timed out). The SDK records `failed` on apply and `not_restored` on restore, although the store may have changed. Do not retry, and do not release the hold. `withsay --json unlearn show W-0001` gives each action's channel, locator and state; read that item in the store and record what it holds. If a `failed` item holds `[withheld W-0001 #n]`, the write landed and `restore` will not offer that action. `withsay unlearn show --content W-0001` prints the original on a terminal, if a recovery copy was kept. `withsay managed incomplete --scope NAME` lists `partly_applied` holds only, not `partly_restored` ones.
+- [ ] **Overlapping holds.** A restore does not check the other holds: it puts the text back while another one covers it. Before a restore, run `withsay unlearn list` and compare what each hold still in force withheld (`withsay unlearn show --content W-0002`). Do not restore while another hold covers the same text.
+
 ## Not covered here
 
 Isolation between operating-system users, machines and processes; the strength of whatever sits behind an external signer; backups, which are yours; a second failure during a recovery.

@@ -24,6 +24,7 @@ withsay is pre-release. This page lists what does not exist, what is known to go
 | A Linux sandbox without `bwrap`; a Windows sandbox | Not implemented; the test re-run refuses unless unsandboxed runs are allowed |
 | A TypeScript adapter for Google ADK | None |
 | Memory connectors for TypeScript stores other than Mem0 | None |
+| Tenants sharing a ledger root; a lost connector write reply; two holds on one text | Use one root per tenant; do not retry; do not restore a text the other hold covers. Each is under manual review until design §21 is built |
 
 ## Known false-contradiction risk
 
