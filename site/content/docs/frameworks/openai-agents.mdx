@@ -136,7 +136,7 @@ It prints `Order #W1 is cancelled.` and then `We could not confirm the requested
 - The daemon must report `tool_contracts`, `min_evidence` and `evidence_levels`. Without them, or unreachable, the decision is `hold` and the model is not run. A report it cannot read holds with `check_incomplete`.
 - Each run has its own trace, so a success from an earlier turn does not count. With a `session`, the run's calls, not its reports, join the trace `run_verified` keeps.
 
-Each of these is off unless you ask for it (TypeScript names are camelCase):
+Each of these is off unless you ask for it (function and option names are camelCase in TypeScript; contract keys are as written):
 
 | Option | What it adds |
 | --- | --- |
@@ -255,3 +255,5 @@ Hosted tools and their results, the live session history, server-side conversati
 ## Examples
 
 [`examples/openai-agents-python`](https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-python) and [`examples/openai-agents-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-typescript) run offline with the SDK's `ScriptedModel`.
+
+Next: [what a receipt proves](/concepts/receipts).

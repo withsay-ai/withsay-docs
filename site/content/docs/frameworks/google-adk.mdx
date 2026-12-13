@@ -20,6 +20,8 @@ withsay_check      {'withsay': '... refund_order returned an error: "card closed
 
 A tool fails by raising, or by returning `isError: true`. A bare `{"error": ...}` leaves the claim UNVERIFIABLE `weak`. **After `max_retries` a contradicted answer is released**, unless `on_exhausted="raise"`. There is no protected delivery.
 
+`tools` takes `read` or `write` here, not a [contract](/concepts/verdicts#tool-contracts), so nothing pins which argument is the id: a result that mentions the id can also match. Where the record matters, compare it in your own code.
+
 For the tools in `write_tools`, a call that would write a struck claim back is skipped and returns `{"error": <erratum text>}`. From the next release text that holds an active withholding's marker is refused too (`withheld="report"` lets it through, `"off"` sends no scan).
 
 ## Install
@@ -85,3 +87,5 @@ Events already persisted, earlier model calls, hosted tools such as `google_sear
 ## Example
 
 [`examples/adk-python`](https://github.com/withsay-ai/withsay-examples/tree/main/adk-python) runs ADK, the tools, the plugin and the daemon with a scripted `BaseLlm`: no API key, no network.
+
+Next: [what each verdict means](/concepts/verdicts).

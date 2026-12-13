@@ -60,7 +60,7 @@ The proxy sees only the tools behind it. The agent may have other tools, so the 
 
 A restarted proxy starts with an empty trace, so claims about calls made before the restart are UNVERIFIABLE, never falsely VERIFIED.
 
-The proxy takes effects from `--read` and `--write` and has no tool contract, so a VERIFIED through it is at most `E2` (see [Evidence levels](/concepts/verdicts#evidence-levels)). It has no `on_incomplete` option: an unresolved guard result is not held back.
+The proxy takes effects from `--read` and `--write` and has no tool contract, so a result that mentions the claimed id can match and a VERIFIED through it is at most `E2` (see [Evidence levels](/concepts/verdicts#evidence-levels)). It has no `on_incomplete` option: an unresolved guard result is not held back.
 
 ## Withholding a subject
 
@@ -82,3 +82,5 @@ The system of record behind the server, resources and prompts, other servers' to
 ## Example
 
 [`examples/mcp`](https://github.com/withsay-ai/withsay-examples/tree/main/mcp) runs the proxy in front of a fake orders server, driven by a scripted MCP client, in standard-library Python.
+
+Next: [what the checker saw](/concepts/coverage).

@@ -27,6 +27,8 @@ The middleware adds `report_completion` itself. The thread id is the withsay ses
 
 A sub-agent has your middleware only if its spec uses `mode: "fork"` or lists it in `middleware`; then its own answer is checked. **From the next release** a `task` call is recorded as pending and the lead's trace as partial, so the lead's claim is UNVERIFIABLE `incomplete`. Without that change it can be VERIFIED because the task description names the id, or CONTRADICTED `tool_not_called` when the delegated call worked. Check delegated work where it was done.
 
+`tools` takes `read` or `write` here, not a [contract](/concepts/verdicts#tool-contracts), so nothing pins which argument is the id: a result that mentions the id can also match. Where the record matters, compare it in your own code.
+
 ## Install
 
 <Tabs items={['Python', 'TypeScript']}>
@@ -155,3 +157,5 @@ Saved checkpointer state, hand-offs already delivered, sub-agents built without 
 ## Examples
 
 [`examples/langchain-python`](https://github.com/withsay-ai/withsay-examples/tree/main/langchain-python), [`examples/langchain-typescript`](https://github.com/withsay-ai/withsay-examples/tree/main/langchain-typescript) and [`examples/deepagents-python`](https://github.com/withsay-ai/withsay-examples/tree/main/deepagents-python) run real agents, tools, middleware and daemon with a scripted chat model.
+
+Next: [follow a fact across agents](/guides/multi-agent).
