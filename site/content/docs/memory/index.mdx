@@ -10,7 +10,7 @@ Withdraw, check and restore selected application records. A connector works insi
 
 ## Before you choose
 
-- **A hold matches every scan on its ledger root.** No tenant or user is compared, so use [one ledger root per tenant](/managed). From v0.1.0 a hold can carry `guard_scope`: it then matches scans of that scope and scans that name none. The host declares the scope; it is not authenticated.
+- **A hold matches every scan on its ledger root.** No tenant or user is compared, so use [one ledger root per tenant](/managed). From v0.1.1 a hold can carry `guard_scope`: it then matches scans of that scope and scans that name none. The host declares the scope; it is not authenticated.
 - **Know who else writes.** Without a conditional write, an edit made between a connector's read and its write can be overwritten.
 
 | Store | Writers | Conditional mutation | Version input | Retrieval check | Recovery |
@@ -20,7 +20,7 @@ Withdraw, check and restore selected application records. A connector works insi
 | Mem0 | One | None | `source_version` metadata, on `add` | `memory.search` | Vault copy; new id after a delete |
 | Graphiti | One | None | Not checked | Your search | Vault copy, same edge |
 
-No retrieval check reports a route complete on its own. From v0.1.0 each connector states `SUPPORT["writers"]` as `conditional`, `single-writer-assumed` or `refused`, and the plan reply carries it (`channels[].support`) before any approval. LangGraph Store reads `refused` with `require_conditional=True` and no `compare_and_set`; Mem0 and Graphiti with `single_writer=False`.
+No retrieval check reports a route complete on its own. From v0.1.1 each connector states `SUPPORT["writers"]` as `conditional`, `single-writer-assumed` or `refused`, and the plan reply carries it (`channels[].support`) before any approval. LangGraph Store reads `refused` with `require_conditional=True` and no `compare_and_set`; Mem0 and Graphiti with `single_writer=False`.
 
 ## What is covered and what is not
 
@@ -77,22 +77,22 @@ Common pitfalls:
 
 ## Writes that carry a source version
 
-*Added in v0.1.0.* While a withholding is active, `LangGraphStoreConnector.put` (the value's `source_version` key), the pgvector connector's `insert` (the `source_version` key of the metadata) and Mem0's guarded `add` (`metadata`, Python and TypeScript) send that version to the daemon, and raise `WithsayStruck` when it is a tag of the withholding. The text is not needed: an empty text with a withheld version is refused too. Graphiti's writes are not checked for tags.
+*Added in v0.1.1.* While a withholding is active, `LangGraphStoreConnector.put` (the value's `source_version` key), the pgvector connector's `insert` (the `source_version` key of the metadata) and Mem0's guarded `add` (`metadata`, Python and TypeScript) send that version to the daemon, and raise `WithsayStruck` when it is a tag of the withholding. The text is not needed: an empty text with a withheld version is refused too. Graphiti's writes are not checked for tags.
 
 - The match is exact and literal, and covers the whole ledger root. No scope is compared. Two withholdings on one tag are two separate holds: releasing one leaves the other.
 - The daemon must report the `version_guard` capability. Against an older daemon the version is not sent. The text is checked as before, and the write goes through unless `on_incomplete="stop"`, which raises `WithsayIncomplete("the daemon cannot check source versions")`.
 - `source_version` must be a non-empty string. Any other value counts as an incomplete check: refused under `"stop"`, written under `"proceed"`. The daemon accepts at most 64 versions of 1 to 4096 bytes of UTF-8 in one request, and refuses a declared tag over 4096 bytes. When the text is too large to check (over 4 MiB, or a request over 8 MiB), the version is still checked alone.
 - The policy `withheld: off` turns the version check off, as it does the text check.
-- From v0.1.0, under `"stop"`, a daemon that reports no hold generation refuses the write.
+- From v0.1.1, under `"stop"`, a daemon that reports no hold generation refuses the write.
 - A withholding declared between the check and the write is not refused. LangGraph's `put` under `"stop"` checks again after writing and raises `WithsayIncomplete`, naming the key it wrote, which then needs review. No other writer checks again, and under `"proceed"` nothing does.
 
 ## Writers that overlap
 
-*Added in v0.1.0.* LangGraph Store takes your `compare_and_set`, or `require_conditional=True` to refuse every strike, undo, remove and restore ([Overlapping writers](/memory/langgraph-store#overlapping-writers)). pgvector's `UPDATE` and `DELETE` compare the metadata, and the vector when `vector_column` is set, with what was read. For Mem0 and Graphiti keep one writer for the scope while you withdraw or restore; from v0.1.0 `single_writer=False` makes `strike`, `undo`, `remove` and `restore` refuse; `add` still writes. A conflict writes nothing, and the recovery copy stays in the vault.
+*Added in v0.1.1.* LangGraph Store takes your `compare_and_set`, or `require_conditional=True` to refuse every strike, undo, remove and restore ([Overlapping writers](/memory/langgraph-store#overlapping-writers)). pgvector's `UPDATE` and `DELETE` compare the metadata, and the vector when `vector_column` is set, with what was read. For Mem0 and Graphiti keep one writer for the scope while you withdraw or restore; from v0.1.1 `single_writer=False` makes `strike`, `undo`, `remove` and `restore` refuse; `add` still writes. A conflict writes nothing, and the recovery copy stays in the vault.
 
 ## Unknown outcomes and overlapping holds
 
-*From v0.1.0.*
+*From v0.1.1.*
 
 - A connector that raises at or after its write reports `unknown`, not `failed`. Call `reconcile(client, id, connectors)`, which reads the items and lets the daemon classify them. Then `apply` again with the `operation_id` you gave the first time, to send what is still pending. Never retry under a new id.
 - `restore` leaves text that another active hold covers and lists it as `still_withheld`.
@@ -131,7 +131,7 @@ With `on_incomplete="stop"` (`onIncomplete: 'stop'` in TypeScript), Mem0's `add`
 
 ## Connector support
 
-*Added in v0.1.0.* The LangGraph Store and pgvector connectors have a `SUPPORT` mapping on each instance, with the keys `discovery`, `conditional_mutation`, `recovery_fidelity`, `version_propagation`, `write_interception` and `retrieval_coverage`, and the values `enforced`, `fixture-only` and `unsupported`. Read it from your own instance. On the LangGraph connector the values are:
+*Added in v0.1.1.* The LangGraph Store and pgvector connectors have a `SUPPORT` mapping on each instance, with the keys `discovery`, `conditional_mutation`, `recovery_fidelity`, `version_propagation`, `write_interception` and `retrieval_coverage`, and the values `enforced`, `fixture-only` and `unsupported`. Read it from your own instance. On the LangGraph connector the values are:
 
 | Key | Value |
 | --- | --- |
@@ -142,7 +142,7 @@ With `on_incomplete="stop"` (`onIncomplete: 'stop'` in TypeScript), Mem0's `add`
 | `write_interception` | `fixture-only`, and the connector's `put` only |
 | `retrieval_coverage` | `unsupported`: `reprobe` never sets `complete` |
 
-On the pgvector connector the values are the same, except that `conditional_mutation` is `fixture-only`. From v0.1.0 both also have `writers` (`conditional`, `single-writer-assumed` or `refused`), and Mem0 and Graphiti have a `SUPPORT` with that key only.
+On the pgvector connector the values are the same, except that `conditional_mutation` is `fixture-only`. From v0.1.1 both also have `writers` (`conditional`, `single-writer-assumed` or `refused`), and Mem0 and Graphiti have a `SUPPORT` with that key only.
 
 Claims owner: withsay-ai maintainers. The next table is what was exercised as of 12 December 2026. Every exercised cell is **fixture-only**: shown on test doubles or an in-memory store, not on a production provider.
 

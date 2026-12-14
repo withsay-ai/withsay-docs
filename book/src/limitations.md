@@ -60,7 +60,7 @@ Until a run against the real product is recorded for an item, treat it as unsupp
 
 ### Protected delivery
 
-*Added in v0.1.0.* [`run_protected`](https://withsay.ai/docs/frameworks/openai-agents/#protected-delivery) (OpenAI Agents adapters) does not cover the cases below.
+*Added in v0.1.1.* [`run_protected`](https://withsay.ai/docs/frameworks/openai-agents/#protected-delivery) (OpenAI Agents adapters) does not cover the cases below.
 
 - A write tool with no contract: it is treated as a read.
 - A write that failed or timed out being issued again. Without `operations` and `idempotency_arg`, a send-back lets the model call the write tool again, up to `max_retries + 1` times. For a tool that is not idempotent use `assurance="high"` or `max_retries=0`.
@@ -145,7 +145,7 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 
 ### Version checks, protected delivery, conditional writes and session state
 
-*Added in v0.1.0.*
+*Added in v0.1.1.*
 
 #### Source versions
 
@@ -171,7 +171,7 @@ A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial cov
 
 | Item | State |
 | --- | --- |
-| PyPI and npm packages | None. Build the clients from the repository. |
+| Signed release files and Windows binaries | None. |
 | Signed release files, Windows release binary | None. Release files have checksums only. |
 | `withsay watch` on Windows | Ctrl-C ends it with the console's exit code, not 0; signal handling is Unix only |
 | Revocation checks (v0.9 pilot) | Look for a withdrawn source in what the caller supplied for the routes it tests. Literal copies and version-tagged items only: no paraphrases, embeddings, store reads, caches, logs, backups or model weights. A not-observed answer is UNVERIFIABLE, never a pass, and lists the routes not tested. Known scanner misses are listed in the spec §6.5. Duplicate request keys are refused only by the CLI command, not by the daemon op. |

@@ -4,21 +4,21 @@
       "id": "workspace",
       "label": "Workspace and binary",
       "source": "Cargo.toml",
-      "value": "0.1.0",
+      "value": "0.1.1",
       "versions": "the Rust workspace: the withsay binary, the daemon it runs, and every crate in crates/."
     },
     {
       "id": "python-client",
       "label": "Python client",
       "source": "clients/python/pyproject.toml",
-      "value": "0.4.0",
+      "value": "0.1.1",
       "versions": "the withsay package for Python: the client, the framework adapters and the memory connectors."
     },
     {
       "id": "typescript-client",
       "label": "TypeScript client",
       "source": "clients/typescript/package.json",
-      "value": "0.4.0",
+      "value": "0.1.1",
       "versions": "the withsay package for TypeScript: the client, its adapters and the Mem0 connector."
     },
     {

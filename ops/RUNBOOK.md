@@ -36,7 +36,7 @@ Recovered: every receipt row. Not recovered: occurrence and strike rows. They ar
 
 ## Truncated tail (`truncated-tail`)
 
-Sign: `verify` says the file does not end with a newline (from v0.1.0: `incomplete last line at byte N`); an append is refused with "incomplete line". No command repairs it. These steps are by hand.
+Sign: `verify` says the file does not end with a newline (from v0.1.1: `incomplete last line at byte N`); an append is refused with "incomplete line". No command repairs it. These steps are by hand.
 
 1. Stop every writer of the scope.
 2. Copy the damaged `entries.jsonl` somewhere else.
@@ -77,11 +77,11 @@ For an external signer, rotate on the signer's side. withsay does not rotate an 
 
 ## Integration checklist: operations under manual review
 
-This is not a drill. The first item is a rule to keep. v0.1.0 handles the other two in part (section 21 of `design/unlearn.md`), and a person handles the rest.
+This is not a drill. The first item is a rule to keep. v0.1.1 handles the other two in part (section 21 of `design/unlearn.md`), and a person handles the rest.
 
 - [ ] **One ledger root per tenant.** A hold matches every scan on its root, and no scope is compared. Do not point two tenants at one root, and choose the root from trusted configuration, never from a label a user supplies. With `withsay managed`, give each tenant its own scope. Keep identities, keys and backups separate per tenant.
-- [ ] **A connector write whose reply was lost** (the connector raised or timed out). From v0.1.0 an exception from the write, or after it, is reported `unknown`, not `failed` or `not_restored`, and the hold keeps its guard. Do not release the hold, and do not apply again under a new operation id. Follow [A write whose reply was lost](#a-write-whose-reply-was-lost-from-v010). A person is still needed while an action stays `unknown`, for example with a connector of your own that has no `read`, a store that cannot be read, or an item that is gone after anything but a delete: read the store yourself and record it with `--declare`. `withsay managed incomplete --scope NAME` lists `partly_applied` holds only, not `partly_restored` ones.
-- [ ] **Overlapping holds.** From v0.1.0 a restore does not put back what it finds another active hold covers: see [Overlapping holds](#overlapping-holds-from-v010). It finds cover only by the other hold's markers and version tags, and a hold with a different `guard_scope` does not count, so a copy they do not match is put back. Before a restore that another hold may concern, still run `withsay unlearn list` and compare what each hold still in force withheld (`withsay unlearn show --content W-0002`). `restore --from-vault` checks no other hold. In both cases, do not restore while another hold covers the same text. The shipped connectors leave another hold's placeholder alone; make a connector of your own do the same. A hold declared while a store item is being restored is named in the reply's `reasons`, not stopped: plan that hold again.
+- [ ] **A connector write whose reply was lost** (the connector raised or timed out). From v0.1.1 an exception from the write, or after it, is reported `unknown`, not `failed` or `not_restored`, and the hold keeps its guard. Do not release the hold, and do not apply again under a new operation id. Follow [A write whose reply was lost](#a-write-whose-reply-was-lost-from-v011). A person is still needed while an action stays `unknown`, for example with a connector of your own that has no `read`, a store that cannot be read, or an item that is gone after anything but a delete: read the store yourself and record it with `--declare`. `withsay managed incomplete --scope NAME` lists `partly_applied` holds only, not `partly_restored` ones.
+- [ ] **Overlapping holds.** From v0.1.1 a restore does not put back what it finds another active hold covers: see [Overlapping holds](#overlapping-holds-from-v011). It finds cover only by the other hold's markers and version tags, and a hold with a different `guard_scope` does not count, so a copy they do not match is put back. Before a restore that another hold may concern, still run `withsay unlearn list` and compare what each hold still in force withheld (`withsay unlearn show --content W-0002`). `restore --from-vault` checks no other hold. In both cases, do not restore while another hold covers the same text. The shipped connectors leave another hold's placeholder alone; make a connector of your own do the same. A hold declared while a store item is being restored is named in the reply's `reasons`, not stopped: plan that hold again.
 
 ## After restoring a store from a backup
 
@@ -109,7 +109,7 @@ Do not release the old hold. Name an owner for the old hold and for every route 
 
 A hold planned with `--no-recovery` has no copy for step 2: plan it from your own record of the subject. A store channel (Mem0, a LangGraph Store, Graphiti, pgvector) is not covered by these steps: plan it again from the application with its connector, and check it there.
 
-## A write whose reply was lost (from v0.1.0)
+## A write whose reply was lost (from v0.1.1)
 
 The action reads `unknown` and counts as held. Do not release the hold, and do not apply again under a new operation id.
 
@@ -119,7 +119,7 @@ The action reads `unknown` and counts as held. Do not release the hold, and do n
 
 `reconcile` exits 0 when nothing is left unresolved and 3 otherwise. A binary older than this cannot read a vault that holds an `unknown` action, so do not downgrade until none is left.
 
-## Overlapping holds (from v0.1.0)
+## Overlapping holds (from v0.1.1)
 
 - `restore` does not put back text that another active hold covers. It lists the action as `still_withheld` with that hold's id and exits 3; `--dry-run` shows `would_stay_withheld`. Restore or release the other hold, then restore the first one again.
 - A second hold on an item that already held a placeholder has nothing to put back: its action is `skipped`. End it with `withsay unlearn restore W --release-only`. That stops the hold's guard, so use it only when the hold wrote nothing of its own.

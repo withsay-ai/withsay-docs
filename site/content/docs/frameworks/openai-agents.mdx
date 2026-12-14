@@ -16,14 +16,14 @@ evidence: fixture
 <Tab value="Python">
 
 ```sh
-pip install "./clients/python[openai-agents]"
+pip install "withsay[openai-agents]"
 ```
 
 </Tab>
 <Tab value="TypeScript">
 
 ```sh
-npm install ./clients/typescript @openai/agents zod
+npm install withsay @openai/agents zod
 ```
 
 </Tab>
@@ -31,7 +31,7 @@ npm install ./clients/typescript @openai/agents zod
 
 ## Protected delivery
 
-*From v0.1.0.* Save one of these files (the TypeScript one as an ES module) and run it where `withsay init --harness none` has run and `withsay serve` is running; receipts go to that ledger. It needs no model key: the model is scripted. The first attempt cancels order `#W1` and is delivered. The second cancels the wrong order: the call is refused before the tool runs and the answer is held.
+*From v0.1.1.* Save one of these files (the TypeScript one as an ES module) and run it where `withsay init --harness none` has run and `withsay serve` is running; receipts go to that ledger. It needs no model key: the model is scripted. The first attempt cancels order `#W1` and is delivered. The second cancels the wrong order: the call is refused before the tool runs and the answer is held.
 
 <Tabs items={['Python', 'TypeScript']}>
 <Tab value="Python">
@@ -235,7 +235,7 @@ When a tool raises, the SDK's default handler replaces the error with a fixed st
 - No write-back refusal: `run_verified` and the guardrail cannot stop a tool before it runs. `run_protected` refuses one thing: a contracted write to a target no intent names.
 - Streaming (`Runner.run_streamed`, `stream: true`) and agents with a structured `output_type` are not supported.
 - Output guardrails run only on the final agent of a handoff chain.
-- From v0.1.0, a sub-agent used as a tool is checked at the lead's final answer, not at its own. Its return is recorded as pending: it is not proof of the work. The nested calls are not in the lead's trace, so the trace is partial: the daemon reports a claim about them `UNVERIFIABLE` and does not send the answer back, also with `on_incomplete="stop"`.
+- From v0.1.1, a sub-agent used as a tool is checked at the lead's final answer, not at its own. Its return is recorded as pending: it is not proof of the work. The nested calls are not in the lead's trace, so the trace is partial: the daemon reports a claim about them `UNVERIFIABLE` and does not send the answer back, also with `on_incomplete="stop"`.
 
 ## Withholding a subject
 

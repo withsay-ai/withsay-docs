@@ -22,12 +22,12 @@ A tool fails by raising, or by returning `isError: true`. A bare `{"error": ...}
 
 `tools` takes `read` or `write` here, not a [contract](/concepts/verdicts#tool-contracts), so nothing pins which argument is the id: a result that mentions the id can also match. Where the record matters, compare it in your own code.
 
-For the tools in `write_tools`, a call that would write a struck claim back is skipped and returns `{"error": <erratum text>}`. From v0.1.0 text that holds an active withholding's marker is refused too (`withheld="report"` lets it through, `"off"` sends no scan).
+For the tools in `write_tools`, a call that would write a struck claim back is skipped and returns `{"error": <erratum text>}`. From v0.1.1 text that holds an active withholding's marker is refused too (`withheld="report"` lets it through, `"off"` sends no scan).
 
 ## Install
 
 ```sh
-pip install "./clients/python[adk]"
+pip install "withsay[adk]"
 ```
 
 ## Attach it
@@ -66,7 +66,7 @@ The [common options](/frameworks#options-every-adapter-takes), plus:
 
 ## Notes
 
-- From v0.1.0, an `AgentTool` call is recorded as pending: a sub-agent's return is not proof of its work.
+- From v0.1.1, an `AgentTool` call is recorded as pending: a sub-agent's return is not proof of its work.
 - **Register `WithsayPlugin` first** in `plugins=[...]`. ADK stops at the first plugin callback that returns a value.
 - The check works on the final, non-streamed response. With SSE or live streaming, partial text reaches the caller before the check runs.
 - `verified_loop(worker)` (a `LoopAgent` plus `WithsayGate`) also works, but ADK has deprecated `LoopAgent`. The plugin's inline send-back needs neither.

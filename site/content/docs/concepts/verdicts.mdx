@@ -94,7 +94,7 @@ Two limits remain, and the next sections say how to close them. Without a [tool 
 
 When only a joined-up reading of the leaves would match (`A-170` for `A-17`), the verdict is UNVERIFIABLE with `reason_code: "target_mismatch"`. With a tool contract's `id_arg`, only that argument is read and it must equal the id.
 
-From v0.1.0, `evidence` comes only from calls with the reported `identity`, so one call's `E3` no longer joins another call's `exact` match. A look-alike that differs only in case stays one id to the daemon.
+From v0.1.1, `evidence` comes only from calls with the reported `identity`, so one call's `E3` no longer joins another call's `exact` match. A look-alike that differs only in case stays one id to the daemon.
 
 ## Evidence levels
 
@@ -108,7 +108,7 @@ From v0.1.0, `evidence` comes only from calls with the reported `identity`, so o
 | `E3` | confirmed by the system of record | the system of record shows it |
 | `E4` | reconciled against a second record | two records agree |
 
-No probe produces E4. From v0.1.0, a contract key `status` (`{tool, id_arg, done}`) lets a later status read of the same id settle a pending or timed-out write: VERIFIED, `E4`, rule `reconciled_by_status`. A level is `E0` when nothing supports the claim.
+No probe produces E4. From v0.1.1, a contract key `status` (`{tool, id_arg, done}`) lets a later status read of the same id settle a pending or timed-out write: VERIFIED, `E4`, rule `reconciled_by_status`. A level is `E0` when nothing supports the claim.
 
 At tier 0, a matching call whose result is null, empty or hollow all the way down (`{"items": []}`, `[null]`, an MCP `content` of blank text) is `E1`, and a matching call with a result that is not failure-shaped is `E2`. A read that meets its count is `E2`, or `E1` when every counted item is hollow. A matching call whose body says the work is pending is `E1`. Without a tool contract a trace gives at most `E2`; with a contract whose `done` condition holds on the result it gives `E3`. A write call that returned nothing is still VERIFIED (`matched`), because many tools return nothing on success, and the verdict says `E1`. That case is pinned by the conformance corpus and is not changed.
 
@@ -164,6 +164,6 @@ A wrong contradiction costs more trust than a miss. A probe error (no network or
 | VERIFIED or CONTRADICTED | a re-probe sees changed state | STALE |
 | STALE | a re-probe agrees or conflicts | VERIFIED or CONTRADICTED |
 
-`withsay check` with no text re-probes the last session's VERIFIED and CONTRADICTED claims, and from v0.1.0 its STALE ones too. If the state changed it records a STALE receipt, then the new verdict when the observation decides one. A claim already STALE gets a new verdict only when the observation decides it, and that verdict can be CONTRADICTED as well as VERIFIED.
+`withsay check` with no text re-probes the last session's VERIFIED and CONTRADICTED claims, and from v0.1.1 its STALE ones too. If the state changed it records a STALE receipt, then the new verdict when the observation decides one. A claim already STALE gets a new verdict only when the observation decides it, and that verdict can be CONTRADICTED as well as VERIFIED.
 
 Next: [what did the checker see?](/concepts/coverage)

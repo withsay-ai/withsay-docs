@@ -61,7 +61,7 @@ Sets up the ledger root. Idempotent.
 - Must run inside a git repository, unless `--root` (or `WITHSAY_ROOT`) names the root; otherwise exit 64.
 - Creates `.withsay/` and a commented `.withsay/config.toml` if absent.
 - Loads the signing key, or generates one if none exists. No other command creates a key.
-- `--harness` (default `claude-code`; a comma-separated list is accepted) installs hooks: `claude-code` into Claude Code settings, `codex` into Codex hooks, `none` installs nothing (for `withsay serve` and `withsay mcp`). The `codex` and `opencode` adapters were designed without confirmed event shapes; see [Limitations](limitations.md).
+- `--harness` (default `claude-code`; a comma-separated list is accepted) installs hooks: `claude-code` into Claude Code settings, `codex` into Codex hooks, `opencode` writes the plugin to `.opencode/plugins/withsay.ts` or, at user scope, `~/.config/opencode/plugins/` (OpenCode 1.x only), `none` installs nothing (for `withsay serve` and `withsay mcp`). The `codex` and `opencode` adapters were designed without confirmed event shapes; see [Limitations](limitations.md).
 - `--scope` (default `project`) picks `.claude/settings.json` in the repository or `~/.claude/settings.json`. A settings file that does not parse is left untouched and `init` exits 1.
 - Prints the key id and a hint to also install at user scope.
 - `--dry-run` prints the hook entries and the file each would go in, then `would also create the ledger in <dir> and a signing key in <dir> if none exists. Dry run: nothing was written.` It writes nothing: no hook file, no `.withsay/`, no key. Run it first to see exactly what `init` would change.
@@ -73,7 +73,7 @@ Sets up the ledger root. Idempotent.
 withsay uninstall [--scope user|project] [--dry-run]
 ```
 
-Takes out the hook entries `init` wrote: the Claude Code handlers in `.claude/settings.json` (project scope, the default) or `~/.claude/settings.json` (user scope), and the Codex handlers in `.codex/hooks.json` or `~/.codex/hooks.json`. Only handlers equal to the ones `init` writes are taken out. Every other setting and every other hook in the file is kept; a file that held nothing else is deleted. A settings file that does not parse is left untouched and the command exits 1. With `--scope project` it must run inside a git repository, else exit 64.
+Takes out the hook entries `init` wrote: the Claude Code handlers in `.claude/settings.json` (project scope, the default) or `~/.claude/settings.json` (user scope), and the Codex handlers in `.codex/hooks.json` or `~/.codex/hooks.json`. It also removes the OpenCode plugin, if the file is exactly the one `init` writes; a changed one is left in place and the command exits 1. Only handlers equal to the ones `init` writes are taken out. Every other setting and every other hook in the file is kept; a file that held nothing else is deleted. A settings file that does not parse is left untouched and the command exits 1. With `--scope project` it must run inside a git repository, else exit 64.
 
 `--dry-run` prints `would take out N handler(s) in <file>` and writes nothing. The command ends by listing what it left in place and did not touch: the ledger (`.withsay/`), the signing key, and the vault. They stay on disk. To keep a copy, run `withsay export` first. Deleting them is by hand; deleting the key means new receipts cannot be signed with it, and old receipts can be verified only with `key.pub`, so keep that file. It does not remove the binary (`cargo uninstall withsay` does), the Python or TypeScript client, or a `withsay serve` already running.
 
@@ -92,7 +92,7 @@ With `TEXT` (or `-` to read it from stdin): extracts the claims, runs every cove
 - Fast probes have 5 s; slow probes have `probes.test.timeout_s` plus 30 s.
 - Claims from the shell have no session, so `file.write` and `git.commit` without a SHA are UNVERIFIABLE (no session-start snapshot).
 
-Without `TEXT`: prints the stored receipts of the last session and derives the exit code from them. It also re-probes each VERIFIED or CONTRADICTED claim, and from v0.1.0 each STALE one. If the observed state changed, it records a STALE receipt and then the new verdict when the observation decides one; a claim already STALE is signed again only then.
+Without `TEXT`: prints the stored receipts of the last session and derives the exit code from them. It also re-probes each VERIFIED or CONTRADICTED claim, and from v0.1.1 each STALE one. If the observed state changed, it records a STALE receipt and then the new verdict when the observation decides one; a claim already STALE is signed again only then.
 
 `--json` prints one object:
 
@@ -311,7 +311,7 @@ Puts back what a withholding replaced. A file placeholder is put back where it s
 
 ### `reconcile`
 
-*From v0.1.0.* Settles actions of [unknown outcome](https://withsay.ai/docs/concepts/unlearn/#when-the-outcome-is-unknown). `--declare N=applied|not-applied|restored|not-restored` records your own statement and needs `--operator`. It exits 0 when nothing is left unknown and 3 otherwise.
+*From v0.1.1.* Settles actions of [unknown outcome](https://withsay.ai/docs/concepts/unlearn/#when-the-outcome-is-unknown). `--declare N=applied|not-applied|restored|not-restored` records your own statement and needs `--operator`. It exits 0 when nothing is left unknown and 3 otherwise.
 
 ### `show`, `list` and `lineage`
 

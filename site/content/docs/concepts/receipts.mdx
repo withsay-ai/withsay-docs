@@ -26,7 +26,7 @@ This is the receipt for the [incident](/concepts/coverage)'s second run, decoded
 
 The display id `r_0001` is the entry's 0-based index in the log. The signature is in the [DSSE](https://github.com/secure-systems-lab/dsse) envelope around this body. "Recorded" is not a field of the receipt: the witness reply says `recorded` and gives the receipt hash.
 
-**The missing receipt.** With no ledger, or a ledger locked past 1 second, `witness` still returns the verdict with `recorded: false` and no receipt. Treat it as unrecorded: run `withsay init`, or free the lock, and ask again. Nothing needs cleaning up. From v0.1.0, protected delivery can require the receipt: `evidence="receipt_required"` holds with `recording_failed`, `missing_receipt`, `receipt_mismatch` or `stale_evidence` instead of delivering.
+**The missing receipt.** With no ledger, or a ledger locked past 1 second, `witness` still returns the verdict with `recorded: false` and no receipt. Treat it as unrecorded: run `withsay init`, or free the lock, and ask again. Nothing needs cleaning up. From v0.1.1, protected delivery can require the receipt: `evidence="receipt_required"` holds with `recording_failed`, `missing_receipt`, `receipt_mismatch` or `stale_evidence` instead of delivering.
 
 ## What a receipt holds
 
