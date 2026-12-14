@@ -95,13 +95,17 @@ await deep.invoke({ messages: [new HumanMessage('Refund order A-19.')] },
 </Tab>
 </Tabs>
 
-`middleware.last_result(thread_id)` (Python) or `lastResult(threadId)` from `withsay/langchain` returns the latest `WitnessResult` for a thread.
+`middleware.last_result(thread_id)` (Python) or `lastResult(threadId)` from `withsay/langchain` returns the latest `WitnessResult` for a thread. It is the result of the last check that completed for that session, and it carries no turn id. From the release that contains [withsay-ai/withsay#26](https://github.com/withsay-ai/withsay/pull/26), a check that did not complete (daemon down, timeout, error reply) leaves nothing: the call returns `None` (`undefined`), in default and strict mode. If your code decides delivery from this value, hold the answer when there is no result.
+
+A run that raises or pauses before its check leaves the earlier result in place, and a later run on the same thread can replace the value before you read it. So run one turn at a time per thread, and do not read it for a run that raised or paused.
 
 ## Options
 
 **A contradicted answer is released once `max_retries` runs out**, unless `on_exhausted="raise"` (`onExhausted`). There is no protected delivery for LangChain or Deep Agents: check in your own code before you show a confirmation.
 
 The [common options](/frameworks#options-every-adapter-takes), plus `write_tools` (default `("write_file", "edit_file")`) and `write_args` (default `("content", "new_string")`): which tools get write-back refusal, and which argument holds the text. In TypeScript: `writeTools`, `writeArgs`. From v0.1.0 such a write is also refused when it holds an active withholding's marker (`withheld="report"` lets it through, `"off"` sends no scan). `on_incomplete` (`onIncomplete`) is described under [When a check was cut](/frameworks#when-a-check-was-cut); after `max_retries` the middleware raises `WithsayIncomplete`, whatever `on_exhausted` says.
+
+Only the first `write_args` argument that a call carries as a string is scanned; text in any other argument is written unchecked. Have each write tool take its text in one argument, or check the others inside the tool.
 
 ## Notes
 

@@ -47,7 +47,11 @@ plugin = WithsayPlugin(client=Client(), tools=TOOL_EFFECTS, write_tools=("save_n
 runner = InMemoryRunner(app=App(name="support_app", root_agent=agent, plugins=[plugin]))
 ```
 
-`withsay.adk.last_result(session_id)` returns the latest `WitnessResult` for a session.
+`withsay.adk.last_result(session_id)` returns the latest `WitnessResult` for a session. It is the result of the last check that completed for that session, and it carries no turn id. From the release that contains [withsay-ai/withsay#26](https://github.com/withsay-ai/withsay/pull/26), a check that did not complete (daemon down, timeout, error reply) leaves nothing: the call returns `None`, in default and strict mode. If your code decides delivery from this value, hold the answer when there is no result.
+
+A run that raises or pauses before its check leaves the earlier result in place. With `gate_agents`, the final answer of an agent outside the list is not checked, so the value is from an earlier check. Run one turn at a time per session.
+
+From the same release, `state["withsay_contradicted"]` and `state["withsay_instruction"]` are `None` after a check that did not complete, in default mode. When the plugin raises (a failed check under `strict=True`, `WithsayContradicted` under `on_exhausted="raise"`, or `WithsayIncomplete`), that update is not saved: the stored session keeps the earlier values, so do not read them after an exception.
 
 ## Options
 
@@ -56,7 +60,7 @@ The [common options](/frameworks#options-every-adapter-takes), plus:
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `write_tools` | `("write_file", "edit_file")` | Tools that get write-back refusal. |
-| `write_args` | `("content", "new_string")` | The argument that holds the text being written. |
+| `write_args` | `("content", "new_string")` | The argument that holds the text being written. Only the first `write_args` argument that a call carries as a string is scanned; text in any other argument is written unchecked, so give each write tool one text argument, or check inside the tool. |
 | `gate_agents` | every `LlmAgent` | Names of the agents whose final answers are gated. |
 | `on_incomplete` | `"proceed"`; `"stop"` under the `strict` profile | `"stop"` replaces a final answer whose check was cut by the `withsay_check` call; after `max_retries` the plugin raises `WithsayIncomplete`, whatever `on_exhausted` says. See [When a check was cut](/frameworks#when-a-check-was-cut). |
 

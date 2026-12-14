@@ -55,7 +55,7 @@ Python names shown; TypeScript uses camelCase in an options object.
 | `tiers` | `(0,)`; `(0, 1)` for the Claude Agent SDK | `1` also runs the coding probes on text claims. |
 | `max_retries` | `2` | How many times one turn can be sent back. |
 | `on_exhausted` | `"allow"` | After the last retry: `"allow"` releases the answer, `"raise"` raises `WithsayContradicted`. Not supported by the Claude Agent SDK adapter. |
-| `strict` | `False` | Re-raise daemon errors instead of failing open. It does not stop a write after a cut scan; that is `on_incomplete="stop"`. |
+| `strict` | `False` | Re-raise daemon errors instead of failing open. It does not stop a write after a cut scan; that is `on_incomplete="stop"`. On the [Claude Agent SDK](/frameworks/claude-agent-sdk) the error is raised inside a hook, the CLI decides what follows, and the answer is not held. |
 | `on_incomplete` (`onIncomplete`) | `"proceed"`; `"stop"` under the `strict` profile | `"stop"` holds an answer, or refuses a write, when the check of it was cut or did not run in full, and raises `WithsayIncomplete`. See [When a check was cut](#when-a-check-was-cut). Not an option of the MCP proxy or of OpenTelemetry ingest. |
 | `errata_scope` | `"session"` | `"session"` injects this session's errata; `"all"` injects every active erratum of the ledger. |
 | `tools` | none | Tool effects, `{"get_order": "read", "refund_order": "write"}`. See [Coverage](/concepts/coverage#tool-effects). |
@@ -67,7 +67,7 @@ Python names shown; TypeScript uses camelCase in an options object.
 | Setting | What it does | What it does not hold |
 | --- | --- | --- |
 | Daemon `profile = "strict"` | Turns on `require_plan_digest`, and makes the Python and TypeScript clients default `on_incomplete` to `"stop"`. See [Defaults profile](/cli#defaults-profile). | An UNVERIFIABLE claim, a missing report or a daemon that cannot be reached. An unreachable or unknown profile reads as `standard`. |
-| `strict=True` | Re-raises daemon errors instead of carrying on. | A check that was cut, an UNVERIFIABLE claim, a missing report. |
+| `strict=True` | Re-raises daemon errors instead of carrying on. | A check that was cut, an UNVERIFIABLE claim, a missing report. On the [Claude Agent SDK](/frameworks/claude-agent-sdk) it does not hold the answer either: the error is raised inside a hook, the CLI decides what follows, and the answer is not held. |
 | `on_incomplete="stop"` | Holds an answer, or refuses a guarded write, whose check was cut or did not run in full. | A claim that a full check left UNVERIFIABLE. A streamed answer. |
 | `on_exhausted="raise"` | Raises when the answer is still held after the last retry. The default, `"allow"`, releases it. | Anything that was never sent back: UNVERIFIABLE claims and answers with no report. |
 | `min_evidence` | Signs a VERIFIED below that [evidence level](/concepts/verdicts#evidence-levels) as UNVERIFIABLE. An argument of `witness` and of the OpenAI Agents `run_verified`. | By itself, nothing under `run_verified`: an UNVERIFIABLE answer is released. |
@@ -82,7 +82,7 @@ When a run calls more than one tool whose contract has a `done` condition, have 
 
 ## When the daemon is down
 
-By default an adapter does not turn a daemon failure into a blocked answer. If the daemon cannot be reached, the adapter logs one warning per process and behaves as if nothing was contradicted. The exception is [`run_protected`](/frameworks/openai-agents#protected-delivery), which holds the answer. Pass `strict=True` to raise `WithsayUnavailable` instead.
+By default an adapter does not turn a daemon failure into a blocked answer. If the daemon cannot be reached, the adapter logs one warning per process and behaves as if nothing was contradicted. The exception is [`run_protected`](/frameworks/openai-agents#protected-delivery), which holds the answer. Pass `strict=True` to raise `WithsayUnavailable` instead. On the [Claude Agent SDK](/frameworks/claude-agent-sdk) the error is raised inside a hook, the CLI decides what follows, and the answer is not held.
 
 ## When a check was cut
 

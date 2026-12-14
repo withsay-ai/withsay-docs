@@ -214,7 +214,9 @@ console.log(result.finalOutput);
 </Tab>
 </Tabs>
 
-`last_result(session_id)` / `lastResult(sessionId)` returns the latest `WitnessResult` for a session.
+`last_result(session_id)` / `lastResult(sessionId)` returns the latest `WitnessResult` for a session. It is the result of the last check that completed for that session, and it carries no turn id. From the release that contains [withsay-ai/withsay#26](https://github.com/withsay-ai/withsay/pull/26), a check that did not complete (daemon down, timeout, error reply) leaves nothing: the call returns `None` (`undefined`), in default and strict mode. If your code decides delivery from this value, hold the answer when there is no result.
+
+A run that raises or pauses before its check leaves the earlier result in place, and another run on the same session can replace the value before you read it. So run one turn at a time per session label, or use what the run itself returns: the `output_info` (`outputInfo`) of the `withsay` guardrail in the run's `output_guardrail_results` (`outputGuardrailResults`), which is empty when the check did not complete. [`run_protected`](#protected-delivery) decides from its own run's check and holds the answer when that check fails.
 
 ## Keep the real tool error
 
