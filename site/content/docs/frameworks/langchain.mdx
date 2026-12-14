@@ -95,13 +95,15 @@ await deep.invoke({ messages: [new HumanMessage('Refund order A-19.')] },
 </Tab>
 </Tabs>
 
-`middleware.last_result(thread_id)` (Python) or `lastResult(threadId)` from `withsay/langchain` returns the latest `WitnessResult` for a thread.
+`middleware.last_result(thread_id)` (Python) or `lastResult(threadId)` from `withsay/langchain` returns the latest `WitnessResult` for a thread. It is the result of the last check that completed for that session, which may not be the answer you are delivering: it carries no turn id. When a check fails (daemon down, timeout, error reply), the default mode releases the answer and the earlier result is still returned. If your code decides delivery from this value, run with `strict=True` (`strict: true`) and hold the answer when the run raises or there is no result.
 
 ## Options
 
 **A contradicted answer is released once `max_retries` runs out**, unless `on_exhausted="raise"` (`onExhausted`). There is no protected delivery for LangChain or Deep Agents: check in your own code before you show a confirmation.
 
 The [common options](/frameworks#options-every-adapter-takes), plus `write_tools` (default `("write_file", "edit_file")`) and `write_args` (default `("content", "new_string")`): which tools get write-back refusal, and which argument holds the text. In TypeScript: `writeTools`, `writeArgs`. From v0.1.0 such a write is also refused when it holds an active withholding's marker (`withheld="report"` lets it through, `"off"` sends no scan). `on_incomplete` (`onIncomplete`) is described under [When a check was cut](/frameworks#when-a-check-was-cut); after `max_retries` the middleware raises `WithsayIncomplete`, whatever `on_exhausted` says.
+
+Only the first `write_args` argument that a call carries as a string is scanned; text in any other argument is written unchecked. Have each write tool take its text in one argument, or check the others inside the tool.
 
 ## Notes
 

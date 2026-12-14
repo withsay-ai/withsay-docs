@@ -87,6 +87,8 @@ for await (const msg of query({ prompt: 'Refund order A-17.', options })) {
 
 `orders` is your own SDK MCP server. Keep `mcp__withsay__report_completion` in `allowed_tools` so the agent can report.
 
+`last_result` / `lastResult` is the result of the last check that completed for that session. When a check fails (daemon down, timeout, error reply), the default mode releases the answer and the earlier result is still returned. `strict=True` is no remedy here: a hook cannot raise into the caller, and the CLI decides what follows a hook error. If your code decides delivery from this value, hold the answer when there is no result, or when it is the same object you read before the turn. A new object can still come from an earlier check in the same turn (an attempt that was sent back, or a sub-agent), so it does not prove that the delivered answer was checked.
+
 ## Options
 
 `withsay_hooks()` / `withsayHooks()` take the [common options](/frameworks#options-every-adapter-takes), plus:
@@ -95,7 +97,7 @@ for await (const msg of query({ prompt: 'Refund order A-17.', options })) {
 | --- | --- | --- |
 | `tiers` | `(0, 1)` | Tier 1 also runs the coding probes on claims in the final text. |
 | `resumed` | `False` | Set it when you attach the hooks to a session that already ran: the trace is then marked partial. Python cannot detect a resumed session itself. |
-| `write_tools`, `write_args` (Python) | `("Write", "Edit")`, `("content", "new_string")` | Which tools get write-back refusal, and which argument holds the text. |
+| `write_tools`, `write_args` (Python) | `("Write", "Edit")`, `("content", "new_string")` | Which tools get write-back refusal, and which argument holds the text. Only the first `write_args` argument that a call carries as a string is scanned; text in any other argument is written unchecked, so give each write tool one text argument, or check inside the tool. TypeScript has no `writeArgs`: it scans `content`, else `new_string`, else every string argument. |
 
 `on_incomplete="stop"` (`onIncomplete: 'stop'`) blocks a Stop whose check was cut while retries remain. After them Python raises `WithsayIncomplete` and TypeScript answers `continue: false`; the CLI decides what follows, so this adapter cannot promise the answer is held. See [When a check was cut](/frameworks#when-a-check-was-cut).
 
