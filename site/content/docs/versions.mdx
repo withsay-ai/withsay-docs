@@ -42,7 +42,7 @@ The values and the files they are read from are on [Understand version labels](/
 
 ## The label check
 
-`scripts/versions.py` reads each version label from the file it lives in: the manifests, the constants in the Rust and client sources, the schema ids under `spec/`, and the milestone rows and label table. It prints them as a table. It changes no file and chooses no number. From the next release the milestone rows and the label table are read from `versions.labels.json`; before it, from the README.
+`scripts/versions.py` reads each version label from the file it lives in: the manifests, the constants in the Rust and client sources, the schema ids under `spec/`, and the milestone rows and label table. It prints them as a table. It changes no file and chooses no number. From the next release the milestone rows and the label table are read from `REFERENCE.md`; before it, from the README.
 
 ```sh
 python3 scripts/versions.py                  # print the table
