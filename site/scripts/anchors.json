@@ -73,7 +73,7 @@
 "guides/multi-agent/": ["the-scenario", "channels", "withhold-it", "the-gate-is-a-retry-not-a-block", "what-the-example-checks"],
 "guides/prompt-app/": ["the-scenario", "channels", "withhold-it", "what-the-example-checks"],
 "guides/rag/": ["the-scenario", "channels", "withhold-it", "verify-on-the-retrieval-route", "what-the-example-checks"],
-"install/": ["release-pipeline-built-not-run", "the-withsay-binary", "the-python-client", "the-typescript-client", "where-files-go", "preview-what-init-would-change", "uninstall"],
+"install/": ["release-pipeline", "the-withsay-binary", "the-python-client", "the-typescript-client", "where-files-go", "preview-what-init-would-change", "uninstall"],
 "ledger/": ["files", "receipts", "checkpoints", "keys", "verification", "a-bundle-check-and-the-key-it-trusts", "concurrency"],
 "limitations/": ["not-available-yet", "known-false-contradiction-risk", "tier-0-is-not-the-world", "claude-code-facts", "not-confirmed", "lineage", "withholding-a-subject", "never-reached", "what-the-guard-misses", "what-the-command-reaches-and-does-not", "per-integration", "version-checks-protected-delivery-conditional-writes-and-session-state", "source-versions", "protected-delivery", "overlapping-writers", "session-state", "what-the-december-2026-review-covered-and-did-not", "design-risks"],
 "lineage/lineage-python.html": ["wl-title", "wl-trail-h", "wl-col-0", "wl-col-1", "wl-col-2", "wl-col-3", "wl-col-4", "wl-evidence-h"],

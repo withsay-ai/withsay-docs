@@ -22,7 +22,7 @@ above by `scripts/versions.py`; the policy file `versions.policy.json` records t
 
 Not read: the manifests under `examples/` and `docs/site/package.json` (`0.0.0`, private). They are not product labels.
 There is no label for the spec corpus (`spec/conformance`, `spec/vectors`) as a whole; its parts are identified by the
-format ids above. No release has been published, so none of these is the number of something a person can install.
+format ids above. Release tags equal the workspace number (`v0.1.0` first); no registry package has been published.
 
 ## 2. Three schemes
 

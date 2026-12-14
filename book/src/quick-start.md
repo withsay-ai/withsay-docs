@@ -6,7 +6,7 @@ This walk-through uses a scratch repository with a local bare remote, so nothing
 
 These are the commands on this page, in order, in a scratch repository. They are not a timed path: no first-time user has been timed on them.
 
-1. **Install.** Build from source: `cargo install --path crates/withsay-cli`. There is no release binary yet.
+1. **Install.** Build from source: `cargo install --path crates/withsay-cli`. Or install a [release binary](install.md).
 2. **Try.** In the scratch repository of the walk-through below, with `WITHSAY_HOME` set to a scratch directory: `withsay init --dry-run` (prints what `init` would change and writes nothing), `withsay init --harness none`, then `withsay check "pushed to origin/main"`.
 3. **Inspect.** `withsay verify` checks the ledger offline, `withsay errata --list` shows the erratum a contradicted claim created, and `withsay lineage E-0001` writes a page that draws what was recorded about it. Ids will differ if other claims came first.
 4. **Connect.** `withsay init --harness claude-code` adds the hooks, or run `withsay serve` and use a client and an adapter.
