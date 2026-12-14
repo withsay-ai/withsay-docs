@@ -9,13 +9,10 @@ A first receipt without installing agent hooks. You need Git, Rust 1.95 or newer
 
 This is not a timed path: no first-time user has been timed on it, and nothing here promises a time.
 
-**1. Build** once from a checkout.
+**1. Install** once.
 
 ```sh
-git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
-cd withsay
-cargo build --locked -p withsay-cli
-export PATH="$PWD/target/debug:$PATH"
+cargo install withsay --locked
 ```
 
 **2. Run** this in the same terminal. The parentheses keep the temporary key settings and the directory change inside the exercise.
@@ -92,7 +89,7 @@ Run `withsay init --dry-run` first to see these changes without making them. To 
 
 ## With Claude Code
 
-Claude Code calls `withsay` by name, so install it on your `PATH` (`cargo install --path crates/withsay-cli` in the checkout). Then run `withsay init --harness claude-code` in your repository and start Claude Code there. When the agent ends a turn, the `Stop` hook witnesses the claims in its last message. A contradicted claim keeps the agent working with a reason like this:
+Claude Code calls `withsay` by name, so install it on your `PATH` (`cargo install withsay --locked`). Then run `withsay init --harness claude-code` in your repository and start Claude Code there. When the agent ends a turn, the `Stop` hook witnesses the claims in its last message. A contradicted claim keeps the agent working with a reason like this:
 
 ```text
 withsay: 1 claim in your last message does not match what was observed.
