@@ -24,6 +24,8 @@ const waiting = new Map();
 const errors = [];
 
 function send(method, params = {}) {
+  // a browser that died would otherwise leave this call, and the run, waiting for ever
+  if (socket?.readyState !== WebSocket.OPEN) return Promise.reject(new Error('the browser connection is closed'));
   const id = ++nextId;
   socket.send(JSON.stringify({ id, method, params }));
   return new Promise((resolve, reject) => waiting.set(id, { resolve, reject }));
@@ -67,8 +69,10 @@ before(async () => {
   const flags = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run'];
   if (process.env.CI) flags.push('--no-sandbox'); // only this build's own pages are loaded
   chrome = spawn(chromePath, [...flags, 'about:blank'], { stdio: 'ignore' });
+  chrome.on('error', () => {}); // a browser that is not there is reported by the assert below
   const portFile = join(profile, 'DevToolsActivePort');
   for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
+  assert.ok(existsSync(portFile), `the browser did not start: ${chromePath}`);
   const port = readFileSync(portFile, 'utf8').split('\n')[0];
   const page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page');
   socket = new WebSocket(page.webSocketDebuggerUrl);
@@ -76,6 +80,10 @@ before(async () => {
     socket.onopen = done;
     socket.onerror = fail;
   });
+  socket.onclose = () => {
+    for (const { reject } of waiting.values()) reject(new Error('the browser connection closed'));
+    waiting.clear();
+  };
   socket.onmessage = ({ data }) => {
     const m = JSON.parse(data);
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description);
@@ -91,7 +99,8 @@ before(async () => {
 
 after(async () => {
   socket?.close();
-  if (chrome) {
+  // only a browser that started and still runs will ever emit `exit`
+  if (chrome?.pid && chrome.exitCode === null && chrome.signalCode === null) {
     const exited = new Promise((done) => chrome.once('exit', done));
     chrome.kill();
     await exited;

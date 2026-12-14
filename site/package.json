@@ -14,7 +14,7 @@
     "check:budget": "node scripts/check-budget.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:lessons": "node scripts/check-lessons.mjs",
-    "check:states": "node --test scripts/check-states.mjs"
+    "check:states": "node --test --test-timeout=60000 scripts/check-states.mjs"
   },
   "dependencies": {
     "cn": "^0.5.2",
