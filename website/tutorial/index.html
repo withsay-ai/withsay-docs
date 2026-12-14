@@ -958,7 +958,7 @@ restored byte-identical in file:notes/summary.md</pre>
     <aside class="stub"><span class="no">Lesson 08</span><span class="t">Run both on your machine</span><p>Local · no model API key</p></aside>
     <div class="page">
       <h2 id="local-h">Now get records of your own.</h2>
-      <p class="lead">These are lessons 05 and 06, for real. Build the CLI, make a throwaway repository with a local remote, check a push, then unlearn a line and put it back.</p>
+      <p class="lead">These are lessons 05 and 06, for real. Install the CLI, make a throwaway repository with a local remote, check a push, then unlearn a line and put it back.</p>
 
       <div class="need">
         <div class="h"><b>What you’ll need</b><span>Local only</span></div>
@@ -973,11 +973,8 @@ restored byte-identical in file:notes/summary.md</pre>
       </div>
 
       <div class="term copyable">
-        <div class="h"><span><b>01</b> / Build from source</span><button class="copy" type="button" data-copy="c-build" data-label="Copy build">Copy build</button></div>
-<pre id="c-build">git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
-cd withsay
-cargo build --locked -p withsay-cli
-export PATH="$PWD/target/debug:$PATH"</pre>
+        <div class="h"><span><b>01</b> / Install</span><button class="copy" type="button" data-copy="c-build" data-label="Copy install">Copy install</button></div>
+<pre id="c-build">cargo install withsay --locked</pre>
       </div>
 
       <div class="term copyable">
