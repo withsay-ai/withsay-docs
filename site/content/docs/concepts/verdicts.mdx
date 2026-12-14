@@ -164,6 +164,6 @@ A wrong contradiction costs more trust than a miss. A probe error (no network or
 | VERIFIED or CONTRADICTED | a re-probe sees changed state | STALE |
 | STALE | a re-probe agrees or conflicts | VERIFIED or CONTRADICTED |
 
-`withsay check` with no text re-probes the last session's VERIFIED and CONTRADICTED claims, and from v0.1.0 its STALE ones too. If the state changed it records a STALE receipt, then the new verdict when the observation decides one. A claim already STALE gets a new verdict only when the observation decides it, and that verdict can be CONTRADICTED as well as VERIFIED.
+`withsay check` with no text re-probes the last session's VERIFIED and CONTRADICTED claims, and from v0.1.1 its STALE ones too. If the state changed it records a STALE receipt, then the new verdict when the observation decides one. A claim already STALE gets a new verdict only when the observation decides it, and that verdict can be CONTRADICTED as well as VERIFIED.
 
 Next: [what did the checker see?](/concepts/coverage)
