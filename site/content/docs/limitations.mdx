@@ -189,8 +189,8 @@ A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial cov
 | A TypeScript adapter for Google ADK | None |
 | Memory connectors for TypeScript stores other than Mem0 | None |
 | Tenants sharing a ledger root | Use one root per tenant. A `guard_scope` is declared by the host and not authenticated. |
-| Settling every lost connector write reply without a person | A write that raised at or after the store call reads `unknown`. Run `reconcile`; declare by hand what cannot be read back. Do not release the hold. |
-| Finding every overlap between two holds | `restore` leaves what another active hold matches by its markers or version tags. Compare by hand a copy they may not match, and before any `restore --from-vault`. |
+| Settling every lost connector write reply without a person | A write that raised at or after the store call reads `unknown`. Run `reconcile`; declare by hand what cannot be read back. Do not release the hold, and do not apply again under a new operation id. |
+| Finding every overlap between two holds | `restore` leaves what another active hold matches by its markers or version tags. Compare by hand a copy they may not match, and before any `restore --from-vault`; do not restore a text another hold covers. |
 
 ## What the December 2026 review covered and did not
 
