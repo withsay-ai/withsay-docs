@@ -76,8 +76,8 @@ does not read the meaning of a status, so a status other than `descriptive` chan
 - It reads the files named in section 1 and, when given one, the output of `withsay -V` or a saved `health` reply.
   Without those, the daemon is not asked, and the table shows no `binary.` or `health.` row.
 - It compares each label with the policy file, and compares the labels that name one thing with each other (a manifest
-  with its module constant and with the label table). From the next release that table is in `REFERENCE.md`,
-  and while the README still has its own copy the two must agree; before it, the table is read from the README.
+  with its module constant and with the label table). From the next release that table is in `REFERENCE.md`;
+  before it, the table is read from the README.
 - It does not establish that a published package carries the number, that a tag exists, or that two machines built the
   same binary. It does not choose a number.
 - `.github/workflows/versions.yml` runs the check and its tests on the paths that hold labels. Nothing in the workflow
