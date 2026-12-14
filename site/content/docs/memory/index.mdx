@@ -77,7 +77,7 @@ Common pitfalls:
 
 ## Writes that carry a source version
 
-*Added 2026-12-12; unreleased.* While a withholding is active, `LangGraphStoreConnector.put` (the value's `source_version` key), the pgvector connector's `insert` (the `source_version` key of the metadata) and Mem0's guarded `add` (`metadata`, Python and TypeScript) send that version to the daemon, and raise `WithsayStruck` when it is a tag of the withholding. The text is not needed: an empty text with a withheld version is refused too. Graphiti's writes are not checked for tags.
+*Added in v0.1.0.* While a withholding is active, `LangGraphStoreConnector.put` (the value's `source_version` key), the pgvector connector's `insert` (the `source_version` key of the metadata) and Mem0's guarded `add` (`metadata`, Python and TypeScript) send that version to the daemon, and raise `WithsayStruck` when it is a tag of the withholding. The text is not needed: an empty text with a withheld version is refused too. Graphiti's writes are not checked for tags.
 
 - The match is exact and literal, and covers the whole ledger root. No scope is compared. Two withholdings on one tag are two separate holds: releasing one leaves the other.
 - The daemon must report the `version_guard` capability. Against an older daemon the version is not sent. The text is checked as before, and the write goes through unless `on_incomplete="stop"`, which raises `WithsayIncomplete("the daemon cannot check source versions")`.
@@ -88,7 +88,7 @@ Common pitfalls:
 
 ## Writers that overlap
 
-*Added 2026-12-12; unreleased.* LangGraph Store takes your `compare_and_set`, or `require_conditional=True` to refuse every strike, undo, remove and restore ([Overlapping writers](/memory/langgraph-store#overlapping-writers)). pgvector's `UPDATE` and `DELETE` compare the metadata, and the vector when `vector_column` is set, with what was read. For Mem0 and Graphiti keep one writer for the scope while you withdraw or restore; from the next release `single_writer=False` makes `strike`, `undo`, `remove` and `restore` refuse; `add` still writes. A conflict writes nothing, and the recovery copy stays in the vault.
+*Added in v0.1.0.* LangGraph Store takes your `compare_and_set`, or `require_conditional=True` to refuse every strike, undo, remove and restore ([Overlapping writers](/memory/langgraph-store#overlapping-writers)). pgvector's `UPDATE` and `DELETE` compare the metadata, and the vector when `vector_column` is set, with what was read. For Mem0 and Graphiti keep one writer for the scope while you withdraw or restore; from the next release `single_writer=False` makes `strike`, `undo`, `remove` and `restore` refuse; `add` still writes. A conflict writes nothing, and the recovery copy stays in the vault.
 
 ## Unknown outcomes and overlapping holds
 
@@ -131,7 +131,7 @@ With `on_incomplete="stop"` (`onIncomplete: 'stop'` in TypeScript), Mem0's `add`
 
 ## Connector support
 
-*Added 2026-12-12; unreleased.* The LangGraph Store and pgvector connectors have a `SUPPORT` mapping on each instance, with the keys `discovery`, `conditional_mutation`, `recovery_fidelity`, `version_propagation`, `write_interception` and `retrieval_coverage`, and the values `enforced`, `fixture-only` and `unsupported`. Read it from your own instance. On the LangGraph connector the values are:
+*Added in v0.1.0.* The LangGraph Store and pgvector connectors have a `SUPPORT` mapping on each instance, with the keys `discovery`, `conditional_mutation`, `recovery_fidelity`, `version_propagation`, `write_interception` and `retrieval_coverage`, and the values `enforced`, `fixture-only` and `unsupported`. Read it from your own instance. On the LangGraph connector the values are:
 
 | Key | Value |
 | --- | --- |

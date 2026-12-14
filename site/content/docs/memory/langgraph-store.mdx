@@ -24,7 +24,7 @@ An item's value is your own dict, so you name where the text is: `text_key="text
 
 ## Overlapping writers
 
-*Added 2026-12-12; unreleased.* A LangGraph `BaseStore` has no conditional write. There are two ways to run.
+*Added in v0.1.0.* A LangGraph `BaseStore` has no conditional write. There are two ways to run.
 
 **One writer (default).** The connector reads an item and then writes it. An edit made by another writer between the two can be lost. Use this only where nothing else writes the namespace.
 
@@ -60,7 +60,7 @@ With `require_conditional=True` and no `compare_and_set`, `strike(apply=True)`, 
 
 ## Source versions
 
-*Added 2026-12-12; unreleased.* `guard.put` refuses a value whose `source_version` is a tag of an active withholding. Under `on_incomplete="stop"` it also checks again after writing: if a withholding became active in between, it raises `WithsayIncomplete` naming the namespace and key, and that record needs review. Under `"proceed"` this window is not seen. See [Writes that carry a source version](/memory#writes-that-carry-a-source-version).
+*Added in v0.1.0.* `guard.put` refuses a value whose `source_version` is a tag of an active withholding. Under `on_incomplete="stop"` it also checks again after writing: if a withholding became active in between, it raises `WithsayIncomplete` naming the namespace and key, and that record needs review. Under `"proceed"` this window is not seen. See [Writes that carry a source version](/memory#writes-that-carry-a-source-version).
 
 ## Limits
 
