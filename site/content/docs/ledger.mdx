@@ -9,7 +9,7 @@ Every verdict, erratum action and key rotation is a signed receipt appended to a
 | --- | --- | --- |
 | Are the entries consistent? | `withsay verify` | Whether a tail was cut together with its checkpoints |
 | Signed by whom? | `--key` with a public key you got elsewhere | Who holds the private key |
-| Does it reach the head I expect? | `--against` an anchor; from the next release `--expect-head` | Entries after that head |
+| Does it reach the head I expect? | `--against` an anchor; from v0.1.0 `--expect-head` | Entries after that head |
 | Is it still true now? | Nothing in the ledger | The current state of any remote or store |
 
 Exact bytes, hashing rules and test vectors are in [`spec/receipt-v0.1.md`](https://github.com/withsay-ai/withsay/blob/main/spec/receipt-v0.1.md) (a draft).
@@ -70,7 +70,7 @@ FAIL step 2 entry 0: not a DSSE envelope
 verification failed: 5 problem(s)
 ```
 
-From the next release, keep a head (the last entry's index and the root over the entries up to it) somewhere the machine cannot rewrite, and compare:
+From v0.1.0, keep a head (the last entry's index and the root over the entries up to it) somewhere the machine cannot rewrite, and compare:
 
 ```text
 $ withsay verify --expect-head 6:<root>

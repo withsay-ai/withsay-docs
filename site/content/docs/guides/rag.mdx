@@ -59,7 +59,7 @@ applied = apply(client, draft, [chunks])
 
 A chunk is tagged by a `source_version` key in its metadata column, for example `{"page": 1, "source_version": "pricing-memo@sha256:<hex>"}`. The tag in `Subject(tags=...)` is that same string.
 
-`apply` runs each connector's `locate` again and compares each row with the text it reads now. A row edited after the plan is `skipped: changed`. A connector that raises is reported as `failed`, and the other channels are still recorded. From the next release an error raised at or after the write is `unknown` instead: settle it with `withsay unlearn reconcile` before you count the row.
+`apply` runs each connector's `locate` again and compares each row with the text it reads now. A row edited after the plan is `skipped: changed`. A connector that raises is reported as `failed`, and the other channels are still recorded. From v0.1.0 an error raised at or after the write is `unknown` instead: settle it with `withsay unlearn reconcile` before you count the row.
 
 A scope of more than 2,000 items or 4 MiB in one channel is planned in several calls; `plan` pages it for you. A scope you sampled is a sample, not a census. A scan cut by a limit is marked `truncated`, and its absence decides nothing.
 

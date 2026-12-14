@@ -36,7 +36,7 @@ Recovered: every receipt row. Not recovered: occurrence and strike rows. They ar
 
 ## Truncated tail (`truncated-tail`)
 
-Sign: `verify` says the file does not end with a newline (from the next release: `incomplete last line at byte N`); an append is refused with "incomplete line". No command repairs it. These steps are by hand.
+Sign: `verify` says the file does not end with a newline (from v0.1.0: `incomplete last line at byte N`); an append is refused with "incomplete line". No command repairs it. These steps are by hand.
 
 1. Stop every writer of the scope.
 2. Copy the damaged `entries.jsonl` somewhere else.
@@ -109,7 +109,7 @@ Do not release the old hold. Name an owner for the old hold and for every route 
 
 A hold planned with `--no-recovery` has no copy for step 2: plan it from your own record of the subject. A store channel (Mem0, a LangGraph Store, Graphiti, pgvector) is not covered by these steps: plan it again from the application with its connector, and check it there.
 
-## A write whose reply was lost (from the next release)
+## A write whose reply was lost (from v0.1.0)
 
 The action reads `unknown` and counts as held. Do not release the hold, and do not apply again under a new operation id.
 
@@ -119,13 +119,13 @@ The action reads `unknown` and counts as held. Do not release the hold, and do n
 
 `reconcile` exits 0 when nothing is left unresolved and 3 otherwise. A binary older than this cannot read a vault that holds an `unknown` action, so do not downgrade until none is left.
 
-## Overlapping holds (from the next release)
+## Overlapping holds (from v0.1.0)
 
 - `restore` does not put back text that another active hold covers. It lists the action as `still_withheld` with that hold's id and exits 3; `--dry-run` shows `would_stay_withheld`. Restore or release the other hold, then restore the first one again.
 - A second hold on an item that already held a placeholder has nothing to put back: its action is `skipped`. End it with `withsay unlearn restore W --release-only`. That stops the hold's guard, so use it only when the hold wrote nothing of its own.
 - `restore --from-vault` reads nothing from the ledger, so it checks no coverage by other holds. It says so before it writes. Compare the holds yourself first: `withsay unlearn list`, then `show --content` for each.
 
-The manual checklist above describes the released binary.
+The manual checklist above describes core `ddb6a9a`, from before v0.1.0.
 
 ## Undoing a strike
 

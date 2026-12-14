@@ -45,7 +45,7 @@ The `UPDATE` is a compare-and-set on the text and on the metadata as it was read
 
 The PostgreSQL types in this table are shown by the suite below; the other pgvector tests run these statements on `sqlite3`.
 
-NULL metadata: the released connector matches SQL NULL with `IS NULL` but writes it back as `{}`, and it never writes a row whose metadata is JSON `null`. From the next release SQL NULL, JSON `null` and `{}` are told apart, and `remove` and `restore` write back the kind they read. A row whose metadata is JSON `null` is matched: a delete withholds it and restores the same kind. A placeholder and a strike need an object to carry their keys, so they report `skipped: metadata` as before.
+NULL metadata: at core `ddb6a9a` the connector matches SQL NULL with `IS NULL` but writes it back as `{}`, and it never writes a row whose metadata is JSON `null`. From v0.1.0 SQL NULL, JSON `null` and `{}` are told apart, and `remove` and `restore` write back the kind they read. A row whose metadata is JSON `null` is matched: a delete withholds it and restores the same kind. A placeholder and a strike need an object to carry their keys, so they report `skipped: metadata` as before.
 
 ## Two connections
 
