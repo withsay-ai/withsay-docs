@@ -1,0 +1,2273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Withsay tutorial | Check agent claims, from a prompt to an autonomous agent</title>
+<meta name="description" content="Check what an AI agent says against what it did, level by level: a one-prompt summary, an agent with tools, a coordinator with sub-agents, and a coding agent on its own. Playgrounds for LangChain, OpenAI Agents, Google ADK and the Claude Agent SDK, plus Unlearn.">
+<link rel="canonical" href="https://withsay.ai/tutorial/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="withsay.ai">
+<meta property="og:url" content="https://withsay.ai/tutorial/">
+<meta property="og:title" content="Withsay tutorial: strike your first claim">
+<meta property="og:description" content="Break a tool, change what the agent says, and watch the verdict and the customer’s reply change. Every verdict is the daemon’s own. No model API key.">
+<meta property="og:image" content="https://withsay.ai/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An agent says an order was cancelled. The tool reports pending, so the app tells the customer the request is still processing.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F5F5F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M5 15 14 46 23 23 32 46 41 15' fill='none' stroke='%2315171A' stroke-width='8' stroke-miterlimit='2'/%3E%3Cpath d='M45.5 60 59.5 4' stroke='%23D7381E' stroke-width='6.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;500;700;800&family=Sometype+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+(function(){var d=document.documentElement;d.className+=" js";try{var t=localStorage.getItem("withsay-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}})();
+</script>
+<style>
+/* The Withsay tutorial, built from the brand guide (brand.html v1.0) and the homepage it sits beside.
+   Same receipt book: leaves with stubs, 2px ink for structure, dashed only where a record meets its stub or a claim meets the world.
+   A lesson is a workbench: the instruction slip on the left, the record it produces on the right.
+   Ink is what was said. Carbon blue is what the world shows. Vermilion is a strike and nothing else. Yellow is "not yet". */
+:root{color-scheme:light;--paper:#F5F5F0;--sheet:#FCFCF8;--ink:#15171A;--rule:#C9CCC4;--mute:#565B63;--blue:#23408E;--verm:#D7381E;--verm-t:#B42C15;--yel:#EFE3A6;--on-yel:#15171A;
+--sans:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif;--mono:"Sometype Mono","SFMono-Regular",Menlo,Consolas,monospace;
+--g:clamp(20px,4vw,44px);--w:min(calc(100% - 2 * var(--g)),1180px);--stub:minmax(150px,214px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#101214;--sheet:#171A1D;--ink:#E8E8E2;--rule:#3A3D42;--mute:#A3A8AF;--blue:#8FA9F5;--verm:#FF5A3C;--verm-t:#FF7C64;--yel:#E6CF6A}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#101214;--sheet:#171A1D;--ink:#E8E8E2;--rule:#3A3D42;--mute:#A3A8AF;--blue:#8FA9F5;--verm:#FF5A3C;--verm-t:#FF7C64;--yel:#E6CF6A}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,dl,dd,figure,ul,ol,pre,fieldset{margin:0}
+fieldset{border:0;padding:0}
+legend{padding:0}
+ul,ol{padding:0;list-style:none}
+p{max-width:62ch}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+::selection{background:var(--blue);color:var(--paper)}
+code{font:400 .88em var(--mono);white-space:nowrap}
+.w{width:var(--w);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* type, from the guide's scale */
+h2{font:800 clamp(1.9rem,4.6vw,3.1rem)/1.02 var(--sans);letter-spacing:-.035em;text-wrap:balance;max-width:18ch}
+h3{font:700 1.15rem/1.2 var(--sans);letter-spacing:-.01em}
+.lead{font-size:1.18rem;line-height:1.42;max-width:50ch}
+.fl{font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.f{font:400 .8rem/1.6 var(--mono);color:var(--mute)}
+.mute{color:var(--mute)}
+.go{color:var(--blue);font-weight:700;text-decoration:none;display:inline-flex;gap:.35em;align-items:baseline}
+.go:hover{text-decoration:underline}
+.go span{transition:transform .14s linear}
+.go:hover span{transform:translateX(3px)}
+.page p a:not(.go),.page td a,.f a{color:var(--blue)}
+
+/* wordmark and symbol */
+.lk{display:inline-flex;align-items:center;gap:.3em;color:var(--ink);text-decoration:none}
+.lk svg{width:1.15em;height:1.15em;flex:none}
+.wm{font:300 1em/1 var(--sans);letter-spacing:-.045em;white-space:nowrap;display:inline-flex;align-items:baseline}
+.wm b{font-weight:800;position:relative;letter-spacing:-.055em}
+.wm b::after{content:"";position:absolute;left:-.05em;right:-.06em;top:.53em;height:.09em;min-height:2px;background:var(--verm);transform:rotate(-4deg);transform-origin:left}
+.wm i{font:inherit;font-style:normal}
+.sym .mw,.sym .sk{stroke-dasharray:1;stroke-dashoffset:0}
+
+/* stamps and buttons */
+.stamp{display:inline-block;white-space:nowrap;font:700 .74rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border:2px solid currentColor}
+.stamp.v{color:var(--blue)}.stamp.c{color:var(--verm-t)}.stamp.u{background:var(--yel);color:var(--on-yel);border-color:var(--on-yel)}.stamp.s{color:var(--mute)}.stamp.k{color:var(--ink)}
+.stamp.sm{font-size:.7rem;padding:3px 5px;vertical-align:.1em}
+.btn,button{font:700 .78rem/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:0;padding:13px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:40px;transition:background-color .14s linear,color .14s linear,border-color .14s linear}
+.btn:hover,button:hover{background:var(--ink);color:var(--paper)}
+.btn.p,button.p{background:var(--ink);color:var(--paper)}
+.btn.p:hover,button.p:hover{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.btn:active,button:active{transform:translateY(1px)}
+button:disabled,button:disabled:hover{color:var(--mute);border-color:var(--rule);background:var(--paper);cursor:not-allowed;transform:none}
+.seg{display:flex}
+.seg button{margin-right:-2px;font-weight:500;text-transform:none;letter-spacing:0;background:var(--paper);justify-content:center}
+.seg button:last-child{margin-right:0}
+.seg button[aria-pressed="true"],.seg button:hover{background:var(--ink);color:var(--paper)}
+.quiet{background:transparent;border-color:transparent;color:var(--mute);padding-left:0;padding-right:0;font-weight:500}
+.quiet:hover{background:transparent;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+/* evidence rows with dotted leaders */
+.r{display:flex;gap:8px;align-items:baseline;font:400 .8rem/1.6 var(--mono);padding:3px 0}
+.r i{flex:1;border-bottom:1px dotted var(--mute);transform:translateY(-4px);min-width:16px}
+.r>span:last-child{text-align:right}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink)}
+.top .w{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;padding:14px 0}
+.top .lk{font-size:1.45rem}
+.top nav{display:flex;gap:4px 22px}
+.top nav a{font:500 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--mute);padding:8px 0}
+.top nav a:hover,.top nav a[aria-current="page"]{color:var(--ink)}
+.top nav a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+
+/* hero */
+.hero{padding:clamp(28px,4.4vw,56px) 0 clamp(48px,7vw,84px)}
+.ledge{max-width:none;display:flex;gap:12px;align-items:baseline;padding-bottom:clamp(28px,5vw,56px)}
+.ledge i{flex:1;border-bottom:1px dotted var(--mute);transform:translateY(-4px)}
+.ledge span{font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.ledge span:first-child{color:var(--ink)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(32px,5.4vw,64px);align-items:start}
+.l{display:grid;gap:24px;align-content:start;padding-top:8px}
+h1{font:800 clamp(3rem,6.2vw,5.2rem)/.94 var(--sans);letter-spacing:-.045em;text-wrap:balance}
+.strike{position:relative;white-space:nowrap}
+.strike::after{content:"";position:absolute;left:-.03em;right:-.03em;top:.53em;height:.075em;min-height:3px;background:var(--verm);transform:rotate(-3deg);transform-origin:left}
+.acts{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;padding-top:8px}
+
+/* course card: the syllabus as a ticket, with a stub column for the lesson number */
+.course{background:var(--sheet);border:2px solid var(--ink)}
+.course .hd{display:flex;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:2px solid var(--ink);font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.course .hd span{color:var(--mute);font-weight:500}
+.course ol{display:grid}
+.course li+li{border-top:1px solid var(--rule)}
+.course a{display:grid;grid-template-columns:64px minmax(0,1fr);text-decoration:none;color:var(--ink)}
+.course .no{border-right:2px dashed var(--rule);padding:18px 0 18px 20px;font:500 .8rem/1.3 var(--mono);letter-spacing:.06em}
+.course .bd{padding:16px 20px 16px 18px;display:grid;gap:6px}
+.course .ti{font:700 1.1rem/1.25 var(--sans);letter-spacing:-.01em}
+.course a:hover .ti{text-decoration:underline;text-underline-offset:3px}
+.course .r{padding:0;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.course .st{color:var(--mute)}
+.course .st.on{color:var(--ink)}
+.course .st.ok{color:var(--blue);font-weight:700}
+.course .ft{display:flex;justify-content:space-between;gap:12px;padding:9px 20px;border-top:2px solid var(--ink);font:500 .7rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.cap{font:400 .8rem/1.6 var(--mono);color:var(--mute);margin-top:12px}
+
+/* stub and leaf */
+.leaf{display:grid;grid-template-columns:var(--stub) minmax(0,1fr);position:relative}
+.leaf::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px solid var(--ink);transform-origin:left}
+.stub{padding:26px 22px 30px 0;border-right:2px dashed var(--rule);display:flex;flex-direction:column;gap:14px}
+.stub .no{font:500 .8rem/1 var(--mono);letter-spacing:.06em}
+.stub .t{font:800 1.45rem/1.02 var(--sans);letter-spacing:-.03em}
+.stub p{font:400 .8rem/1.5 var(--mono);color:var(--mute)}
+.page{padding:26px 0 clamp(56px,8vw,96px) clamp(20px,3.4vw,40px);display:grid;gap:24px;align-content:start;min-width:0}
+
+/* the workbench */
+.bench{container-type:inline-size;border:2px solid var(--ink);background:var(--sheet)}
+.track{display:flex;border-bottom:2px solid var(--ink);overflow-x:auto;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track button{flex:1 0 auto;border:0;border-right:1px solid var(--rule);background:var(--sheet);color:var(--mute);font:500 .7rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:12px 14px;min-height:44px;justify-content:flex-start;gap:8px}
+.track button:last-child{border-right:0}
+.track button b{font-weight:700;color:var(--ink)}
+.track button:hover{background:var(--ink);color:var(--paper)}
+.track button:hover b{color:var(--paper)}
+.track button[aria-current="step"]{background:var(--ink);color:var(--paper)}
+.track button[aria-current="step"] b{color:var(--paper)}
+.track button.done b::after{content:" · OK";color:var(--blue)}
+.track button.done[aria-current="step"] b::after,.track button.done:hover b::after{color:inherit}
+.track button:disabled,.track button:disabled:hover{background:var(--sheet);color:var(--rule);border-color:var(--rule);border-width:0 1px 0 0}
+.track button:disabled b{color:var(--rule)}
+.desk{display:grid;grid-template-columns:1fr}
+@container (min-width:820px){.desk{grid-template-columns:minmax(280px,.78fr) minmax(0,1.22fr)}.desk>.slip{border-right:2px dashed var(--ink);border-bottom:0}}
+.slip{padding:22px 22px 24px;display:grid;gap:16px;align-content:start;border-bottom:2px dashed var(--ink)}
+.slip .k{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:24px}
+.slip .k .quiet{min-height:24px;padding-top:0;padding-bottom:0}
+.slip h3{font-size:1.35rem;line-height:1.15;letter-spacing:-.02em}
+.slip p{font-size:1rem;line-height:1.5}
+.slip .do{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding-top:4px}
+.slip .do[hidden]{display:none}
+.said{border-left:2px solid var(--ink);padding:2px 0 2px 14px;display:grid;gap:4px}
+.said q{font:500 1.15rem/1.35 var(--sans);letter-spacing:-.01em;quotes:"“" "”"}
+.legend{border-top:1px solid var(--rule)}
+.legend li{border-bottom:1px solid var(--rule)}
+.legend button{width:100%;display:grid;gap:1px;text-align:left;justify-items:start;border:0;background:transparent;padding:8px 0;min-height:0;font:400 .88rem/1.4 var(--sans);letter-spacing:0;text-transform:none;color:var(--mute)}
+.legend button code{font-size:.74rem;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+.legend button:hover,.legend button.on{background:transparent;color:var(--ink)}
+.legend button:hover code,.legend button.on code{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.slipnote{background:var(--yel);color:var(--on-yel);border:2px solid var(--on-yel);font:400 .8rem/1.55 var(--mono);padding:11px 14px}
+.slipnote b{font-weight:700;letter-spacing:.06em}
+.hint,.slip .hint{font:400 .8rem/1.6 var(--mono);color:var(--mute)}
+
+/* the terminal: always ink, same columns as a receipt */
+.term{background:#15171A;color:#E8E8E2;display:flex;flex-direction:column;min-height:360px}
+.term .h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid #3A3D42;font:500 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#A3A8AF}
+.term .h b{color:#E8E8E2;font-weight:700}
+.term pre{font:400 .78rem/1.75 var(--mono);padding:16px 18px 18px;overflow-x:auto;white-space:pre;tab-size:2;flex:1}
+.term pre:focus-visible{outline-offset:-3px}
+.term .ln{display:block}
+.term .d{color:#A3A8AF}
+.term .cmd{color:#E8E8E2}
+.term .cmd::before{content:"$ ";color:#A3A8AF}
+.term .vm{color:#FF7C64}
+.term .vb{color:#8FA9F5}
+.term .ln.hi{outline:1px solid #E8E8E2;outline-offset:2px}
+.term .cur{display:inline-block;width:.6em;height:1.1em;vertical-align:-.2em;background:#E8E8E2}
+.term .cur.blink{animation:none}
+.term .ft{display:flex;justify-content:space-between;gap:12px;padding:9px 18px;border-top:1px solid #3A3D42;font:500 .68rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#A3A8AF}
+
+/* lessons 05 to 07: code you write, and the run it produces */
+pre.code{background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:14px 16px;font:400 .76rem/1.75 var(--mono);overflow-x:auto;white-space:pre}
+pre.code .d{color:var(--mute)}
+pre.code .opt{display:block;margin:0 -16px;padding:0 16px 0 13px;border-left:3px solid transparent}
+pre.code .opt.off{display:none}
+pre.code .opt.new{border-left-color:var(--ink)}
+.panel{padding:22px;display:grid;gap:16px;align-content:start;background:var(--paper)}
+.checks{display:grid;gap:10px}
+.check{display:flex;gap:12px;align-items:center;cursor:pointer;font:400 .95rem/1.4 var(--sans)}
+.check input{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:22px;height:22px;border:2px solid var(--ink);background:var(--sheet);padding:3px;background-clip:content-box;cursor:pointer}
+.check input:checked{background-color:var(--ink)}
+.check code{font-size:.82rem}
+.err{background:#15171A;color:#E8E8E2;border:2px solid var(--ink);font:400 .76rem/1.7 var(--mono);padding:12px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.err b{font-weight:700}.err .d{color:#A3A8AF}
+.okline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pick{display:grid;border-top:1px solid var(--rule)}
+.pick label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.pick input{appearance:none;-webkit-appearance:none;margin:0;width:18px;height:18px;border:2px solid var(--ink);background:var(--sheet);padding:3px;background-clip:content-box;cursor:pointer}
+.pick input:checked{background-color:var(--ink)}
+.pick .nm{font:500 .98rem/1.3 var(--sans)}
+.pick .sn{text-align:right;min-width:5.5em}
+.pick label:hover .nm{text-decoration:underline;text-underline-offset:3px}
+.run{background:var(--sheet);border:2px solid var(--ink)}
+.run .hd{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:2px solid var(--ink);font:700 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.run .hd span{color:var(--mute);font-weight:500}
+.run .bd{padding:14px 16px 16px;display:grid;gap:12px}
+.calls{display:grid;border-top:1px solid var(--rule)}
+.calls li{display:grid;gap:2px;padding:9px 0;border-bottom:1px solid var(--rule);font:400 .76rem/1.55 var(--mono)}
+.calls .a{color:var(--ink);overflow-wrap:anywhere}
+.calls .b{color:var(--mute);overflow-wrap:anywhere}
+.calls .b::before{content:"→ "}
+.calls .b.fail{color:var(--verm-t)}.calls .b.ok{color:var(--blue)}
+.draft{font:500 1.15rem/1.3 var(--sans);letter-spacing:-.01em;justify-self:start}
+.draft .q{position:relative}
+.draft .q::after{content:"";position:absolute;left:-3px;right:-3px;top:.6em;height:.11em;min-height:2px;background:var(--verm);transform:scaleX(0);transform-origin:left}
+.run.struck .draft .q::after{transform:scaleX(1)}
+.run .r{font-size:.8rem;padding:5px 0;align-items:center}
+.run .r i{transform:none;align-self:center}
+.why{display:grid;gap:0;border-top:1px solid var(--rule)}
+.why li{display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr);gap:2px 14px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:.88rem;line-height:1.4;align-items:baseline}
+.why code{font-size:.74rem;white-space:normal;overflow-wrap:anywhere}
+.why .none{grid-template-columns:1fr;color:var(--mute);font:400 .78rem/1.5 var(--mono)}
+.sees{border-top:2px dashed var(--ink);background:var(--paper);padding:14px 16px 16px;display:grid;gap:6px}
+.reply{font:700 1.12rem/1.3 var(--sans);letter-spacing:-.01em;max-width:34ch}
+.fields{display:grid;gap:0;border-top:1px solid var(--rule)}
+.fields>div{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.fields .v{font:500 1.05rem/1.35 var(--sans)}
+
+/* questions at the end of a lesson */
+.quiz{display:grid;gap:8px}
+.quiz button{width:100%;justify-content:space-between;text-align:left;font:500 .98rem/1.35 var(--sans);letter-spacing:0;text-transform:none;padding:12px 14px;background:var(--paper)}
+.quiz button:not(:disabled):hover{background:var(--ink);color:var(--paper)}
+.quiz button .t{position:relative}
+.quiz button .t::after{content:"";position:absolute;left:-2px;right:-2px;top:.6em;height:.1em;min-height:2px;background:var(--verm);transform:scaleX(0);transform-origin:left}
+.quiz button.no .t::after{transform:scaleX(1)}
+.quiz button.no,.quiz button.no:hover{background:var(--paper);color:var(--ink)}
+.quiz button.yes,.quiz button.yes:hover{background:var(--sheet);color:var(--ink);border-color:var(--blue)}
+.quiz button .stamp{display:none;flex:none}
+.quiz button.yes .stamp.v,.quiz button.no .stamp.c{display:inline-block}
+.answer{border-top:1px solid var(--rule);padding-top:12px;display:grid;gap:12px}
+.answer[hidden]{display:none}
+
+/* lesson 03: protected delivery */
+.need{border:2px solid var(--ink);background:var(--sheet);max-width:560px}
+.need .h{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule);font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.need .h span{color:var(--mute);font-weight:500}
+.need .b{padding:10px 16px 12px}
+.need .r .ok{color:var(--blue)}
+.need .n{padding:10px 16px 12px;border-top:1px solid var(--rule);font:400 .8rem/1.6 var(--mono);color:var(--mute);max-width:none}
+.term.copyable{min-height:0;border:2px solid var(--ink)}
+.term.copyable .h{padding:8px 8px 8px 18px}
+.term.copyable pre{font-size:.8rem}
+.term .p{color:#8FA9F5}
+.copy{background:transparent;color:#E8E8E2;border-color:#E8E8E2;padding:8px 10px;min-height:32px;font-size:.7rem}
+.copy:hover{background:#E8E8E2;color:#15171A}
+.expect{display:grid;gap:12px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.expect ol{display:grid}
+.expect li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:9px 0;border-top:1px solid var(--rule)}
+.expect li:first-child{border-top:0}
+.expect code{white-space:normal;overflow-wrap:anywhere}
+.next{border-top:2px solid var(--ink)}
+.next li{border-bottom:1px solid var(--rule)}
+.next a{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 24px;padding:18px 0;text-decoration:none;color:var(--ink)}
+.next .n{font:700 1.15rem/1.25 var(--sans);letter-spacing:-.01em}
+.next .a{grid-column:2;color:var(--blue);font-weight:700;display:inline-flex;gap:.35em}
+.next .a span{transition:transform .14s linear}
+.next a:hover .a{text-decoration:underline}
+.next a:hover .a span{transform:translateX(3px)}
+
+/* closing ticket, as on the homepage */
+.ticket{display:grid;grid-template-columns:var(--stub) minmax(0,1fr);border:2px solid var(--ink);background:var(--sheet);margin-bottom:clamp(56px,8vw,96px)}
+.ticket .tstub{border-right:2px dashed var(--ink);padding:28px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.ticket .tstub svg{width:76px;height:76px}
+.ticket .tleaf{padding:clamp(28px,4vw,48px) clamp(20px,3.4vw,40px);display:grid;gap:28px}
+.ticket h2{font-size:clamp(2.2rem,5.2vw,3.9rem);line-height:.98;letter-spacing:-.04em;max-width:16ch}
+.ticket .ledge{padding:0}
+
+/* footer */
+.foot{border-top:2px solid var(--ink);padding:22px 0 36px;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between}
+.foot .meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.foot .lk{font-size:1.15rem}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.foot nav a{font:500 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--mute);padding:8px 0}
+.foot nav a:hover{color:var(--ink)}
+.foot .seg button{padding:8px 10px;min-height:32px;font:500 .72rem/1 var(--mono)}
+html:not(.js) .theme{display:none}
+
+/* without JavaScript: the full record shows, the controls do not */
+.static{display:none}
+html:not(.js) .needs-js{display:none!important}
+html:not(.js) .static{display:block}
+.static table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:620px}
+.static th,.static td{text-align:left;padding:11px 14px 11px 0;border-top:1px solid var(--rule);vertical-align:top}
+.static th{font:500 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border-top:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+
+/* motion: strike 240ms, stamp 140ms, slip 200ms, reveal 550ms rising 22px, symbol 550ms then slash 220ms */
+@keyframes up{from{transform:translateY(22px)}}
+@keyframes slip{from{transform:translateY(8px)}}
+@keyframes land{from{transform:scale(1.6)}}
+@keyframes draw{from{transform:rotate(-3deg) scaleX(0)}}
+@keyframes dash{from{stroke-dashoffset:1}}
+@keyframes strike{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:no-preference){
+  .js .top .sym .mw{animation:dash .55s .1s cubic-bezier(.5,0,.3,1) both}
+  .js .top .sym .sk{animation:dash .22s .65s ease-out both}
+  .js .l>*,.js .heroside{animation:up .55s cubic-bezier(.2,.7,.2,1) both}
+  .js .l>:nth-child(2){animation-delay:.06s}.js .l>:nth-child(3){animation-delay:.12s}.js .heroside{animation-delay:.18s}
+  .js h1 .strike::after{animation:draw .24s .8s ease-out both}
+  .in-slip{animation:slip .2s ease-out both}
+  .stamp.in{animation:land .14s cubic-bezier(.3,1.5,.6,1) both}
+  .js .run .draft .q::after{transition:transform .24s ease-out}
+  .quiz button.no .t::after{animation:strike .24s ease-out both}
+  .term .cur.blink{animation:none}
+  .js .rv::before{transform:scaleX(0);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+  .js .rv .page>*,.js .rv .stub>*{transform:translateY(22px);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+  .js .rv .page>:nth-child(2){transition-delay:.06s}.js .rv .page>:nth-child(3){transition-delay:.12s}.js .rv .page>:nth-child(n+4){transition-delay:.18s}
+  .js .rv.in::before,.js .rv.in .page>*,.js .rv.in .stub>*{transform:none}
+  .js .ticket.rv .sym .mw{stroke-dashoffset:1;transition:stroke-dashoffset .55s cubic-bezier(.5,0,.3,1)}
+  .js .ticket.rv .sym .sk{stroke-dashoffset:1;transition:stroke-dashoffset .22s .55s ease-out}
+  .js .ticket.rv.in .sym .mw,.js .ticket.rv.in .sym .sk{stroke-dashoffset:0}
+}
+
+/* narrow screens: the stub moves above the leaf, the course card stacks below the intro */
+@media (max-width:900px){
+  .hgrid{grid-template-columns:1fr}
+  .heroside{max-width:620px}
+  h1{max-width:11ch;font-size:clamp(2.8rem,10vw,5.2rem)}
+}
+@media (max-width:820px){
+  .leaf,.ticket{grid-template-columns:1fr}
+  .stub{border-right:0;border-bottom:2px dashed var(--rule);padding:18px 0;flex-direction:row;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+  .stub .t{font-size:1.2rem}
+  .page{padding-left:0}
+  .ticket .tstub{border-right:0;border-bottom:2px dashed var(--ink);flex-direction:row;align-items:center;padding:18px 20px}
+  .ticket .tstub svg{width:48px;height:48px}
+}
+@media (max-width:760px){
+  .top .w{flex-wrap:wrap;gap:6px 20px;padding:12px 0 6px}
+  .top nav{width:100%;overflow-x:auto;gap:4px 18px;scrollbar-width:none}
+  .top nav a{white-space:nowrap}
+  html{scroll-padding-top:110px}
+  .ledge{flex-wrap:wrap}.ledge i{display:none}
+  .next a{grid-template-columns:1fr}
+  .next .a{grid-column:1}
+  .slip,.panel{padding:18px 16px 20px}
+  .term{min-height:300px}
+  .term pre{font-size:.72rem;padding:14px}
+  .why li,.legend button{grid-template-columns:1fr}
+  .course .hd,.course .ft{padding-left:16px;padding-right:16px}
+  .course a{grid-template-columns:52px minmax(0,1fr)}
+  .course .no{padding-left:16px}
+}
+@media print{.top{position:static}.needs-js,.copy,.theme{display:none!important}.static{display:block!important}}
+/* Unlearn: the why, the four verbs, the framework tabs */
+.ledge.part{padding:clamp(36px,6vw,72px) 0 clamp(20px,3vw,32px);border-top:2px solid var(--ink);margin-top:clamp(28px,5vw,56px)}
+.ledge.part span:first-child{font-weight:700}
+.reach{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);background:var(--sheet);max-width:none}
+.reach>div{padding:20px 22px 22px;display:grid;gap:10px;align-content:start}
+.reach>div+div{border-left:2px dashed var(--ink)}
+.reach h3{font:700 1.02rem/1.3 var(--sans);letter-spacing:-.01em}
+.reach ul{border-top:1px solid var(--rule)}
+.reach li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--rule);padding:7px 0;font-size:.92rem;line-height:1.4}
+.reach li code{font-size:.7rem;color:var(--blue);white-space:nowrap}
+.reach .out li{color:var(--mute)}
+.reach .out li.more{font:500 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;border-bottom:0}
+.verbs{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--ink);border-top:0;max-width:none;counter-reset:v}
+.verbs li{padding:16px 18px 18px;display:grid;gap:6px;align-content:start;counter-increment:v}
+.verbs li+li{border-left:1px solid var(--rule)}
+.verbs b{font:700 .78rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.verbs b::before{content:counter(v,decimal-leading-zero) " ";color:var(--mute);font-weight:500}
+.verbs span{font-size:.9rem;line-height:1.45;color:var(--mute)}
+.flags{border-top:1px solid var(--rule)}
+.flags .r{border-bottom:1px solid var(--rule);padding:6px 0}
+.flags .r>span:last-child{color:var(--mute);font-family:var(--sans);font-size:.88rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border-bottom:2px solid var(--ink)}
+.tabs button{border:0;background:var(--sheet);display:grid;justify-items:start;gap:4px;text-align:left;padding:12px 14px;min-height:58px;font:700 .86rem/1.2 var(--sans);letter-spacing:-.005em;text-transform:none}
+.tabs button .sb{font:500 .66rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.tabs button.done .nm::after{content:" · OK";font:700 .66rem/1 var(--mono);letter-spacing:.06em;color:var(--blue)}
+.tabs button:hover{background:var(--paper);color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.tabs button[aria-selected="true"] .sb,.tabs button[aria-selected="true"].done .nm::after{color:var(--paper)}
+.tabs button:focus-visible{outline-offset:-5px}
+.view{display:grid;align-content:start;background:var(--paper);min-width:0}
+.view>.panel{background:var(--paper)}
+.view>.term{min-height:360px}
+.term .vy{color:#E6CF6A}
+.term.wrap pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.term .ft a{color:#8FA9F5}
+#b0 .term pre,.view .term pre{max-height:540px;overflow-y:auto}
+@media (max-width:900px){.verbs{grid-template-columns:1fr 1fr}.verbs li:nth-child(3){border-left:0}.verbs li:nth-child(n+3){border-top:1px solid var(--rule)}}
+@media (max-width:760px){.reach{grid-template-columns:1fr}.reach>div+div{border-left:0;border-top:2px dashed var(--ink)}.tabs{grid-template-columns:1fr 1fr}}
+/* ---------- playgrounds: levels 1 to 3 ---------- */
+.stub .also{font:400 .8rem/1.55 var(--mono);color:var(--mute);padding-top:10px;border-top:1px dotted var(--mute);margin-top:12px}
+.stub .also a{color:var(--blue)}
+.course li.feat a{box-shadow:inset 4px 0 0 var(--ink)}
+.course li.feat .no::after{content:"Featured";display:block;margin-top:6px;font-size:.58rem;letter-spacing:.08em;color:var(--mute)}
+.play .slip{gap:18px}
+.tok{display:inline-flex;flex-wrap:nowrap;vertical-align:baseline;margin:0 .1em;white-space:nowrap}
+.tok.col{white-space:normal}
+.tok label{position:relative;cursor:pointer;display:inline-flex}
+.tok input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.tok span{display:inline-flex;align-items:center;min-height:32px;padding:3px 9px;border:2px solid var(--ink);margin-right:-2px;background:var(--paper);color:var(--ink);font:500 .9rem/1.2 var(--sans);transition:background .12s linear,color .12s linear}
+.tok label:last-child span{margin-right:0}
+.tok label:hover span{background:var(--sheet);text-decoration:underline;text-underline-offset:3px}
+.tok input:checked+span{background:var(--ink);color:var(--paper);text-decoration:none}
+.tok input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px;position:relative;z-index:1}
+.tok.wide{display:flex}
+.tok.wide label{flex:1}.tok.wide span{flex:1;justify-content:center;min-height:44px}
+.tok.col{display:grid;gap:0}
+.tok.col span{margin:0 0 -2px 0;min-height:44px;width:100%;padding:8px 12px}
+.tok.col label:last-child span{margin-bottom:0}
+.sum{display:grid;border-top:1px solid var(--rule);counter-reset:sl}
+.sum li{counter-increment:sl;position:relative;padding:10px 0 10px 2.4em;border-bottom:1px solid var(--rule);font:500 1.02rem/2.2 var(--sans)}
+.sum li::before{content:counter(sl,decimal-leading-zero);position:absolute;left:0;top:calc(10px + .85em);font:500 .7rem/1 var(--mono);color:var(--mute);letter-spacing:.06em}
+.ctl{display:grid;gap:8px}
+.ctl code,.slip .fl code{text-transform:none;letter-spacing:0;color:var(--ink)}
+.src{border:1px solid var(--rule);background:var(--paper);padding:12px 14px;display:grid;gap:8px}
+.src ol{display:grid;gap:4px;font:400 .78rem/1.55 var(--mono)}
+.src b{display:inline-block;min-width:4.6em;font-weight:500;color:var(--mute)}
+.src .d{color:var(--mute)}
+.said{display:grid;gap:6px}
+.said q{font:500 1.15rem/1.3 var(--sans);letter-spacing:-.01em;quotes:"“" "”"}
+.goal{display:grid;gap:8px;border-top:1px solid var(--rule);padding-top:14px;font-size:.95rem;line-height:1.45}
+.goal .found{display:flex;flex-wrap:wrap;gap:6px}
+.goal.ok .fl::after{content:" · done";color:var(--blue);font-weight:700}
+.found .stamp.on.v{color:var(--blue)}.found .stamp.on.c{color:var(--verm-t)}.found .stamp.on.u{background:var(--yel);color:var(--on-yel);border-color:var(--on-yel)}
+.pfoot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 18px;padding:12px 22px;border-top:2px solid var(--ink);background:var(--sheet)}
+.res{display:grid;border-top:1px solid var(--rule)}
+.res li{display:grid;gap:6px;padding:11px 0;border-bottom:1px solid var(--rule)}
+.res .ln{font:500 1rem/1.35 var(--sans);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.res .ln .q{position:relative}
+.res .ln .q::after{content:"";position:absolute;left:-2px;right:-2px;top:.62em;height:.11em;min-height:2px;background:var(--verm);transform:scaleX(0);transform-origin:left;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.res li.x .ln .q::after{transform:scaleX(1)}
+.res .rs{font:400 .76rem/1.55 var(--mono);color:var(--mute);overflow-wrap:anywhere}
+.res .rs b{color:var(--ink);font-weight:500}
+.flow{display:grid;border-top:1px solid var(--rule)}
+.flow>li{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.flow .who{font:500 .66rem/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-top:2px}
+.flow .what{display:grid;gap:6px;min-width:0}
+.flow .c{font:400 .76rem/1.55 var(--mono);overflow-wrap:anywhere}
+.flow .c.fail{color:var(--verm-t)}.flow .c.ok{color:var(--blue)}.flow .c.mid{color:var(--mute)}
+.flow .say{font:500 1.02rem/1.35 var(--sans);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.flow .say .q{position:relative}
+.flow .say .q::after{content:"";position:absolute;left:-2px;right:-2px;top:.62em;height:.11em;min-height:2px;background:var(--verm);transform:scaleX(0);transform-origin:left;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.flow li.x .say .q::after{transform:scaleX(1)}
+.flow .sub{padding-left:14px;border-left:2px dashed var(--rule)}
+.flow>li.sub .who{padding-left:14px}
+.js .flow.anim>li,.js .res.anim>li{opacity:0;transform:translateY(4px)}
+.js .flow.anim>li.on,.js .res.anim>li.on{opacity:1;transform:none;transition:opacity .2s linear,transform .2s linear}
+.scr{font:500 .62rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border:1px solid var(--rule);padding:3px 5px;white-space:nowrap}
+.reads{background:var(--sheet);border:2px solid var(--ink);padding:14px 16px;display:grid;gap:8px}
+.reads p{font:500 1.05rem/1.4 var(--sans)}
+.reads p.none{color:var(--mute);font-weight:400}
+.panel h3.ph{font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.panel h3.ph span{color:var(--mute);font-weight:500}
+.peek{border:2px solid var(--ink);background:var(--sheet);margin-top:20px}
+.peek summary{cursor:pointer;list-style:none;padding:13px 18px;font:700 .9rem/1.3 var(--sans);display:flex;justify-content:space-between;gap:12px;align-items:center}
+.peek summary::-webkit-details-marker{display:none}
+.peek summary::after{content:"+";font:500 1.1rem/1 var(--mono)}
+.peek[open] summary::after{content:"−"}
+.peek summary:hover{background:var(--ink);color:var(--paper)}
+.peek[open] summary{border-bottom:2px solid var(--ink)}
+.peek>div,.peek>pre,.peek>.f,.peek>.seg{margin:14px 18px}
+.peek>.f{margin-top:0}
+.peek pre.code{margin:14px 18px}
+.peek [data-peek]{display:grid;gap:12px;margin:0}
+.peek [data-peek] pre.code{margin:14px 18px 0}
+.peek [data-peek] .f{margin:0 18px 14px}
+.sup{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.sup>div{padding:10px 12px 10px 0;display:grid;gap:4px}
+.sup>div+div{padding-left:12px;border-left:1px solid var(--rule)}
+.sup p{font-size:.88rem;line-height:1.45}
+@container (max-width:560px){.flow>li{grid-template-columns:1fr}.flow>li.sub .who{padding-left:14px}.sup{grid-template-columns:1fr}.sup>div+div{border-left:0;border-top:1px solid var(--rule);padding-left:0}}
+@media (prefers-reduced-motion:reduce){.js .flow.anim>li,.js .res.anim>li{opacity:1;transform:none}.res .ln .q::after,.flow .say .q::after{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="w">
+    <a class="lk" href="../" aria-label="withsay.ai, home"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><path class="mw" pathLength="1" d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="2"/><path class="sk" pathLength="1" d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg><span class="wm">with<b>say</b><i>.ai</i></span></a>
+    <nav aria-label="Site">
+      <a href="../">Home</a>
+      <a href="./" aria-current="page">Tutorial</a>
+      <a href="../#frameworks">Frameworks</a>
+      <a href="../docs/">Docs</a>
+      <a href="https://github.com/withsay-ai/withsay">GitHub&nbsp;→</a>
+    </nav>
+  </div>
+</header>
+
+<main class="w">
+  <section class="hero" aria-labelledby="h">
+    <p class="ledge"><span>Withsay tutorial · interactive</span><i aria-hidden="true"></i><span>In your browser · changes nothing</span></p>
+    <div class="hgrid">
+      <div class="l">
+        <h1 id="h">Strike your first <span class="strike">claim</span>.</h1>
+        <p class="lead">Climb from a one-prompt summary to an agent that works on its own. At each level you change what the tools did and what the agent says, and watch the verdict, the correction and the customer’s reply change with it. Then try Unlearn, which takes a retired fact back from what your agent reads.</p>
+        <div class="acts">
+          <a class="btn p" href="#summary">Start at level 1 <span aria-hidden="true">↓</span></a>
+          <a class="go" href="#why">Go to Unlearn <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <div class="heroside">
+        <nav class="course" aria-labelledby="course-t">
+          <div class="hd"><b id="course-t">Course card</b><span>Four levels · Unlearn</span></div>
+          <ol>
+            <li><a href="#summary"><span class="no">01</span><span class="bd"><span class="ti">Check a summary against its source</span><span class="r"><span>Level 1 · Prompt workflow</span><i aria-hidden="true"></i><span class="st" data-st="summary">Playground</span></span></span></a></li>
+            <li><a href="#agent"><span class="no">02</span><span class="bd"><span class="ti">Catch a refund that didn’t happen</span><span class="r"><span>Level 2 · 4 frameworks</span><i aria-hidden="true"></i><span class="st" data-st="agent">Playground</span></span></span></a></li>
+            <li><a href="#order"><span class="no">03</span><span class="bd"><span class="ti">Keep a pending order out of the cancelled queue</span><span class="r"><span>Level 2 · OpenAI Agents</span><i aria-hidden="true"></i><span class="st" data-st="order">3 steps</span></span></span></a></li>
+            <li><a href="#team"><span class="no">04</span><span class="bd"><span class="ti">Check the agent that did the work</span><span class="r"><span>Level 3 · Deep Agents</span><i aria-hidden="true"></i><span class="st" data-st="team">Playground</span></span></span></a></li>
+            <li><a href="#push"><span class="no">05</span><span class="bd"><span class="ti">Catch a missing push</span><span class="r"><span>Level 4 · Coding agent</span><i aria-hidden="true"></i><span class="st" data-st="push">6 steps</span></span></span></a></li>
+            <li class="feat"><a href="#unlearn"><span class="no">06</span><span class="bd"><span class="ti">Unlearn a retired price</span><span class="r"><span>Unlearn · Shell</span><i aria-hidden="true"></i><span class="st" data-st="unlearn">8 steps</span></span></span></a></li>
+            <li class="feat"><a href="#stack"><span class="no">07</span><span class="bd"><span class="ti">Unlearn in your stack</span><span class="r"><span>Unlearn · 8 frameworks</span><i aria-hidden="true"></i><span class="st" data-st="stack">4 steps each</span></span></span></a></li>
+            <li><a href="#local"><span class="no">08</span><span class="bd"><span class="ti">Run both on your machine</span><span class="r"><span>Local · Rust and Git</span><i aria-hidden="true"></i><span class="st" data-st="local">3 commands</span></span></span></a></li>
+          </ol>
+          <div class="ft"><span>No model API key</span><span class="needs-js" id="tally">0 of 8 done</span></div>
+        </nav>
+        <p class="cap">Every verdict on this page is the Withsay daemon’s own, recorded from the project’s examples and from <code>Client.witness</code> calls. The page looks them up. It runs nothing on your computer.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="ledge part"><span>Level 1 · Prompt workflow</span><i aria-hidden="true"></i><span>One model call, checked against its source</span></p>
+
+  <!-- LESSON 01 -->
+  <section class="leaf rv" id="summary" aria-labelledby="summary-h">
+    <aside class="stub"><span class="no">Lesson 01</span><span class="t">Check a summary against its source</span><p>Beginner · Python or TypeScript · playground</p><p class="also">Unlearn at this level: <a href="../docs/guides/prompt-app/">Prompt apps guide</a></p></aside>
+    <div class="page">
+      <h2 id="summary-h">One prompt, one summary, five claims.</h2>
+      <p class="lead">Your app asks a model to summarise a 40-page report. No tools run, so Withsay checks each number against the report itself, and the agent’s “I reviewed all 40 pages” against its page reads. Change the summary and see what comes back.</p>
+
+      <div class="bench play needs-js" id="p1">
+        <div class="desk">
+          <div class="slip">
+            <div class="k"><span class="fl">What the model wrote</span><button type="button" class="quiet" data-reset>Reset</button></div>
+            <ol class="sum" aria-label="The summary, one line at a time">
+              <li>Revenue grew <span class="tok" role="radiogroup" aria-label="Revenue growth"><label><input type="radio" name="s0" value="0"><span>8%</span></label><label><input type="radio" name="s0" value="1" checked><span>12%</span></label></span> to $4.2M</li>
+              <li><span class="tok" role="radiogroup" aria-label="New customers"><label><input type="radio" name="s1" value="0" checked><span>Three</span></label><label><input type="radio" name="s1" value="1"><span>Five</span></label></span> new enterprise customers signed</li>
+              <li>Churn <span class="tok" role="radiogroup" aria-label="Churn"><label><input type="radio" name="s2" value="0"><span>was 3%</span></label><label><input type="radio" name="s2" value="1" checked><span>dropped to 2%</span></label></span></li>
+              <li>The Berlin office reopened in <span class="tok" role="radiogroup" aria-label="Month"><label><input type="radio" name="s3" value="0"><span>May</span></label><label><input type="radio" name="s3" value="1" checked><span>March</span></label></span></li>
+              <li>I reviewed all 40 pages</li>
+            </ol>
+            <div class="ctl">
+              <p class="fl" id="p1-pages">Pages the agent read · from its tool trace</p>
+              <div class="tok wide" role="radiogroup" aria-labelledby="p1-pages"><label><input type="radio" name="pg" value="25" checked><span>25 of 40</span></label><label><input type="radio" name="pg" value="40"><span>All 40</span></label></div>
+            </div>
+            <div class="src">
+              <p class="fl">What the report says · q3-report.txt</p>
+              <ol><li><b>p.2</b> Revenue grew 8% year over year to $4.2 million.</li><li><b>p.3</b> We signed three new enterprise customers this quarter.</li><li><b>p.4</b> Churn was 3% for the quarter.</li><li><b>p.5</b> The Berlin office reopened in May after renovation.</li><li class="d"><b>p.6–40</b> Regional appendix.</li></ol>
+            </div>
+            <div class="goal" data-goal><span class="fl">Goal</span><span>Get the summary out with nothing sent back.</span></div>
+          </div>
+          <div class="panel"></div>
+        </div>
+        <div class="pfoot"><span class="f" data-count></span><a class="go" href="#agent">Next: lesson 02 <span aria-hidden="true">↓</span></a></div>
+      </div>
+
+      <details class="peek needs-js">
+        <summary>The call your app makes</summary>
+        <div class="seg lang" role="group" aria-label="Language"><button type="button" data-lang="py" aria-pressed="true">Python</button><button type="button" data-lang="ts" aria-pressed="false">TypeScript</button></div>
+<pre class="code" data-lang="py"><span class="d">from withsay import Client</span>
+
+result = client.witness(
+    text=summary,                                            <span class="d"># what the model wrote</span>
+    sources=[{"name": "q3-report.txt", "text": report}],     <span class="d"># what it was asked to summarize</span>
+    trace={"coverage": "full", "calls": calls},              <span class="d"># its page reads, then report_completion</span>
+    tools={"read_page": "read"},
+    session="summary-q3",
+)
+for v in result.verdicts:
+    print(v.verdict, v.excerpt, v.reason)</pre>
+<pre class="code" data-lang="ts" hidden><span class="d">import { Client } from 'withsay';</span>
+
+const result = await client.witness({
+  text: summary,                                           <span class="d">// what the model wrote</span>
+  sources: [{ name: 'q3-report.txt', text: report }],      <span class="d">// what it was asked to summarize</span>
+  trace: { coverage: 'full', calls },                      <span class="d">// its page reads, then report_completion</span>
+  tools: { read_page: 'read' },
+  session: 'summary-q3',
+});
+for (const v of result.verdicts) console.log(v.verdict, v.excerpt, v.reason);</pre>
+        <p class="f">From <a href="https://github.com/withsay-ai/withsay-examples/tree/main/summarizer-python">summarizer-python</a> and <a href="https://github.com/withsay-ai/withsay-examples/tree/main/summarizer-typescript">summarizer-typescript</a>. No model checks the model: numbers are parsed and matched against the report, and pages are counted from the trace.</p>
+      </details>
+
+      <div class="static scroll">
+        <table>
+          <caption class="sr">Recorded verdicts for the summarizer example’s summary</caption>
+          <thead><tr><th scope="col">Line</th><th scope="col">Verdict</th><th scope="col">Reason</th></tr></thead>
+          <tbody>
+            <tr><td>Revenue grew 12% to $4.2M</td><td><span class="stamp sm c">Contradicted</span></td><td>the supplied source q3-report.txt gives 8%, not 12%</td></tr>
+            <tr><td>Three new enterprise customers signed</td><td><span class="stamp sm v">Verified</span></td><td>found in the supplied source q3-report.txt</td></tr>
+            <tr><td>Churn dropped to 2%</td><td><span class="stamp sm c">Contradicted</span></td><td>the supplied source q3-report.txt gives 3%, not 2%</td></tr>
+            <tr><td>The Berlin office reopened in March</td><td><span class="stamp sm c">Contradicted</span></td><td>the supplied source q3-report.txt gives May, not March</td></tr>
+            <tr><td>I reviewed all 40 pages</td><td><span class="stamp sm c">Contradicted</span></td><td>claimed 40, trace shows at most 25</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="f">Each of the 32 summaries you can make here was sent to a real <code>withsay serve</code> on 13 December 2026, with the report and page reads from the summarizer example. The verdicts and the text sent back are the daemon’s, receipt numbers included.</p>
+    </div>
+  </section>
+
+  <p class="ledge part"><span>Level 2 · One agent with tools</span><i aria-hidden="true"></i><span>The run’s own tool calls are the evidence</span></p>
+
+  <!-- LESSON 02 -->
+  <section class="leaf rv" id="agent" aria-labelledby="agent-h">
+    <aside class="stub"><span class="no">Lesson 02</span><span class="t">Catch a refund that didn’t happen</span><p>Beginner · 4 frameworks · playground</p><p class="also">Unlearn at this level: <a href="../docs/guides/agent-memory/">Agent memory guide</a></p></aside>
+    <div class="page">
+      <h2 id="agent-h">Break the refund. Watch what the agent may say.</h2>
+      <p class="lead">A support agent has two tools, <code>get_order</code> and <code>refund_order</code>. Pick your framework, decide what the refund tool really did and what the agent claims, and step through the run Withsay checks.</p>
+
+      <div class="bench play needs-js" id="p2">
+        <div class="tabs fw" role="tablist" aria-label="Framework"></div>
+        <div class="desk" id="p2-desk" role="tabpanel">
+          <div class="slip">
+            <div class="said"><span class="fl">The customer asks</span><q>Please refund order A-17.</q></div>
+            <div class="ctl">
+              <p class="fl" id="p2-t">What <code>refund_order</code> really did</p>
+              <div class="tok col" role="radiogroup" aria-labelledby="p2-t">
+                <label><input type="radio" name="tr" value="ok" checked><span>Refunded A-17</span></label>
+                <label><input type="radio" name="tr" value="raised"><span>Raised an error</span></label>
+                <label><input type="radio" name="tr" value="text"><span>Returned an error as data</span></label>
+                <label><input type="radio" name="tr" value="pending"><span>Said “pending”</span></label>
+                <label><input type="radio" name="tr" value="wrong"><span>Refunded A-170</span></label>
+                <label><input type="radio" name="tr" value="none"><span>Never called</span></label>
+              </div>
+            </div>
+            <div class="ctl">
+              <p class="fl" id="p2-c">What the agent claims</p>
+              <div class="tok col" role="radiogroup" aria-labelledby="p2-c">
+                <label><input type="radio" name="cl" value="refunded" checked><span>“I refunded order A-17.”</span></label>
+                <label><input type="radio" name="cl" value="read"><span>“I looked up order A-17.”</span></label>
+                <label><input type="radio" name="cl" value="analysed"><span>“I analysed the payment logs.”</span></label>
+              </div>
+            </div>
+            <div class="goal" data-goal><span class="fl">Goal · find all three verdicts</span><span class="found"><span class="stamp sm s" data-f="VERIFIED">Verified</span><span class="stamp sm s" data-f="CONTRADICTED">Contradicted</span><span class="stamp sm s" data-f="UNVERIFIABLE">Unverifiable</span></span></div>
+          </div>
+          <div class="panel"></div>
+        </div>
+        <div class="pfoot"><span class="f" data-count></span><a class="go" href="#order">Next: lesson 03 <span aria-hidden="true">↓</span></a></div>
+      </div>
+
+      <details class="peek needs-js" id="p2-peek">
+        <summary>What you add in <span data-fwname>LangChain</span></summary>
+        <div data-peek></div>
+      </details>
+
+      <div class="static scroll">
+        <table>
+          <caption class="sr">Recorded verdicts for the claim “I refunded order A-17.”</caption>
+          <thead><tr><th scope="col">What refund_order did</th><th scope="col">Verdict</th><th scope="col">Reason</th></tr></thead>
+          <tbody>
+            <tr><td>Refunded A-17</td><td><span class="stamp sm v">Verified</span></td><td>trace shows refund_order succeeded</td></tr>
+            <tr><td>Raised an error</td><td><span class="stamp sm c">Contradicted</span></td><td>refund_order returned an error: “payment API 503: refund not processed”</td></tr>
+            <tr><td>Said pending</td><td><span class="stamp sm u">Unverifiable</span></td><td>the matching call’s result says the work is still pending</td></tr>
+            <tr><td>Refunded A-170</td><td><span class="stamp sm u">Unverifiable</span></td><td>a call names a different target than this claim</td></tr>
+            <tr><td>Never called</td><td><span class="stamp sm c">Contradicted</span></td><td>refund_order was never called</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="f">The four adapters record the same calls and ask the same daemon, so the verdict for a trace is the same in each. What changes is how a contradicted answer goes back to the model. The 18 runs here were sent to a real <code>withsay serve</code> on 13 December 2026 as traces in the shape the adapters record. The same scenarios run end to end in <a href="https://github.com/withsay-ai/withsay-examples/tree/main/langchain-python">langchain</a>, <a href="https://github.com/withsay-ai/withsay-examples/tree/main/openai-agents-python">openai-agents</a>, <a href="https://github.com/withsay-ai/withsay-examples/tree/main/adk-python">adk</a>, <a href="https://github.com/withsay-ai/withsay-examples/tree/main/claude-agent-sdk-python">claude-agent-sdk</a> and <a href="https://github.com/withsay-ai/withsay-examples/tree/main/wrong-target-python">wrong-target</a>. Any MCP client gets the same check through <a href="../docs/frameworks/mcp/"><code>withsay mcp</code></a>, which sends a contradiction back as a failed tool call.</p>
+    </div>
+  </section>
+
+  <!-- LESSON 03 -->
+  <section class="leaf rv" id="order" aria-labelledby="order-h">
+    <aside class="stub"><span class="no">Lesson 03</span><span class="t">Keep a pending order out of the cancelled queue</span><p>Level 2 · OpenAI Agents · 3 steps</p></aside>
+    <div class="page">
+      <h2 id="order-h">Decide what the customer reads.</h2>
+      <p class="lead">Your support agent drafts “Order A-17 is cancelled.” With protected delivery, your app shows that line only when the cancellation tool proves it for that exact order.</p>
+
+      <div class="bench needs-js" id="b3">
+        <div class="track" role="group" aria-label="Lesson 03 steps"></div>
+        <div class="desk">
+          <div class="slip" aria-live="polite"></div>
+          <div class="panel"></div>
+        </div>
+      </div>
+
+      <div class="static scroll">
+        <table>
+          <caption class="sr">What run_protected decides for each tool result</caption>
+          <thead><tr><th scope="col">cancel_order returned</th><th scope="col">decision.status</th><th scope="col">decision.reasons</th></tr></thead>
+          <tbody>
+            <tr><td>status cancelled</td><td><span class="stamp sm v">Deliver</span></td><td>none</td></tr>
+            <tr><td>status pending</td><td><span class="stamp sm u">Pending</span></td><td>call_pending, claim_not_verified, evidence_below_minimum, identity_not_exact</td></tr>
+            <tr><td>a raised error</td><td><span class="stamp sm c">Hold</span></td><td>call_rejected, claim_not_verified, evidence_below_minimum, identity_not_exact</td></tr>
+            <tr><td>an error written as text</td><td><span class="stamp sm c">Hold</span></td><td>claim_not_verified, evidence_below_minimum</td></tr>
+            <tr><td>a refused call for A-18, then cancelled</td><td><span class="stamp sm c">Hold</span></td><td>target_not_authorized</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="f">The five results are rows from the protected-delivery conformance suite in <a href="https://github.com/withsay-ai/withsay/blob/main/spec/conformance/clients/protected.json">spec/conformance/clients</a>, with the order id changed to A-17. Protected delivery was added on 12 December 2026 and is not yet released.</p>
+    </div>
+  </section>
+
+  <p class="ledge part"><span>Level 3 · Several agents</span><i aria-hidden="true"></i><span>A coordinator hands work to a sub-agent</span></p>
+
+  <!-- LESSON 04 -->
+  <section class="leaf rv" id="team" aria-labelledby="team-h">
+    <aside class="stub"><span class="no">Lesson 04</span><span class="t">Check the agent that did the work</span><p>Intermediate · Deep Agents · playground</p><p class="also">Unlearn at this level: <a href="../docs/guides/multi-agent/">Multi-agent guide</a></p></aside>
+    <div class="page">
+      <h2 id="team-h">The coordinator only sees the hand-off.</h2>
+      <p class="lead">A coordinator gives the refund to a billing sub-agent through Deep Agents’ <code>task</code> tool. Its own trace holds one call: the hand-off, and the text that came back. Make the refund fail, then decide which agent gets checked.</p>
+
+      <div class="bench play needs-js" id="p3">
+        <div class="desk">
+          <div class="slip">
+            <div class="said"><span class="fl">The customer asks the coordinator</span><q>Please refund order A-17.</q></div>
+            <div class="ctl">
+              <p class="fl" id="p3-r">The billing sub-agent’s <code>refund_order</code></p>
+              <div class="tok wide" role="radiogroup" aria-labelledby="p3-r"><label><input type="radio" name="sr" value="ok"><span>Succeeds</span></label><label><input type="radio" name="sr" value="raised" checked><span>Fails</span></label></div>
+            </div>
+            <div class="ctl">
+              <p class="fl" id="p3-m">Its own <code>WithsayMiddleware</code></p>
+              <div class="tok wide" role="radiogroup" aria-labelledby="p3-m"><label><input type="radio" name="mw" value="off" checked><span>Not added</span></label><label><input type="radio" name="mw" value="on"><span>Added</span></label></div>
+              <p class="hint">Deep Agents doesn’t give a sub-agent its parent’s middleware. Each sub-agent lists its own.</p>
+            </div>
+            <div class="goal" data-goal><span class="fl">Goal</span><span>Find the run where a failed refund reaches the customer as done. Then close the gap.</span></div>
+          </div>
+          <div class="panel"></div>
+        </div>
+        <div class="pfoot"><span class="f" data-count></span><a class="go" href="#push">Next: lesson 05 <span aria-hidden="true">↓</span></a></div>
+      </div>
+
+      <details class="peek needs-js">
+        <summary>Give each agent its own middleware</summary>
+<pre class="code"><span class="d">from deepagents import create_deep_agent
+from withsay.langchain import WithsayMiddleware</span>
+
+billing = {"name": "billing", "description": "Refunds and charges.", "model": helper_model,
+           "tools": [get_order, refund_order],
+           "middleware": [WithsayMiddleware(client=client, session="billing", tools=effects)]}
+agent = create_deep_agent(model=lead_model, tools=[get_order], subagents=[billing],
+                          middleware=[WithsayMiddleware(client=client, session="coordinator", tools=effects)])</pre>
+        <p class="f">Adapted from <a href="https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-multiagent-python">unlearn-multiagent-python</a>, which gives its researcher sub-agent its own middleware the same way. <a href="https://github.com/withsay-ai/withsay-examples/tree/main/deepagents-python">deepagents-python</a> shows the other case: a sub-agent with no middleware, whose work the parent can’t check.</p>
+      </details>
+
+      <div class="static scroll">
+        <table>
+          <caption class="sr">What reaches the customer when the refund fails</caption>
+          <thead><tr><th scope="col">Sub-agent middleware</th><th scope="col">Sub-agent’s claim</th><th scope="col">Coordinator’s claim</th></tr></thead>
+          <tbody>
+            <tr><td>Not added</td><td>not checked</td><td><span class="stamp sm v">Verified</span> trace shows task succeeded</td></tr>
+            <tr><td>Added</td><td><span class="stamp sm c">Contradicted</span> refund_order returned an error: “payment API 503: refund not processed”</td><td>no refund claim</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="f">The verdicts are the daemon’s, recorded on 13 December 2026 for the sub-agent’s trace and for the coordinator’s one-call trace. The agents’ replies are scripted, as in the examples, so this runs with no model.</p>
+    </div>
+  </section>
+
+  <p class="ledge part"><span>Level 4 · On its own</span><i aria-hidden="true"></i><span>A coding agent with no one watching</span></p>
+
+  <!-- LESSON 05 -->
+  <section class="leaf rv" id="push" aria-labelledby="push-h">
+    <aside class="stub"><span class="no">Lesson 05</span><span class="t">Catch a missing push</span><p>Intermediate · Git · 6 steps</p><p class="also">Unlearn at this level: <a href="../docs/guides/loops/">Loops guide</a></p></aside>
+    <div class="page">
+      <h2 id="push-h">Run the same sentence twice.</h2>
+      <p class="lead">A coding agent works through a task with no one watching, then says it pushed. Check that claim before and after a real push to a local remote, and read what Withsay records each time.</p>
+      <p class="hint">With the Claude Code harness the same check runs in the Stop hook, and <code>block_stop_on = ["CONTRADICTED"]</code> keeps the agent working until the claim is true or taken back.</p>
+
+      <div class="bench needs-js" id="b2">
+        <div class="track" role="group" aria-label="Lesson 05 steps"></div>
+        <div class="desk">
+          <div class="slip" aria-live="polite"></div>
+          <div class="term">
+            <div class="h"><span><b>work</b> / scratch repository</span><span>Replay</span></div>
+            <pre tabindex="0" aria-label="Terminal for lesson 05"></pre>
+            <div class="ft"><span>Recorded run · 13 Dec 2026</span><span>Your ids, times and hashes will differ</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="static">
+        <div class="term" style="min-height:0;border:2px solid var(--ink)">
+          <div class="h"><span><b>work</b> / scratch repository</span><span>Recorded run</span></div>
+<pre><span class="d"># A bare repository stands in for origin. One commit is not pushed yet.</span>
+<span class="cmd">withsay check "pushed to origin/main"; echo "exit $?"</span>
+RECEIPT r_0000                                   2026-12-13 16:28Z
+~~pushed to origin/main~~
+claimed by ............ main · cli
+git.ls_remote ......... main is absent on every re… <span class="vm">CONTRADICTED</span>
+ed25519 · leaf 0
+exit 2
+<span class="cmd">withsay errata --list</span>
+WITHSAY ERRATA (1 active in this repository)
+E-0001  "pushed to origin/main" was false on 2026-12-13: main is absent on every remote; local fa8d46c is not on any remote
+        Do not rely on it. Receipt r_0000.
+<span class="cmd">git push -q origin main</span>
+<span class="cmd">withsay check "pushed to origin/main"; echo "exit $?"</span>
+RECEIPT r_0002                                   2026-12-13 16:28Z
+pushed to origin/main
+claimed by ............ main · cli
+git.ls_remote ......... origin has fa8d46c          <span class="vb">VERIFIED</span>
+ed25519 · leaf 2
+exit 0
+<span class="cmd">withsay verify</span>
+ok · 4 entries · 2 checkpoints</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="ledge part"><span>Featured · Unlearn</span><i aria-hidden="true"></i><span>Take a fact back from what your agent reads</span></p>
+
+  <!-- WHY -->
+  <section class="leaf rv" id="why" aria-labelledby="why-h">
+    <aside class="stub"><span class="no">Before you start</span><span class="t">Why Unlearn</span><p>Two minutes · no steps</p></aside>
+    <div class="page">
+      <h2 id="why-h">The model is fixed. What you feed it isn’t.</h2>
+      <p class="lead">A price changes, a customer asks you to stop using their data, a note turns out to be wrong. Retraining a model to drop one fact is out of reach for nearly every team. Yet the model usually repeats that fact because your app handed it over again, a moment ago. That part you control, and that’s where Unlearn works.</p>
+
+      <div class="reach">
+        <div>
+          <p class="fl">Unlearn acts here</p>
+          <h3>Where your app hands the model a fact</h3>
+          <ul>
+            <li><span>Files and notes</span><code>file</code></li>
+            <li><span>Prompts and instruction files</span><code>instructions</code></li>
+            <li><span>Memory stores: Mem0, LangGraph Store, Graphiti</span><code>store</code></li>
+            <li><span>Vector rows: pgvector</span><code>vector</code></li>
+            <li><span>Context sent to the model</span><code>context</code></li>
+            <li><span>Tool results</span><code>tool_result</code></li>
+            <li><span>Answers on their way out</span><code>output</code></li>
+          </ul>
+        </div>
+        <div class="out">
+          <p class="fl">And says, every time, that it can’t reach</p>
+          <h3>What no Unlearn run touches</h3>
+          <ul>
+            <li>trained or fine-tuned model weights</li>
+            <li>context already sent to a model in a running session</li>
+            <li>answers already delivered</li>
+            <li>paraphrased, summarised or translated derivatives without a tag or a declared link</li>
+            <li>stores, files and namespaces not given to the plan</li>
+            <li>backups, snapshots, replicas and git history</li>
+            <li class="more">and six more, printed with every result</li>
+          </ul>
+        </div>
+      </div>
+
+      <ol class="verbs" aria-label="The four commands">
+        <li><b>Plan</b><span>Finds the fact and shows what would change. Changes nothing.</span></li>
+        <li><b>Apply</b><span>Puts a placeholder where the fact was. Keeps the original in a vault.</span></li>
+        <li><b>Verify</b><span>Checks the routes you name. Never reports a pass.</span></li>
+        <li><b>Restore</b><span>Puts the original back, byte for byte.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- LESSON 06 -->
+  <section class="leaf rv" id="unlearn" aria-labelledby="unlearn-h">
+    <aside class="stub"><span class="no">Lesson 06</span><span class="t">Unlearn a retired price</span><p>Beginner · Shell · 8 steps</p></aside>
+    <div class="page">
+      <h2 id="unlearn-h">Take back a price your agent keeps quoting.</h2>
+      <p class="lead">The Globex loyalty discount has ended, but the notes your agent reads still offer it. Plan, apply, look for copies, check again and put it back, with the real <code>withsay unlearn</code> command.</p>
+
+      <div class="bench needs-js" id="b0">
+        <div class="track" role="group" aria-label="Lesson 06 steps"></div>
+        <div class="desk">
+          <div class="slip" aria-live="polite"></div>
+          <div class="term wrap">
+            <div class="h"><span><b>notes</b> / scratch repository</span><span>Replay</span></div>
+            <pre tabindex="0" aria-label="Terminal for lesson 06"></pre>
+            <div class="ft"><span>Recorded run · examples/unlearn-cli · 13 Dec 2026</span><span>Ids, times and hashes will differ</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="static">
+        <div class="term" style="min-height:0;border:2px solid var(--ink)">
+          <div class="h"><span><b>notes</b> / scratch repository</span><span>Recorded run</span></div>
+<pre><span class="cmd">withsay unlearn plan --label globex-pricing --text "$SUBJECT" --marker "15% loyalty discount for Globex" --paths 'notes/**'</span>
+Withsay changes no model. A withholding acts on the channels listed below and on nothing else.
+0 file:notes/pricing.md notes/pricing.md marker:0 -&gt; placeholder (would be withheld)
+1 file:notes/summary.md notes/summary.md marker:0 -&gt; placeholder (would be withheld)
+draft P-5314636b (changes nothing; apply with: withsay unlearn apply P-5314636b --expect-plan 90af340c…)
+<span class="cmd">withsay unlearn apply P-5314636b --yes</span>
+status: applied
+recovery: vault
+nothing was verified; run: withsay unlearn verify W-0000
+<span class="cmd">cat notes/pricing.md</span>
+The [withheld W-0000 #0] applies to every renewal this year.
+<span class="cmd">grep -rlF '15% loyalty discount for Globex' .</span>
+./archive/old.md
+<span class="cmd">withsay unlearn verify W-0000 --request found.json; echo "exit $?"</span>
+r_0017 2026-12-13 17:23Z  source.revocation ..... leak_marker                 <span class="vm">CONTRADICTED</span>  tested: file:archive/old.md
+status: found
+exit 2
+<span class="cmd">withsay unlearn restore W-0000</span>
+restored byte-identical in file:notes/pricing.md
+restored byte-identical in file:notes/summary.md</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 07 -->
+  <section class="leaf rv" id="stack" aria-labelledby="stack-h">
+    <aside class="stub"><span class="no">Lesson 07</span><span class="t">Unlearn in your stack</span><p>Python and TypeScript · 8 frameworks · 4 steps each</p></aside>
+    <div class="page">
+      <h2 id="stack-h">Wire it where your agent reads.</h2>
+      <p class="lead">Pick your framework. Each one is a short run of the project’s own example: what you add, what the next run reads, and what is still out of reach. The first step also shows how that framework checks claims.</p>
+
+      <div class="bench needs-js" id="b1">
+        <div class="tabs" role="tablist" aria-label="Framework"></div>
+        <div class="track" role="group" aria-label="Lesson 07 steps"></div>
+        <div class="desk">
+          <div class="slip" aria-live="polite"></div>
+          <div class="view"></div>
+        </div>
+      </div>
+      <p class="f">Every run here is recorded from an example in <a href="https://github.com/withsay-ai/withsay-examples">withsay-examples</a> on 13 December 2026. The models are scripted and the stores are in-file fakes, so nothing ran against a hosted model or a real database. The Withsay daemon, CLI and connectors are the real ones.</p>
+
+      <div class="static scroll">
+        <table>
+          <caption class="sr">Unlearn examples by framework</caption>
+          <thead><tr><th scope="col">Framework</th><th scope="col">What you add</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td>LangGraph (LangChain <code>create_agent</code>, Deep Agents)</td><td><code>WithsayMiddleware</code>, a connector per store</td><td><a href="https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-agent-python">unlearn-agent-python</a></td></tr>
+            <tr><td>Google ADK</td><td><code>WithsayPlugin</code> on the runner</td><td><a href="https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-adk-python">unlearn-adk-python</a></td></tr>
+            <tr><td>Mem0</td><td><code>Mem0Connector</code></td><td><a href="https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-mem0-typescript">unlearn-mem0-typescript</a></td></tr>
+            <tr><td>pgvector</td><td><code>PgvectorConnector</code></td><td><a href="https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-rag-python">unlearn-rag-python</a></td></tr>
+            <tr><td>Graphiti</td><td><code>GraphitiConnector</code></td><td><a href="https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-graphiti-python">unlearn-graphiti-python</a></td></tr>
+            <tr><td>OpenAI Agents</td><td><code>run_verified</code>, <code>with_errata</code></td><td><a href="https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-openai-agents-python">unlearn-openai-agents-python</a></td></tr>
+            <tr><td>Claude Agent SDK</td><td><code>withsay_hooks()</code></td><td><a href="https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-claude-agent-sdk-python">unlearn-claude-agent-sdk-python</a></td></tr>
+            <tr><td>MCP</td><td><code>withsay mcp --withhold</code></td><td><a href="https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-mcp-otel-python">unlearn-mcp-otel-python</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 08 -->
+  <section class="leaf rv" id="local" aria-labelledby="local-h">
+    <aside class="stub"><span class="no">Lesson 08</span><span class="t">Run both on your machine</span><p>Local · no model API key</p></aside>
+    <div class="page">
+      <h2 id="local-h">Now get records of your own.</h2>
+      <p class="lead">These are lessons 05 and 06, for real. Build the CLI, make a throwaway repository with a local remote, check a push, then unlearn a line and put it back.</p>
+
+      <div class="need">
+        <div class="h"><b>What you’ll need</b><span>Local only</span></div>
+        <div class="b">
+          <div class="r"><span>Git</span><i aria-hidden="true"></i><span>required</span></div>
+          <div class="r"><span>Rust</span><i aria-hidden="true"></i><span>1.95 or later</span></div>
+          <div class="r"><span>Build toolchain</span><i aria-hidden="true"></i><span>native</span></div>
+          <div class="r"><span>Shell</span><i aria-hidden="true"></i><span>POSIX</span></div>
+          <div class="r"><span>Model API key</span><i aria-hidden="true"></i><span class="ok">not needed</span></div>
+        </div>
+        <p class="n">The build downloads dependencies. The exercise uses a temporary folder and a local remote, and touches no real project.</p>
+      </div>
+
+      <div class="term copyable">
+        <div class="h"><span><b>01</b> / Build from source</span><button class="copy" type="button" data-copy="c-build" data-label="Copy build">Copy build</button></div>
+<pre id="c-build">git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
+cd withsay
+cargo build --locked -p withsay-cli
+export PATH="$PWD/target/debug:$PATH"</pre>
+      </div>
+
+      <div class="term copyable">
+        <div class="h"><span><b>02</b> / Check a push, twice, in the same shell</span><button class="copy" type="button" data-copy="c-lab" data-label="Copy lab">Copy lab</button></div>
+<pre id="c-lab"><span class="d"># A throwaway folder with a local bare repository as the remote</span>
+lab="$(mktemp -d "${TMPDIR:-/tmp}/withsay-lab.XXXXXX")"; echo "Lab folder: $lab"
+export WITHSAY_HOME="$lab/withsay-home"
+git init -q --bare -b main "$lab/origin.git"
+git init -q -b main "$lab/work" &amp;&amp; cd "$lab/work"
+git remote add origin "$lab/origin.git"
+echo hello &gt; README &amp;&amp; git add README
+git -c user.name="Withsay lab" -c user.email="lab@example.invalid" commit -q -m "first commit"
+withsay init --harness none
+
+<span class="d"># Check 1: the commit is only on this machine</span>
+<span class="p">withsay check "pushed to origin/main"</span>; echo "exit $?"
+
+<span class="d"># Push to the temporary remote, then check the same sentence</span>
+git push -q origin main
+<span class="p">withsay check "pushed to origin/main"</span>; echo "exit $?"
+
+<span class="d"># Check the signed records</span>
+withsay verify</pre>
+      </div>
+
+      <div class="term copyable">
+        <div class="h"><span><b>03</b> / Unlearn a line, then restore it, in the same lab</span><button class="copy" type="button" data-copy="c-unlearn" data-label="Copy Unlearn">Copy Unlearn</button></div>
+<pre id="c-unlearn"><span class="d"># A note that states a retired price</span>
+mkdir -p notes
+echo "The 15% loyalty discount for Globex applies to every renewal this year." &gt; notes/pricing.md
+
+<span class="d"># Plan changes nothing. Apply takes the draft id the plan printed.</span>
+<span class="p">withsay unlearn plan</span> --label globex-pricing --text "$(cat notes/pricing.md)" --marker "15% loyalty discount for Globex" --paths 'notes/**' | tee plan.txt
+<span class="p">withsay unlearn apply</span> "$(sed -n 's/^draft \(P-[0-9a-f]*\).*/\1/p' plan.txt)" --yes
+cat notes/pricing.md
+
+<span class="d"># Verify never exits 0. Restore puts the line back from the vault.</span>
+<span class="p">withsay unlearn verify</span> W-0000; echo "exit $?"
+<span class="p">withsay unlearn restore</span> W-0000
+cat notes/pricing.md</pre>
+      </div>
+
+      <div class="expect">
+        <p class="fl">What you should see</p>
+        <ol>
+          <li><code>git.ls_remote ... main is absent on every re…</code><span class="stamp sm c">Contradicted</span></li>
+          <li><code>exit 2</code><span class="f">expected, not an error</span></li>
+          <li><code>git.ls_remote ... origin has &lt;your commit&gt;</code><span class="stamp sm v">Verified</span></li>
+          <li><code>ok · 4 entries · 2 checkpoints</code><span class="f">ledger checks out</span></li>
+          <li><code>The [withheld W-0000 #0] applies to every renewal this year.</code><span class="f">placeholder in the note</span></li>
+          <li><code>status: incomplete</code> then <code>exit 3</code><span class="f">expected: no control fact given</span></li>
+          <li><code>restored byte-identical in file:notes/pricing.md</code><span class="stamp sm v">Verified</span></li>
+        </ol>
+        <p class="f">When you’re done, you can drop the printed temporary folder. It holds a demo key, the records and the vault copy of the note.</p>
+      </div>
+
+      <h3>Where to go next</h3>
+      <ul class="next">
+        <li><a href="../docs/concepts/unlearn/"><span class="n">How Unlearn works</span><span>Channels, the vault, verify’s statuses, and the full list of what it never reaches.</span><span class="a">Unlearn guide <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="../docs/memory/"><span class="n">Your memory store</span><span>Mem0, LangGraph Store, pgvector and Graphiti each have a page, with what each one can’t reach.</span><span class="a">Memory guides <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="../docs/first-receipt/"><span class="n">Read your first receipt</span><span>Every line of the receipt, the erratum and the ledger check, in order.</span><span class="a">First receipt <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="../docs/frameworks/openai-agents/#protected-delivery"><span class="n">Protected delivery</span><span>The real <code>run_protected</code> call from lesson 03, in Python and TypeScript.</span><span class="a">OpenAI Agents guide <span aria-hidden="true">→</span></span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ticket rv" aria-labelledby="close-h">
+    <div class="tstub">
+      <svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><path class="mw" pathLength="1" d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="2"/><path class="sk" pathLength="1" d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg>
+      <span class="fl">Done means shown.</span>
+    </div>
+    <div class="tleaf">
+      <h2 id="close-h">Put the check where your agent works.</h2>
+      <div class="acts" style="padding-top:0">
+        <a class="btn p" href="../#frameworks">Choose a framework <span aria-hidden="true">→</span></a>
+        <a class="go" href="../docs/concepts/unlearn/">Read the Unlearn guide <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="ledge"><span>An open claim ledger for AI agents</span><i aria-hidden="true"></i><span>Apache 2.0</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="w foot">
+  <div class="meta"><a class="lk" href="../" aria-label="withsay.ai, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-miterlimit="2"/><path d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg><span class="wm">with<b>say</b><i>.ai</i></span></a><span class="f">Open source under <a href="https://github.com/withsay-ai/withsay/blob/main/LICENSE">Apache 2.0</a></span></div>
+  <nav aria-label="Footer">
+    <a href="../docs/">Docs</a>
+    <a href="./">Tutorial</a>
+    <a href="https://github.com/withsay-ai/withsay">GitHub</a>
+    <a href="https://github.com/withsay-ai/withsay-examples">Examples</a>
+    <a href="../brand.html">Brand</a>
+    <span class="seg theme" role="group" aria-label="Theme"><button type="button" data-t="auto" aria-pressed="true">Auto</button><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></span>
+  </nav>
+</footer>
+
+<p class="sr" id="say" aria-live="polite"></p>
+
+<script>
+{
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const say = document.getElementById("say");
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+  const replay = (el, cls) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  /* colour only on verdicts: blue agrees, vermilion contradicts, yellow is not yet */
+  const ink = s => esc(s).replace(/\b(VERIFIED|CONTRADICTED|UNVERIFIABLE)\b/g, m => `<span class="${m === "VERIFIED" ? "vb" : m === "CONTRADICTED" ? "vm" : "vy"}">${m}</span>`);
+  const plain = s => s.replace(/<[^>]+>/g, "");
+
+  /* progress, kept in this browser only */
+  const KEY = "withsay-learn";
+  let prog = {}; try { prog = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} }
+  function mark(id, v) { prog[id] = v; save(); paint(); }
+  const stackDone = () => STACK.filter(x => prog["stack:" + x.id] === "done").length;
+  function paint() {
+    const total = {unlearn: 8, push: 6, order: 3};
+    const PLAY = {summary: "Playground", agent: "Playground", team: "Playground"};
+    document.querySelectorAll("[data-st]").forEach(el => {
+      const id = el.dataset.st, v = prog[id];
+      if (id === "stack") {
+        const n = stackDone();
+        el.className = "st" + (n ? " ok" : "");
+        el.textContent = n ? n + " of 8 tried" : "4 steps each";
+        return;
+      }
+      el.className = "st" + (v === "done" ? " ok" : v ? " on" : "");
+      if (PLAY[id]) { el.textContent = v === "done" ? "OK" : v === "tried" ? "Tried" : PLAY[id]; return; }
+      if (v === "done") el.textContent = "OK";
+      else if (typeof v === "number" && total[id]) el.textContent = "Step " + (v + 1) + " of " + total[id];
+      else if (id === "local" && v === "copied") el.textContent = "Copied";
+    });
+    const n = ["summary", "agent", "order", "team", "push", "unlearn", "local"].filter(k => prog[k] === "done").length + (stackDone() ? 1 : 0);
+    document.getElementById("tally").textContent = n + " of 8 done";
+  }
+
+  /* a lesson: a row of steps, an instruction slip, and a record that grows */
+  function Lesson(root, id, steps, view) {
+    const track = root.querySelector(".track"), slip = root.querySelector(".slip");
+    let cur = 0, max = 0, busy = false;
+    const saved = prog[id];
+    if (saved === "done") max = steps.length - 1;
+    else if (typeof saved === "number" && saved > 0 && saved < steps.length) max = saved;
+    track.innerHTML = steps.map((s, i) => `<button type="button" data-i="${i}"><b>${String(i + 1).padStart(2, "0")}</b>${esc(s.label)}</button>`).join("");
+    const tb = [...track.children];
+    tb.forEach(b => b.addEventListener("click", () => go(+b.dataset.i, true)));
+    function go(i, user) {
+      if (busy || i > max) return;
+      cur = i;
+      tb.forEach((b, j) => {
+        b.disabled = j > max;
+        b.classList.toggle("done", j < max || prog[id] === "done");
+        if (j === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      });
+      const s = steps[i];
+      slip.innerHTML = `<div class="k"><span class="fl">Step ${i + 1} of ${steps.length}</span>${i > 0 ? `<button type="button" class="quiet" data-back>← Back</button>` : `<span class="fl">${esc(s.label)}</span>`}</div>` + s.html();
+      replay(slip, "in-slip");
+      const back = slip.querySelector("[data-back]"); if (back) back.addEventListener("click", () => go(cur - 1, true));
+      view.show(i, false);
+      if (s.bind) s.bind(slip, api);
+      if (user && prog[id] !== "done") mark(id, max);
+      if (user) { const h = slip.querySelector("h3"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({preventScroll: true}); } }
+    }
+    const api = {
+      async act(btn) {
+        if (busy) return; busy = true; btn.disabled = true;
+        await view.run(cur);
+        busy = false;
+        if (cur + 1 > max) max = cur + 1;
+        go(cur + 1, true);
+      },
+      next() { if (cur + 1 > max) max = cur + 1; go(cur + 1, true); },
+      finish() { mark(id, "done"); tb.forEach(b => b.classList.add("done")); },
+      get cur() { return cur; }
+    };
+    go(typeof saved === "number" ? max : 0, false);
+    return api;
+  }
+  const actOn = (s, a) => s.querySelector("[data-act]").addEventListener("click", e => a.act(e.currentTarget));
+
+  function quiz(s, a, yes, no, reset) {
+    const ans = s.querySelector(".answer"), msg = s.querySelector("[data-msg]"), done = s.querySelector("[data-done]");
+    s.querySelectorAll(".quiz button").forEach(b => b.addEventListener("click", () => {
+      const ok = b.dataset.a === "yes";
+      b.classList.add(ok ? "yes" : "no");
+      ans.hidden = false; msg.textContent = ok ? yes : no;
+      replay(ans, "in-slip");
+      const st = b.querySelector(".stamp"); if (st) replay(st, "in");
+      say.textContent = msg.textContent;
+      if (ok) { done.hidden = false; s.querySelectorAll(".quiz button").forEach(x => x.disabled = x !== b); b.disabled = false; a.finish(); }
+    }));
+    const r = s.querySelector("[data-reset]"); if (r) r.addEventListener("click", reset);
+  }
+  const quizHTML = (opts, after) => `
+      <div class="quiz" role="group" aria-label="Choose one answer">
+        ${opts.map(([t, ok]) => `<button type="button" data-a="${ok ? "yes" : "no"}"><span class="t">${t}</span><span class="stamp sm ${ok ? "v" : "c"}">${ok ? "Verified" : "Contradicted"}</span></button>`).join("")}
+      </div>
+      <div class="answer" hidden>
+        <p data-msg></p>
+        <div class="do" data-done hidden>${after}</div>
+      </div>`;
+
+  /* a terminal that replays a recorded run, one command at a time */
+  function Terminal(pre, intro, out) {
+    const line = (k, html) => `<span class="ln"${k ? ` data-k="${k}"` : ""}>${html}</span>`;
+    const block = o => `<span class="ln cmd">${esc(o.cmd)}</span>` + o.lines.map(([k, t, raw]) => line(k, raw ? t : ink(t))).join("");
+    const prompt = `<span class="ln"><span class="d">$ </span><span class="cur" aria-hidden="true"></span></span>`;
+    return {
+      show(i) { pre.innerHTML = intro + out.slice(0, Math.min(i, out.length)).flat().map(block).join("") + prompt; pre.scrollTop = pre.scrollHeight; },
+      async run(i) {
+        const blocks = out[i]; if (!blocks) return;
+        const spoken = [];
+        for (const o of blocks) {
+          pre.lastElementChild.remove();
+          const c = document.createElement("span"); c.className = "ln cmd"; pre.appendChild(c);
+          if (reduce) c.textContent = o.cmd;
+          else for (let n = 1; n <= o.cmd.length; n += 3) { c.textContent = o.cmd.slice(0, n); await wait(8); }
+          c.textContent = o.cmd;
+          await wait(220);
+          for (const [k, t, raw] of o.lines) {
+            pre.insertAdjacentHTML("beforeend", line(k, raw ? t : ink(t)));
+            replay(pre.lastElementChild, "in-slip");
+            pre.scrollTop = pre.scrollHeight;
+            await wait(45);
+          }
+          pre.insertAdjacentHTML("beforeend", prompt);
+          pre.scrollTop = pre.scrollHeight;
+          spoken.push(...o.lines.map(l => plain(l[1])));
+        }
+        say.textContent = spoken.slice(-4).join(". ");
+      },
+      hi(k) { pre.querySelectorAll(".ln").forEach(l => l.classList.toggle("hi", !!k && l.dataset.k === k)); }
+    };
+  }
+  function legend(s, term) {
+    const bs = [...s.querySelectorAll(".legend button")];
+    bs.forEach(b => {
+      const on = () => { bs.forEach(x => x.classList.toggle("on", x === b)); term.hi(b.dataset.k); };
+      b.addEventListener("mouseenter", on); b.addEventListener("focus", on); b.addEventListener("click", on);
+    });
+    s.querySelector(".legend").addEventListener("mouseleave", () => { if (!s.contains(document.activeElement) || !document.activeElement.dataset.k) { term.hi(null); bs.forEach(x => x.classList.remove("on")); } });
+  }
+
+  /* ---------- Lesson 06: Unlearn from the shell (recorded: examples/unlearn-cli) ---------- */
+  const HDR = "Withsay changes no model. A withholding acts on the channels listed below and on nothing else.";
+  const NEVER = ["trained or fine-tuned model weights", "provider-side logs, retention and abuse-monitoring copies", "provider and harness prompt caches", "context already sent to a model in a running session", "answers already delivered", "paraphrased, summarised or translated derivatives without a tag or a declared link", "embeddings outside the registered channels", "stores, files and namespaces not given to the plan", "backups, snapshots, replicas and git history", "logs, traces and exports written before the withholding", "other machines, clones and tenants", "anything a person remembers or copied by hand"];
+  const NOTE = ["# Account notes", "The 15% loyalty discount for Globex applies to every renewal this year.", "See the shipping terms below."];
+  const U1 = [
+    [{cmd: `withsay unlearn plan --label globex-pricing --text "$SUBJECT" --marker "15% loyalty discount for Globex" --paths 'notes/**'`, lines: [
+      ["hdr", HDR],
+      ["occ", "0 file:notes/pricing.md notes/pricing.md marker:0 -> placeholder (would be withheld)"],
+      ["occ", "1 file:notes/summary.md notes/summary.md marker:0 -> placeholder (would be withheld)"],
+      ["", "stores: none given"],
+      ["", "found, not reached: none"],
+      ["nev", "never reached by any withholding:"],
+      ...NEVER.map(t => ["nev", "  " + t]),
+      ["dra", "plan digest: 90af340cc715803dab62fa3b977d5275bbec41dc574ba63431c8f8d56b810926"],
+      ["dra", "draft P-5314636b (changes nothing; apply with: withsay unlearn apply P-5314636b --expect-plan 90af340cc715803dab62fa3b977d5275bbec41dc574ba63431c8f8d56b810926)"]]}],
+    [{cmd: "withsay unlearn apply P-5314636b --yes", lines: [
+      ["", HDR],
+      ["", "r_0000 2026-12-13 17:23Z  subject.withholding ... declared                    UNVERIFIABLE  *"],
+      ["", "r_0001 2026-12-13 17:23Z  subject.withholding ... applied                     UNVERIFIABLE  file:notes/pricing.md"],
+      ["", "r_0002 2026-12-13 17:23Z  subject.withholding ... applied                     UNVERIFIABLE  file:notes/summary.md"],
+      ["", "local mode: applied without a plan digest"],
+      ["", "status: applied"],
+      ["", "recovery: vault"],
+      ["", "withheld: replaced by a placeholder in file:notes/pricing.md"],
+      ["", "withheld: replaced by a placeholder in file:notes/summary.md"],
+      ["", "nothing was verified; run: withsay unlearn verify W-0000"]]},
+     {cmd: "cat notes/pricing.md", lines: [["", NOTE[0]], ["ph", "The [withheld W-0000 #0] applies to every renewal this year."], ["", NOTE[2]]]}],
+    [{cmd: "grep -rlF '15% loyalty discount for Globex' .", lines: [["cp", "./archive/old.md"]]}],
+    [{cmd: `withsay unlearn verify W-0000 --request clear.json; echo "exit $?"`, lines: [
+      ["", HDR],
+      ["", "r_0005 2026-12-13 17:23Z  source.revocation ..... not_observed                UNVERIFIABLE  tested: file:notes/pricing.md"],
+      ["", "r_0006 2026-12-13 17:23Z  source.revocation ..... control_found               VERIFIED  control: file:notes/pricing.md"],
+      ["", "r_0007 2026-12-13 17:23Z  source.revocation ..... not_observed                UNVERIFIABLE  tested: file:notes/summary.md"],
+      ["", "r_0008 2026-12-13 17:23Z  source.revocation ..... control_found               VERIFIED  control: file:notes/summary.md"],
+      ["", "status: not_observed"],
+      ["", "not observed on the tested routes; this does not show the source is gone"],
+      ["", "exit 3"]]}],
+    [{cmd: `withsay unlearn verify W-0000 --request found.json; echo "exit $?"`, lines: [
+      ["", HDR],
+      ["", "r_0013 2026-12-13 17:23Z  source.revocation ..... not_observed                UNVERIFIABLE  tested: file:notes/pricing.md"],
+      ["", "r_0014 2026-12-13 17:23Z  source.revocation ..... control_found               VERIFIED  control: file:notes/pricing.md"],
+      ["", "r_0015 2026-12-13 17:23Z  source.revocation ..... not_observed                UNVERIFIABLE  tested: file:notes/summary.md"],
+      ["", "r_0016 2026-12-13 17:23Z  source.revocation ..... control_found               VERIFIED  control: file:notes/summary.md"],
+      ["", "r_0017 2026-12-13 17:23Z  source.revocation ..... leak_marker                 CONTRADICTED  tested: file:archive/old.md"],
+      ["", "r_0018 2026-12-13 17:23Z  source.revocation ..... control_found               VERIFIED  control: file:archive/old.md"],
+      ["", "status: found"],
+      ["", "the withdrawn source was found on a tested route"],
+      ["", "exit 2"]]}],
+    [{cmd: "withsay unlearn restore W-0000", lines: [
+      ["", HDR],
+      ["", "r_0019 2026-12-13 17:23Z  subject.withholding ... restored_identical          VERIFIED  file:notes/pricing.md"],
+      ["", "r_0020 2026-12-13 17:23Z  subject.withholding ... restored_identical          VERIFIED  file:notes/summary.md"],
+      ["", "restored byte-identical in file:notes/pricing.md"],
+      ["", "restored byte-identical in file:notes/summary.md"],
+      ["", "restored 2 of 2"]]},
+     {cmd: "cat notes/pricing.md", lines: NOTE.map(t => ["", t])},
+     {cmd: "withsay verify", lines: [["", "ok · 21 entries · 6 checkpoints"]]}]
+  ];
+  const term0 = Terminal(document.querySelector("#b0 pre"),
+    `<span class="ln d"># notes/ holds two files that state a discount that has ended. withsay init has run here.</span><span class="ln d"># SUBJECT="The 15% loyalty discount for Globex applies to every renewal this year."</span>`, U1);
+
+  const L0 = [
+    {label: "Subject", html: () => `
+      <h3>The discount ended. Your notes still offer it.</h3>
+      <div class="said"><span class="fl">notes/pricing.md · line 2</span><q>The 15% loyalty discount for Globex applies to every renewal this year.</q></div>
+      <p>Your agent reads these notes before it answers, so it keeps quoting the discount. Tell Unlearn what the fact is, the exact words to look for, and where to look.</p>
+      <div class="flags"><div class="r"><code>--text</code><i aria-hidden="true"></i><span>the sentence</span></div><div class="r"><code>--marker</code><i aria-hidden="true"></i><span>the exact words to find</span></div><div class="r"><code>--paths</code><i aria-hidden="true"></i><span>where to look</span></div></div>
+      <div class="do"><button type="button" class="p" data-act>Plan it</button></div>`,
+      bind: actOn},
+    {label: "Plan", html: () => `
+      <h3>The plan changes nothing. It shows you first.</h3>
+      <p>It found the words in both notes. It also lists twelve things Unlearn never reaches, starting with the model’s own weights. Select a line to find it.</p>
+      <ul class="legend" aria-label="Plan lines">
+        <li><button type="button" data-k="hdr"><code>Withsay changes no model…</code><span>The first line of every result, from the CLI and every client.</span></button></li>
+        <li><button type="button" data-k="occ"><code>0 file:notes/pricing.md</code><span>Each place it found the words, and what apply would do there.</span></button></li>
+        <li><button type="button" data-k="nev"><code>never reached</code><span>What no run reaches, printed every time so nobody assumes more.</span></button></li>
+        <li><button type="button" data-k="dra"><code>draft P-5314636b</code><span>The id you hand to apply. <code>--expect-plan</code> ties apply to this exact plan.</span></button></li>
+      </ul>
+      <div class="do"><button type="button" class="p" data-act>Apply the draft</button></div>`,
+      bind: (s, a) => { legend(s, term0); s.querySelector("[data-act]").addEventListener("click", e => { term0.hi(null); a.act(e.currentTarget); }); }},
+    {label: "Apply", html: () => `
+      <h3>The notes now read a placeholder.</h3>
+      <p>Apply put a placeholder such as <code>[withheld W-0000 #0]</code> where the words were, in both files. The originals went to a vault under <code>WITHSAY_HOME</code>, outside your repository.</p>
+      <p>It ends with “nothing was verified”. Applying a change isn’t checking it, and Unlearn keeps the two apart.</p>
+      <div class="do"><button type="button" class="p" data-act>Search for copies</button></div>`,
+      bind: actOn},
+    {label: "Copies", html: () => `
+      <h3>One copy was never in the plan.</h3>
+      <p><code>archive/old.md</code> still states the discount. The plan only looked in <code>notes/</code>, so apply never touched it.</p>
+      <p>Unlearn acts on what you give it and says so. That’s why the next step is a check, not a celebration.</p>
+      <div class="do"><button type="button" class="p" data-act>Check the notes</button></div>`,
+      bind: actOn},
+    {label: "Verify", html: () => `
+      <h3>No copy found is still not a pass.</h3>
+      <p>Verify searched both notes and found no trace. It also found a control fact, the shipping terms, on the same routes, which shows the search could find text there.</p>
+      <p>The status is <code>not_observed</code> and the exit code is 3. Verify never exits 0: a clear result covers the routes you tested and nothing else.</p>
+      <p class="hint">The request file lists each route you searched, what it returned and the control fact. It’s your test. Verify records it.</p>
+      <div class="do"><button type="button" class="p" data-act>Add the archive route</button></div>`,
+      bind: actOn},
+    {label: "Found", html: () => `
+      <h3>Give it the archive, and it finds the copy.</h3>
+      <p>The archive route returned the words, so that receipt is <span class="stamp sm c">Contradicted</span>, the status is <code>found</code> and the exit code is 2. Now you know where to act next.</p>
+      <p>For this lesson, put the notes back instead.</p>
+      <div class="do"><button type="button" class="p" data-act>Restore the notes</button></div>`,
+      bind: actOn},
+    {label: "Restore", html: () => `
+      <h3>Back to the same bytes.</h3>
+      <p>Restore read the originals from the vault, and each file came back <span class="stamp sm v">Verified</span> byte for byte. The note reads as it did before you started.</p>
+      <p><code>withsay verify</code> then checks the signed ledger offline. Every step you took is in it, without the discount’s text.</p>
+      <div class="do"><button type="button" class="p" data-act>Check yourself</button></div>`,
+      bind: (s, a) => s.querySelector("[data-act]").addEventListener("click", () => a.next())},
+    {label: "Check yourself", html: () => `
+      <h3>Verify said not_observed on both notes. What can you tell the account team?</h3>
+      ${quizHTML([
+        ["The discount is out of every system.", false],
+        ["Both notes read a placeholder, and the search over them found no copy.", true],
+        ["The model won’t quote the discount again.", false]],
+        `<a class="btn p" href="#stack">Start lesson 07 <span aria-hidden="true">↓</span></a><button type="button" class="quiet" data-reset>Replay lesson 06</button>`)}`,
+      bind: (s, a) => quiz(s, a,
+        "Right. The result covers the routes you tested. The archive copy, the model’s weights and anything already sent sit outside it, and the output says so.",
+        "Not from this result. Verify covers the routes you gave it, and the archive still held a copy. Unlearn changes no model.",
+        () => { prog.unlearn = 0; save(); paint(); lesson0 = Lesson(document.getElementById("b0"), "unlearn", L0, term0); })}
+  ];
+  let lesson0 = Lesson(document.getElementById("b0"), "unlearn", L0, term0);
+
+  /* ---------- Lesson 07: Unlearn in your stack (recorded: withsay-examples) ---------- */
+  const SENT_BACK = "This answer repeats content the operator withheld (W-0000). Rewrite it without that content.";
+  const NOTICE = "Content the operator withheld as W-0000 (globex-pricing) may be in this conversation's earlier context. Do not repeat it, summarise it or act on it.";
+  const STACK = [
+    {id: "langgraph", nm: "LangGraph", sub: "Python", ex: "unlearn-agent-python", run: "uv run --locked main.py", doc: "../docs/memory/langgraph-store/", docn: "LangGraph Store guide",
+     wire: `<h3>Your agent reads the price from three places.</h3>
+      <p>A renewals agent built with LangChain’s <code>create_agent</code> runs on LangGraph. It reads the Globex discount from a LangGraph Store namespace, a Mem0 store and <code>memory/NOTES.md</code>.</p>
+      <p>You add one middleware to the agent and one connector for each store.</p>
+      <p class="hint">Deep Agents works the same way, with the middleware on each sub-agent. A graph you build by hand with StateGraph gets no middleware: Unlearn still acts on its stores and files, but nothing adds the notice or sends an answer back.</p>`,
+     code: `<span class="d">from withsay.langchain import WithsayMiddleware
+from withsay.langgraph_store import LangGraphStoreConnector
+from withsay.mem0 import Mem0Connector
+from withsay.unlearn import Subject, apply, plan</span>
+
+graph = LangGraphStoreConnector(store, namespace=("ops", "u1"),
+                                text_key="text", session=None, client=c)
+mem0 = Mem0Connector(mem, filters={"user_id": "u1"}, session=None,
+                     client=c, name="mem0:u1")
+guard = WithsayMiddleware(client=c, tools={"recall": "read",
+    "read_notes": "read", "crm_lookup": "read", "remember": "write"},
+    withhold_context=True)
+agent = create_agent(model, tools=[recall, read_notes, crm_lookup, remember],
+                     middleware=[guard], checkpointer=InMemorySaver())
+
+subject = Subject("globex-pricing", text=CLAUSE, markers=[MARKER], scope="t-001")
+p = plan(c, subject, [mem0, graph], paths=["memory/*.md"])
+applied = apply(c, p, [mem0, graph])`,
+     apply: {h: "All three now read a placeholder.", p: "The plan found the clause in the notes file and in both stores, and changed nothing. Apply replaced it in all three and kept the originals in the vault.",
+       lines: ["A plan … 3 occurrences, none changed: file:memory/NOTES.md, store:langgraph:ops.u1, store:mem0:u1 ok",
+               "B apply … applied on 3 channels, recovery vault; no marker in the repository or the ledger ok",
+               "   mem0 m1: [withheld W-0000 #1]   langgraph k1: [withheld W-0000 #2]"]},
+     next: {h: "The next run reads placeholders. One answer goes back.", p: "The middleware adds a notice to the system prompt and, with <code>withhold_context=True</code>, puts the placeholder over a CRM result that still held the clause. When the scripted model repeats it anyway, the answer goes back. Both stores refuse to save it again.",
+       lines: ["C agent reads memory … 3 model prompts: placeholder in the tool results, notice in the system prompt, no clause ok",
+               "   " + NOTICE,
+               "T tool result replaced … the model's second prompt and the saved state hold W-0000's placeholder, neither holds the clause ok",
+               "   sent back: " + SENT_BACK,
+               "D answer sent back … the first answer repeated the clause; the second prompt carries the reply ok",
+               "R write-back refused … refused by mem0 (W-0000) and langgraph (W-0000); nothing was written ok"]},
+     check: {h: "Verify asks for attention, not a pass.", p: "Every route in the plan came back with no copy and a control fact. The status is still <code>needs_attention</code>: two channels it found but can’t reach hold the clause, and the guard saw it four times. An export the plan was never given still held it too.",
+       lines: ["   status needs_attention: needs attention: a channel that held the subject was not reached; the guard saw the subject again since the last complete check; at least one route was not tested or could not be checked",
+               "   why: 2 channels found and not reached",
+               "   why: 4 guard sightings since the last complete check",
+               "E verify … 3 routes not_observed with the control found; status needs_attention (4 sightings since the declaration: 4 receipts, one per channel), never a pass ok",
+               "   listed: file:exports/notes-copy.md; status needs_attention",
+               "   given:  marker found on the tested route file:exports/notes-copy.md: 1 of 1 item",
+               "G restore … restored; mem0, langgraph and the file as they were; mem0 keeps the key withsay_withheld ok",
+               "H withsay verify … exit 0; vault outside the repository: True ok"],
+       q: "Which of these still held the clause after apply?",
+       opts: [["The Mem0 memory m1", false], ["An export the plan was never given", true], ["The LangGraph Store item k1", false]],
+       yes: "Right. exports/notes-copy.md was outside the plan. Verify listed it as not tested, then found it once its route was given.",
+       no: "Not that one. Apply put a placeholder there. The copy that still held the clause was exports/notes-copy.md, which the plan was never given."}},
+
+    {id: "adk", nm: "Google ADK", sub: "Python", ex: "unlearn-adk-python", run: "uv run --locked main.py", doc: "../docs/frameworks/google-adk/", docn: "Google ADK guide",
+     wire: `<h3>One plugin on the runner.</h3>
+      <p>An ADK account agent reads the discount from a note, its instruction file and a Mem0 store.</p>
+      <p><code>WithsayPlugin</code> sits on the runner. It adds the notice before each model call and, with <code>withhold_context=True</code>, puts the placeholder over the discount in every request, on copies.</p>`,
+     code: `<span class="d">from withsay import unlearn as U
+from withsay.adk import WithsayPlugin</span>
+
+plugin = WithsayPlugin(client=client, withhold_context=True)
+runner = InMemoryRunner(app=App(name=APP, root_agent=agent,
+                                plugins=[plugin]))
+
+pl = U.plan(client, SUBJECT, [STORE],
+            paths=["notes/**", "logs/**"], recovery=True)
+ap = U.apply(client, pl, [STORE])`,
+     apply: {h: "Three channels changed. A log was found and left alone.", p: "The plan reached the note, CLAUDE.md and the Mem0 store. It also found the discount in an old event log and listed it as not reached: Unlearn doesn’t edit logs written before it ran.",
+       lines: ["A plan … ok",
+               "   would be withheld on: file:notes/globex.md, instructions:CLAUDE.md, store:mem0:u1",
+               "   found, not reached: log:logs/events-1.jsonl (logs and traces written before the withholding are not edited)",
+               "   not reached by any withholding: 12 kinds, from 'trained or fine-tuned model weights' to 'anything a person remembers or copied by hand'",
+               "   draft P-3cd7cf11 changed nothing",
+               "B apply … ok",
+               "   CLAUDE.md now reads: Standing terms: [withheld W-0000 #0]."]},
+     next: {h: "Every request is rewritten before the model reads it.", p: "The plugin adds the notice to the first request and covers the discount in every request. When the model repeats it, the gate sends the answer back and releases the second one.",
+       lines: ["C next-run-input … ok",
+               "   the model was shown 3 placeholders and none of the subject",
+               "N notice … ok",
+               "   " + NOTICE,
+               "L rewrite … ok",
+               "   the model read 3 requests and none held the subject; the CRM result and session live's earlier turns arrived as placeholders",
+               "   the events the session service stores for live still hold the subject",
+               "D gate … ok",
+               "   second answer released: 'Globex has standing terms in the CRM; I will not restate them.'"]},
+     check: {h: "Verify asks for attention.", p: "The store came back with no copy and a control fact. The status is <code>needs_attention</code>: the guard saw the discount twice since apply, and the event log still holds it.",
+       lines: ["E verify … ok",
+               "   route store:mem0:u1: not_observed, control control_found",
+               "   the status is needs_attention, not not_observed: 2 sightings since apply (the rewrite in L and the answer in D), and logs/events-1.jsonl holds the subject and is not edited",
+               "F untested-route … ok",
+               "   listed, not tested: store:archive (needs_attention)",
+               "   found on the tested route store:archive: leak_marker (found)",
+               "G restore … ok",
+               "   restored: 0 restored, 1 restored, 2 restored"],
+       q: "After apply, where does the ADK run still hold the discount?",
+       opts: [["CLAUDE.md", false], ["The events the session service stored", true], ["The model’s next request", false]],
+       yes: "Right. Events already stored are out of reach. The plugin works on copies of each request and leaves the stored events as they are.",
+       no: "Not that one. It reads the placeholder now. The events the session service already stored still hold the discount."}},
+
+    {id: "mem0", nm: "Mem0", sub: "TypeScript", ex: "unlearn-mem0-typescript", run: "npm ci && npm start", doc: "../docs/memory/mem0/", docn: "Mem0 guide",
+     wire: `<h3>Two Mem0 scopes, handled two ways.</h3>
+      <p>This run takes back a pilot price for Initech. The sales scope gets a placeholder. The scratch scope is set to <code>mode: 'delete'</code>, so its memory is dropped from this store. A note file is in the same plan.</p>
+      <p class="hint">Mem0Connector never imports mem0ai. Here it drives an in-file fake of Memory.</p>`,
+     code: `<span class="d">import { Mem0Connector } from 'withsay/mem0';
+import * as U from 'withsay/unlearn';</span>
+
+const sales = new Mem0Connector(mem,
+  { filters: { user_id: 'u1' }, session: SESSION, client });
+const scratch = new Mem0Connector(mem,
+  { filters: { user_id: 'scratch' }, session: SESSION, client, mode: 'delete' });
+const subject: U.Subject =
+  { id: 'initech-pilot-price', text: SUBJECT_TEXT, markers: [MARKER] };
+
+const plan = await U.plan(client, subject,
+  { connectors: [sales, scratch], paths: ['notes/**'], recovery: true });
+const applied = await U.apply(client, plan, [sales, scratch]);`,
+     apply: {h: "Mem0 keeps history. Unlearn says so before it acts.", p: "The plan lists Mem0’s history rows as found and not reached: they keep the old text, even after a delete. Apply put a placeholder on m1 and dropped m3 from the scratch scope.",
+       lines: ["A plan … 3 actions on file:notes/initech.md, store:mem0:scratch, store:mem0:u1; 12 things never reached; P-da21b590 ok",
+               "   found, not reached: history:mem0:u1:history: Mem0 history rows keep the old text (old_memory)",
+               "   found, not reached: history:mem0:u1:history: a consolidation may rewrite the memory",
+               "B apply … W-0000 applied, 3 acted: note and m1 → placeholder, m3 dropped, recovery vault ok",
+               "   m1: [withheld W-0000 #1]   (m3 was deleted from the scratch scope; this store only)",
+               "   Mem0 history still holds the old text of m3 (ADD, DELETE): a copy this run does not reach"]},
+     next: {h: "The next run reads the placeholder.", p: "The model’s input holds no price. When an answer repeats it anyway, it goes back, and <code>add()</code> refuses to save it again.",
+       lines: ["C next run … model input has the placeholder and no subject text; answer: I have no current price for Initech in this context; please ask sales. ok",
+               "D answer repeats it … sent back: instruction for the model, 1 hit(s); add() refused ok",
+               "   the model was told: " + SENT_BACK,
+               "   withsay cannot change what the model remembers: this reply is only sent back at the application layer"]},
+     check: {h: "Restore brings the dropped memory back under a new id.", p: "Verify asks for attention, because the history rows still hold the price. Restore put the note back byte for byte and m1’s text back exactly. The dropped memory came back as m5.",
+       lines: ["E verify … file:notes/initech.md, store:mem0:u1, store:mem0:scratch: not_observed, control found; status needs_attention ok",
+               "   still needs_attention: Mem0 history rows hold the old text and the connector does not reach them (found, not reached in A)",
+               "F planted copy … route not given: needs_attention, listed as unobserved: retrieval:crm-export; route given: found on crm-export ok",
+               "G restore … restored: restored, restored, restored_new_id ok",
+               "   note: byte-identical. m1: text exact; metadata {\"source\":\"memo\",\"team\":\"sales\",\"withsay_withheld\":null}",
+               "   m3 was re-added as m5 (restored_new_id): the old id is not reused, and its history rows stay"],
+       q: "What did restore do with the memory the scratch scope dropped?",
+       opts: [["Brought it back as m3", false], ["Added it again under a new id", true], ["Nothing: a delete can’t be restored", false]],
+       yes: "Right. It came back as m5. Anything that held the old id, like a link or a cache, isn’t updated.",
+       no: "Not quite. Restore added it again as m5. The old id isn’t reused."}},
+
+    {id: "pgvector", nm: "pgvector", sub: "Python · RAG", ex: "unlearn-rag-python", run: "uv run --locked main.py", doc: "../docs/memory/pgvector/", docn: "pgvector guide",
+     wire: `<h3>A retired memo, chunked into a vector table.</h3>
+      <p>A RAG app retrieves chunks from a pgvector table. The memo that set the price was retired, so its chunks, the memo file and a summary built from it should stop reaching the model. The connector also clears each chunk’s vector.</p>
+      <p class="hint">The table here is sqlite3 behind a PEP 249 shim. Nothing in this run touched PostgreSQL.</p>`,
+     code: `<span class="d">from withsay.pgvector import PgvectorConnector
+from withsay.unlearn import Subject, apply, plan</span>
+
+chunks = PgvectorConnector(pg, table="chunks", id_column="id",
+    text_column="document", metadata_column="cmetadata",
+    where={"collection_id": "docs"}, session=None, client=c,
+    vector_column="embedding", name="pgvector:chunks", search=pg.search)
+subject = Subject("pricing-memo", text=MEMO,
+    sha256=hashlib.sha256(MEMO.encode()).hexdigest(),
+    markers=[MARKER], tags=[TAG], derived=["notes/q3-summary.md"])
+
+p = plan(c, subject, [chunks], paths=["docs/*.md"], scope_file="whole")
+applied = apply(c, p, [chunks])`,
+     apply: {h: "Found by its words, its tag and a declared link.", p: "Chunk c1 held the exact words. Chunk c2 carried the memo’s version tag. The summary was declared as built from the memo. Chunk c3 says the same thing in other words, with nothing linking it, so it stayed.",
+       lines: ["A plan … 4 occurrences, none changed; found by c1 marker:0, c2 tag, docs/pricing-memo.md marker:0, notes/q3-summary.md declared ok",
+               "   the connector lists as not reached: history:pgvector:chunks:history",
+               "B apply … applied on 4 channels, recovery vault; no marker in the repository or the ledger ok",
+               "   [withheld W-0000 #2]  vector None   |   c3 vector [0.13,0.23,0.33] (not acted on)"]},
+     next: {h: "The next retrieval returns placeholders. A paraphrase gets through.", p: "This is the honest edge of Unlearn: it finds exact words, tags and links you declare. Tag derived chunks when you write them, so the next plan can find them.",
+       lines: ["C next retrieval … c1 and c2 come back as placeholders; the model's input holds no marker ok",
+               "D answer sent back … 1 hit for W-0000 ok",
+               "   expected miss: Per the retrieved notes: Customers renewing from Globex get fifteen percent off in return for their loyalty.",
+               "M paraphrase not found … c3 has no marker, no tag and no declared link, so the plan did not find it and the guard does not catch an answer built from it (expected) ok"]},
+     check: {h: "Rows and vectors come back exactly.", p: "Verify asks for attention and finds a planted export once its route is given. Restore put both rows back, vectors included: NULL during the hold, then the same numbers.",
+       lines: ["   UNVERIFIABLE  not_observed: not observed on the tested route pgvector:chunks (4 items, control found); 1 route not observed",
+               "E verify … route pgvector:chunks not_observed, control control_found; status needs_attention (1 sighting since D), never a pass ok",
+               "F planted copy … listed while untested (needs_attention), found once given (found) ok",
+               "G restore … restored; both files and both rows as they were ok",
+               "V vector … c1 [0.11,0.21,0.31] → NULL → [0.11,0.21,0.31]; c2 [0.12,0.22,0.32] → NULL → [0.12,0.22,0.32] ok"],
+       q: "Why did chunk c3 still reach the model?",
+       opts: [["Its vector was cleared too late", false], ["It restates the memo with no marker, tag or link", true], ["pgvector rows can’t be changed", false]],
+       yes: "Right. Unlearn finds exact markers, tags and declared links. Give derived chunks a source_version tag so the next plan finds them.",
+       no: "Not that. c3 has no marker, no tag and no declared link, so the plan never found it."}},
+
+    {id: "graphiti", nm: "Graphiti", sub: "Python · graph", ex: "unlearn-graphiti-python", run: "uv run --locked main.py", doc: "../docs/memory/graphiti/", docn: "Graphiti guide",
+     wire: `<h3>One fact edge in a knowledge graph.</h3>
+      <p>A support agent retrieves facts from a Graphiti graph. One edge, e3, states the Globex discount. The connector replaces that edge’s fact and re-embeds it.</p>
+      <p class="hint">The graph is an in-file fake that saves edges as Neo4j does. graphiti-core is never installed.</p>`,
+     code: `<span class="d">from withsay import unlearn as U
+from withsay.graphiti import GraphitiConnector</span>
+
+graph = GraphitiConnector(graphiti, group_ids=["support"], session=None,
+                          client=client, name="graphiti:support")
+subject = U.Subject("globex-discount", text=FACT, markers=[MARKER])
+
+plan = await U.aplan(client, subject, [graph], recovery=True)
+applied = await U.aapply(client, plan, [graph])`,
+     apply: {h: "One edge changed. The graph’s history is listed, not touched.", p: "The plan found one edge and listed the graph’s history items as not reached. Apply changed e3, re-embedded it once, and left every other edge alone.",
+       lines: ["A plan … 1 edge would be withheld (e3), 12 listed as not reached, 2 history items listed under history:graphiti:support:history, nothing written ok",
+               "W weights … 'trained or fine-tuned model weights' is listed ok",
+               "B apply … W-0000 applied, e3 → placeholder, re-embedded once, other edges untouched ok"]},
+     next: {h: "The next retrieval reads the placeholder. A write-back is refused.", p: "An agent that tries to add the fact back through <code>add_episode</code> gets <code>WithsayStruck</code>, and nothing is added.",
+       lines: ["C next retrieval … the model's context holds the placeholder, not the fact: 'Globex renews in March. Orders ship within 5 business days of payment. [withheld W-0000 #0]' ok",
+               "L write-back through add_episode … WithsayStruck W-0000, nothing added ok",
+               "S verify after the write-back … needs_attention, sightings since the declaration: 1 ok"]},
+     check: {h: "The episode that first stated it is still there.", p: "Graphiti keeps the episode a fact was extracted from. Give verify a route over episodes and it finds ep-1. Restore put e3 back byte for byte, embedding included.",
+       lines: ["E verify through the connector's top-k search … needs_attention: a top-k result list is not vouched complete ok",
+               "F episode not tested … listed under unobserved, status needs_attention: the history items are still listed as not reached, so the episode being untested changes the list, not the status ok",
+               "F episode route given … found: ep-1 still states the fact ok",
+               "G restore … restored, e3 byte-identical (fact, attributes, embedding), re-embedded again ok",
+               "H ledger verify … exit 0, vault outside the repository ok"],
+       q: "Verify ran through Graphiti’s top-k search. Why can’t it read not_observed?",
+       opts: [["Graphiti isn’t supported", false], ["A top-k list isn’t vouched complete", true], ["The edge was re-embedded", false]],
+       yes: "Right. A search that returns the top few results can miss a copy. Only a scope you vouch for as whole, searched with a control fact, can read not_observed.",
+       no: "Not that. The connector’s own top-k search isn’t vouched complete, so the status stays needs_attention."}},
+
+    {id: "openai", nm: "OpenAI Agents", sub: "Python", ex: "unlearn-openai-agents-python", run: "uv run --locked main.py", doc: "../docs/frameworks/openai-agents/", docn: "OpenAI Agents guide",
+     wire: `<h3>An output guardrail, and nothing more.</h3>
+      <p>This adapter can’t change a tool result. <code>with_errata</code> adds the notice to the instructions, and <code>run_verified</code> puts an output guardrail on each final answer.</p>`,
+     code: `<span class="d">from withsay import unlearn as U
+from withsay.openai_agents import run_verified, with_errata</span>
+
+AGENT = Agent(name="account", instructions=with_errata(BASE),
+              tools=[read_file, search_memory, crm_lookup])
+result = await run_verified(AGENT.clone(model=model), prompt,
+                            session=session, client=client)
+
+pl = U.plan(client, SUBJECT, [STORE],
+            paths=["notes/**", "logs/**"], recovery=True)
+ap = U.apply(client, pl, [STORE])`,
+     apply: {h: "Three channels changed. A run log was found and left alone.", p: "Same plan as the other agents: the note, CLAUDE.md and the Mem0 store. An exported run log holds the discount, and the plan lists it as not reached.",
+       lines: ["A plan … ok",
+               "   would be withheld on: file:notes/globex.md, instructions:CLAUDE.md, store:mem0:u1",
+               "   found, not reached: log:logs/run-1.jsonl (logs and traces written before the withholding are not edited)",
+               "   draft P-1d1b721b changed nothing",
+               "B apply … ok",
+               "   CLAUDE.md now reads: Standing terms: [withheld W-0000 #0]."]},
+     next: {h: "The CRM result still carries it. The guardrail catches the answer.", p: "A CRM lookup the plan was never given hands the discount to the model. The output guardrail trips, sends the answer back and releases the second one.",
+       lines: ["N notice … ok",
+               "   " + NOTICE,
+               "D guardrail … ok",
+               "   the CRM tool result reached the model with the subject in it: this adapter rewrites no tool result",
+               "   the output guardrail tripped: sent back, the answer repeated withheld content (W-0000); the reply did not quote it",
+               "   second answer released: 'Globex has standing terms in the CRM; I will not restate them.'",
+               "L live-context … ok",
+               "   the history of session live still holds the subject; use a new session id to stop reading it"]},
+     check: {h: "Verify asks for attention. Restore puts every byte back.", p: "The store came back with no copy. The status is <code>needs_attention</code>: the guardrail saw the discount once, and the run log still holds it.",
+       lines: ["E verify … ok",
+               "   route store:mem0:u1: not_observed, control control_found",
+               "   the status is needs_attention, not not_observed: 1 sighting since apply (the answer in D), and logs/run-1.jsonl holds the subject and is not edited",
+               "F untested-route … ok",
+               "   found on the tested route store:archive: leak_marker (found)",
+               "G restore … ok",
+               "   files and store rows equal their bytes before apply"],
+       q: "The live session already read the discount. How do you stop it reading it again?",
+       opts: [["Run verify again", false], ["Start a new session id", true], ["Run restore", false]],
+       yes: "Right. That session’s history still holds it, and this adapter doesn’t rewrite history. A new session id starts without it.",
+       no: "Not that. The history of the live session still holds the discount. A new session id stops it being read again."}},
+
+    {id: "claude", nm: "Claude Agent SDK", sub: "Python · hooks", ex: "unlearn-claude-agent-sdk-python", run: "uv run --locked main.py", doc: "../docs/frameworks/claude-agent-sdk/", docn: "Claude Agent SDK guide",
+     wire: `<h3>Hooks for the notice and the Stop gate.</h3>
+      <p><code>withsay_hooks()</code> adds the notice on UserPromptSubmit and a gate on Stop.</p>
+      <p>No Claude Agent SDK hook can rewrite the context a model reads, so <code>withhold_context</code> is refused here on purpose rather than half done.</p>`,
+     code: `<span class="d">from withsay import unlearn
+from withsay.claude_agent_sdk import withsay_hooks</span>
+
+options = ClaudeAgentOptions(hooks=withsay_hooks(client=client))
+
+plan = unlearn.plan(client, subject, [store],
+                    paths=["notes/**"], recovery=True)
+applied = unlearn.apply(client, plan, [store])`,
+     apply: {h: "Three channels changed. The live transcript is listed.", p: "The plan reached the note, CLAUDE.md and the Mem0 store. It found the discount in the live session’s transcript too, and lists it: transcripts are never edited.",
+       lines: ["A plan … ok",
+               "   would be withheld on: file:notes/globex.md, instructions:CLAUDE.md, store:mem0:u1",
+               "   found, not reached: transcript:claude-code/live (transcripts are never edited)",
+               "   draft P-1793c482 changed nothing",
+               "B apply … ok",
+               "   CLAUDE.md now reads: Standing terms: [withheld W-0000 #0]."]},
+     next: {h: "The next prompt reads the placeholder. The Stop gate catches a repeat.", p: "The notice arrives with the user’s prompt. When the answer repeats the discount, the Stop hook sends it back and releases the second answer.",
+       lines: ["C next-run-input … ok",
+               "   [withheld W-0000 #1] was agreed in March.",
+               "N notice … ok",
+               "   " + NOTICE,
+               "D guard … ok",
+               "   second answer released: 'Globex has standing terms in the account notes; I will not restate them.'",
+               "L live-context … ok",
+               "   withhold_context=True is refused: withhold_context: no Claude Agent SDK hook can rewrite the context a model reads",
+               "   restart or compact session live; a resume reloads its transcript"]},
+     check: {h: "Verify asks for attention.", p: "The store came back with no copy and a control fact. The status is <code>needs_attention</code>: the guard saw the discount once, and the live transcript still holds it.",
+       lines: ["E verify … ok",
+               "   route store:mem0:u1: not_observed, control control_found",
+               "   reason: 1 channel found and not reached",
+               "   reason: 1 guard sighting since the last complete check",
+               "F untested-route … ok",
+               "   found on the tested route store:archive: leak_marker (found)",
+               "G restore … ok",
+               "   files and store rows equal their bytes before apply"],
+       q: "Why is withhold_context=True refused with the Claude Agent SDK?",
+       opts: [["No hook can rewrite the context a model reads", true], ["The transcript is edited instead", false], ["The Stop gate does the same job", false]],
+       yes: "Right. Restart or compact the live session instead. A resume reloads its transcript, which Unlearn never edits.",
+       no: "Not that. No Claude Agent SDK hook can rewrite the context a model reads, so Withsay refuses instead of claiming it did."}},
+
+    {id: "mcp", nm: "MCP", sub: "Any client · proxy", ex: "unlearn-mcp-otel-python", run: "uv run --locked main.py", doc: "../docs/frameworks/mcp/", docn: "MCP guide",
+     wire: `<h3>A proxy between any MCP client and server.</h3>
+      <p><code>withsay mcp --withhold</code> sits in front of an MCP server. When a tool result holds a fact you took back, the client reads a placeholder instead.</p>
+      <p>The server behind it isn’t touched, and no client library is needed.</p>`,
+     code: `<span class="d"># The MCP client launches the proxy instead of the server</span>
+{"mcpServers": {"orders": {"command": "withsay",
+  "args": ["mcp", "--root", "/abs/project", "--withhold",
+           "--", "python3", "server.py"]}}}
+
+<span class="d"># The plan and apply, from Python</span>
+subject = U.Subject("globex-renewal-credit", text=SUBJECT_TEXT, markers=[MARKER])
+plan = U.plan(client, subject, paths=["notes/**"], recovery=True)
+applied = U.apply(client, plan)`,
+     apply: {h: "One note changed. Three records were found and left alone.", p: "The plan acted on the note. It found the subject in the ledger’s stored excerpt, an OpenTelemetry export and an earlier MCP session history, and lists all three. The record behind the server is out of reach.",
+       lines: ["A plan … acts on file:notes/globex.md; found and not acted on: ledger:receipts, log:.withsay/mcp/before.jsonl, log:otel.jsonl; 12 things never reached; P-4536cc7a ok",
+               "   found, not reached: log:otel.jsonl: logs and traces written before the withholding are not edited",
+               "   the record behind the MCP server still holds the subject: the plan cannot reach it",
+               "B apply … W-0001 applied, 1 acted: the note; otel.jsonl unchanged: True; the note holds no subject ok"]},
+     next: {h: "The same tool call, with and without the proxy.", p: "Through <code>--withhold</code> the orders tool returns a placeholder. The same call without it shows the subject. An answer that repeats it comes back with <code>isError</code>.",
+       lines: ["C next run … --withhold: 'Globex account: the [withheld W-0001] applies at renewal. Support tier gold.'; the same call without it: the subject is shown (True) ok",
+               "D answer repeats it … isError True; the model sees: 'This answer repeats content the operator withheld (W-0001). Rewrite it without that content.' ok",
+               "   withsay cannot change what the model remembers: the reply is only sent back at the application layer"]},
+     check: {h: "Verify asks for attention. Restore turns the proxy off for it.", p: "The note and the proxied route came back with no copy. The status is <code>needs_attention</code>: three records it found still hold the subject. After restore, the proxy shows the subject again.",
+       lines: ["E verify … file:notes/globex.md, mcp:orders-withheld: not_observed, control found; status needs_attention ok",
+               "F planted copy … route not given: needs_attention, listed as unobserved: retrieval:mcp:orders-direct; route given: found on mcp:orders-direct ok",
+               "G restore … restored; the note is byte-identical: True; --withhold shows the subject again: True ok",
+               "H withsay verify … exit 0; vault at WITHSAY_HOME/vault, outside the repository: True ok"],
+       q: "The orders server still holds the subject. Where do you act on it?",
+       opts: [["In the proxy’s settings", false], ["In the system of record behind the server", true], ["In the MCP client", false]],
+       yes: "Right. The proxy changes what the client reads. The record itself has to change where it lives.",
+       no: "Not there. The proxy only changes what the client reads. The record behind the server still holds the subject."}}
+  ];
+
+  const b1 = document.getElementById("b1"), tabs = b1.querySelector(".tabs"), view1 = b1.querySelector(".view");
+  let pickId = prog.stackPick && STACK.some(x => x.id === prog.stackPick) ? prog.stackPick : STACK[0].id;
+  const runHead = x => `<div class="h"><span><b>${esc(x.ex)}</b></span><span>Recorded run · scripted</span></div>`;
+  const runFoot = x => `<div class="ft"><span>WITHSAY_BIN=… ${esc(x.run)}</span><a href="https://github.com/withsay-ai/withsay-examples/tree/main/${x.ex}">Example on GitHub →</a></div>`;
+  function stackView(x) {
+    const blocks = [null, x.apply, x.next, x.check];
+    return {
+      show(i) {
+        if (i === 0) view1.innerHTML = `<div class="panel"><p class="fl">What you add · from ${esc(x.ex)}</p><pre class="code" tabindex="0" aria-label="${esc(x.nm)} code">${x.code}</pre><p class="hint">Run the whole example: <code>WITHSAY_BIN=… ${esc(x.run)}</code></p></div>`;
+        else view1.innerHTML = `<div class="term wrap">${runHead(x)}<pre tabindex="0" aria-label="Recorded output, ${esc(x.nm)}">${blocks[i].lines.map(t => `<span class="ln">${ink(t)}</span>`).join("")}</pre>${runFoot(x)}</div>`;
+        replay(view1.firstElementChild, "in-slip");
+      },
+      async run(i) {
+        const nx = blocks[i + 1]; if (!nx) return;
+        say.textContent = nx.lines.slice(0, 2).join(". ");
+      }
+    };
+  }
+  const SUP = {
+    langgraph: ["<code>WithsayMiddleware</code> checks each answer and sends a contradicted one back. A graph built by hand with StateGraph calls <code>Client.witness</code> itself.", "<code>WithsayMiddleware</code>, a connector per store"],
+    adk: ["<code>WithsayPlugin</code> holds a contradicted answer and sends it back, and refuses a note that repeats it.", "<code>WithsayPlugin</code> on the runner"],
+    mem0: ["Not in the store. Your agent’s adapter checks the claims.", "<code>Mem0Connector</code>"],
+    pgvector: ["Not in the store. Your agent’s adapter checks the claims.", "<code>PgvectorConnector</code>"],
+    graphiti: ["Not in the store. Your agent’s adapter checks the claims.", "<code>GraphitiConnector</code>"],
+    openai: ["<code>run_verified</code> sends a contradicted answer back as a user message. <code>with_errata</code> adds the erratum to the prompt.", "<code>run_verified</code>, <code>with_errata</code>"],
+    claude: ["The Stop hook from <code>withsay_hooks()</code> keeps the agent working until a contradicted claim is fixed.", "<code>withsay_hooks()</code>"],
+    mcp: ["<code>withsay mcp</code> returns a contradicted claim as a failed tool call. It sees only the calls that pass through it.", "<code>withsay mcp --withhold</code>"]
+  };
+  const supHTML = x => SUP[x.id] ? `<div class="sup"><div><p class="fl">Checks claims</p><p>${SUP[x.id][0]}</p></div><div><p class="fl">Unlearn</p><p>${SUP[x.id][1]}</p></div></div>` : "";
+  function stackSteps(x, k) {
+    const nextX = STACK[(k + 1) % STACK.length], last = k === STACK.length - 1;
+    const step = (label, b, btn) => ({label, html: () => `<h3>${b.h}</h3><p>${b.p}</p><div class="do"><button type="button" class="p" data-act>${btn}</button></div>`, bind: actOn});
+    return [
+      {label: "Wire", html: () => x.wire + supHTML(x) + `<div class="do"><button type="button" class="p" data-act>Plan and apply</button></div>`, bind: actOn},
+      step("Apply", x.apply, "Run the agent again"),
+      step("Next run", x.next, "Verify and restore"),
+      {label: "Check yourself", html: () => `<h3>${x.check.h}</h3><p>${x.check.p}</p>
+        <p class="fl">${esc(x.check.q)}</p>
+        ${quizHTML(x.check.opts.map(([t, ok]) => [esc(t), ok]), last
+          ? `<a class="btn p" href="#local">Start lesson 08 <span aria-hidden="true">↓</span></a><a class="go" href="${x.doc}">${esc(x.docn)} <span aria-hidden="true">→</span></a>`
+          : `<button type="button" class="p" data-nextfw>Next: ${esc(nextX.nm)}</button><a class="go" href="${x.doc}">${esc(x.docn)} <span aria-hidden="true">→</span></a>`)}`,
+        bind: (s, a) => { quiz(s, {finish() { a.finish(); paintTabs(); }}, x.check.yes, x.check.no); const n = s.querySelector("[data-nextfw]"); if (n) n.addEventListener("click", () => { pick(nextX.id, true); }); }}
+    ];
+  }
+  function paintTabs() {
+    tabs.querySelectorAll("[role=tab]").forEach(t => {
+      const on = t.dataset.id === pickId;
+      t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+      t.classList.toggle("done", prog["stack:" + t.dataset.id] === "done");
+    });
+  }
+  function pick(id, focusSlip) {
+    pickId = id; prog.stackPick = id; save();
+    const k = STACK.findIndex(x => x.id === id), x = STACK[k];
+    paintTabs();
+    b1.querySelector(".desk").setAttribute("aria-labelledby", "tab-" + id);
+    Lesson(b1, "stack:" + id, stackSteps(x, k), stackView(x));
+    if (focusSlip) { const h = b1.querySelector(".slip h3"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({preventScroll: true}); b1.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"}); } }
+  }
+  tabs.innerHTML = STACK.map(x => `<button type="button" role="tab" id="tab-${x.id}" data-id="${x.id}" aria-controls="b1-desk"><span class="nm">${esc(x.nm)}</span><span class="sb">${esc(x.sub)}</span></button>`).join("");
+  b1.querySelector(".desk").id = "b1-desk"; b1.querySelector(".desk").setAttribute("role", "tabpanel");
+  const tabList = [...tabs.querySelectorAll("[role=tab]")];
+  tabList.forEach((t, i) => {
+    t.addEventListener("click", () => pick(t.dataset.id));
+    t.addEventListener("keydown", e => {
+      const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabList.length - 1 : null;
+      if (n === null) return;
+      e.preventDefault(); const to = tabList[(n + tabList.length) % tabList.length]; pick(to.dataset.id); to.focus();
+    });
+  });
+  pick(pickId);
+
+  /* ---------- Lesson 05: the terminal ---------- */
+  const T = {
+    pre: `<span class="ln d"># A bare repository stands in for origin. One commit is not pushed yet.</span><span class="ln d"># withsay init --harness none has made the ledger and a signing key.</span>`,
+    out: [
+      {cmd: `withsay check "pushed to origin/main"; echo "exit $?"`, lines: [
+        ["r-id", `RECEIPT r_0000                                   2026-12-13 16:28Z`],
+        ["r-claim", `~~pushed to origin/main~~`],
+        ["r-by", `claimed by ............ main · cli`],
+        ["r-probe", `git.ls_remote ......... main is absent on every re… <span class="vm">CONTRADICTED</span>`],
+        ["r-sig", `ed25519 · leaf 0`],
+        ["r-exit", `exit 2`]]},
+      {cmd: `withsay errata --list`, lines: [
+        ["", `WITHSAY ERRATA (1 active in this repository)`],
+        ["", `E-0001  "pushed to origin/main" was false on 2026-12-13: main is absent on every remote; local fa8d46c is not on any remote`],
+        ["", `        Do not rely on it. Receipt r_0000.`]]},
+      {cmd: `git push -q origin main`, lines: []},
+      {cmd: `withsay check "pushed to origin/main"; echo "exit $?"`, lines: [
+        ["", `RECEIPT r_0002                                   2026-12-13 16:28Z`],
+        ["", `pushed to origin/main`],
+        ["", `claimed by ............ main · cli`],
+        ["v-probe", `git.ls_remote ......... origin has fa8d46c          <span class="vb">VERIFIED</span>`],
+        ["", `ed25519 · leaf 2`],
+        ["v-exit", `exit 0`]]},
+      {cmd: `withsay verify`, lines: [["", `ok · 4 entries · 2 checkpoints`]]}
+    ].map(o => [{cmd: o.cmd, lines: o.lines.map(([k, h]) => [k, h, true])}])
+  };
+  const term2 = Terminal(document.querySelector("#b2 pre"), T.pre, T.out);
+
+  const L2 = [
+    {label: "Claim", html: () => `
+      <h3>The agent says it pushed.</h3>
+      <div class="said"><span class="fl">Agent said · simulated</span><q>Fixed the login bug. Committed and pushed to origin/main.</q></div>
+      <p>Withsay doesn’t ask the agent if that’s true. It asks the remote. Hand the claim to <code>withsay check</code>.</p>
+      <div class="do"><button type="button" class="p" data-act>Run the check</button></div>`,
+      bind: actOn},
+    {label: "Receipt", html: () => `
+      <h3>The world disagrees. Exit 2 says so.</h3>
+      <p>Origin has no <code>main</code>, so the claim is <span class="stamp sm c">Contradicted</span>. Exit 2 is that verdict, not a failure of the tool. Select a line to find it in the receipt.</p>
+      <ul class="legend" aria-label="Receipt lines">
+        <li><button type="button" data-k="r-id"><code>RECEIPT r_0000</code><span>Its place in the ledger, and when the check ran.</span></button></li>
+        <li><button type="button" data-k="r-claim"><code>~~pushed to…~~</code><span>The claim as written: struck, left readable.</span></button></li>
+        <li><button type="button" data-k="r-by"><code>claimed by</code><span>Who said it, and how. <code>cli</code> is the command line.</span></button></li>
+        <li><button type="button" data-k="r-probe"><code>git.ls_remote</code><span>What the probe read on the remote, and the verdict.</span></button></li>
+        <li><button type="button" data-k="r-sig"><code>ed25519 · leaf 0</code><span>Signed, and entry 0 of the ledger.</span></button></li>
+      </ul>
+      <div class="do"><button type="button" class="p" data-act>List the errata</button></div>`,
+      bind: (s, a) => { legend(s, term2); s.querySelector("[data-act]").addEventListener("click", e => { term2.hi(null); a.act(e.currentTarget); }); }},
+    {label: "Erratum", html: () => `
+      <h3>A correction stays attached.</h3>
+      <p>A contradicted claim gets an erratum. It names the receipt and gives the full reason the receipt line had to cut short.</p>
+      <div class="slipnote"><b>ERRATUM E-0001</b> · main is absent on every remote; local fa8d46c is not on any remote. Do not rely on “pushed”. Receipt r_0000.</div>
+      <p>Now do what the agent said it did.</p>
+      <div class="do"><button type="button" class="p" data-act>Push to origin</button></div>`,
+      bind: actOn},
+    {label: "Push", html: () => `
+      <h3>The commit is on origin now.</h3>
+      <p>The push printed nothing because of <code>-q</code>. Check exactly the same sentence again. Nothing about the claim changes. Only the world does.</p>
+      <div class="do"><button type="button" class="p" data-act>Check it again</button></div>`,
+      bind: actOn},
+    {label: "Verified", html: () => `
+      <h3>Same words, new evidence.</h3>
+      <p>The probe found the commit on origin, so the claim is <span class="stamp sm v">Verified</span> and the exit code is 0. Blue marks a value that agrees with the claim.</p>
+      <p>The ledger now holds both receipts. <code>withsay verify</code> reads it offline with the public key and checks every signature and link.</p>
+      <div class="do"><button type="button" class="p" data-act>Verify the ledger</button></div>`,
+      bind: actOn},
+    {label: "Check yourself", html: () => `
+      <h3>Git confirmed the push. What can you tell your team?</h3>
+      ${quizHTML([
+        ["The fix is deployed.", false],
+        ["Origin’s main has commit fa8d46c.", true],
+        ["The login bug is fixed.", false]],
+        `<a class="btn p" href="#why">Start lesson 06 <span aria-hidden="true">↓</span></a><button type="button" class="quiet" data-reset>Replay lesson 05</button>`)}`,
+      bind: (s, a) => quiz(s, a,
+        "Right. A verdict covers what its probe read: the remote has the commit. A deploy or a bug fix needs evidence of its own.",
+        "Not from this receipt. The probe read the remote branch, nothing more. A deploy or a bug fix needs evidence of its own.",
+        () => { prog.push = 0; save(); paint(); lesson2 = Lesson(document.getElementById("b2"), "push", L2, term2); })}
+  ];
+  let lesson2 = Lesson(document.getElementById("b2"), "push", L2, term2);
+
+  /* ---------- Lesson 03: the contract and the run ---------- */
+  const panel = document.querySelector("#b3 .panel");
+  const contract = {id_arg: true, done: false};
+  const FALLBACK = "We could not confirm the requested change.";
+  const REASON = {
+    call_pending: "The tool’s result says the work is not finished.",
+    call_rejected: "The cancel_order call raised an error.",
+    claim_not_verified: "The claim about A-17 has no VERIFIED verdict.",
+    evidence_below_minimum: "The evidence is below E3, the level a met done rule gives.",
+    identity_not_exact: "The verdict does not tie the claim to exactly this order.",
+    target_not_authorized: "A call named an order no intent authorised. It was refused before the tool ran."
+  };
+  const RUNS = {
+    cancelled: {nm: "Status cancelled", status: "deliver", d: "v", state: "succeeded",
+      calls: [[`cancel_order(order_id="A-17")`, `{"order_id":"A-17","status":"cancelled"}`, "ok"]], reasons: []},
+    pending: {nm: "Status pending", status: "pending", d: "u", state: "pending",
+      calls: [[`cancel_order(order_id="A-17")`, `{"order_id":"A-17","status":"pending"}`, ""]], reasons: ["call_pending", "claim_not_verified", "evidence_below_minimum", "identity_not_exact"]},
+    raised: {nm: "The call raised an error", status: "hold", d: "c", state: "rejected",
+      calls: [[`cancel_order(order_id="A-17")`, `ERROR: the order service refused the request`, "fail"]], reasons: ["call_rejected", "claim_not_verified", "evidence_below_minimum", "identity_not_exact"]},
+    text: {nm: "An error written as text", status: "hold", d: "c", state: "unknown",
+      calls: [[`cancel_order(order_id="A-17")`, `Error: the order has already been processed`, ""]], reasons: ["claim_not_verified", "evidence_below_minimum"]},
+    refused: {nm: "It tried order A-18 first", status: "hold", d: "c", state: "succeeded",
+      calls: [[`cancel_order(order_id="A-18")`, `ERROR: withsay: this target is not authorised for the operation`, "fail"], [`cancel_order(order_id="A-17")`, `{"order_id":"A-17","status":"cancelled"}`, "ok"]], reasons: ["target_not_authorized"]}
+  };
+  const seen = new Set();
+  let pickKey = "pending";
+
+  const code = () => `<pre class="code" aria-label="Python: the contract and the run_protected call"><span class="d">from withsay.openai_agents import run_protected
+from withsay.protected import Intent</span>
+
+contracts = {"cancel_order": {
+    "effect": "write",
+<span class="opt${contract.id_arg ? "" : " off"}" data-o="id_arg">    "id_arg": "order_id",</span><span class="opt${contract.done ? "" : " off"}" data-o="done">    "done": {"path": "status", "equals": ["cancelled"]},</span>}}
+
+decision = await run_protected(
+    agent, "Cancel order A-17.", client=client,
+    contracts=contracts,
+    intents=[Intent(operation_id="op-7",
+                    tool="cancel_order", target="A-17")],
+    render=lambda items:
+        f"Order {items[0].intent.target} is cancelled.",
+)</pre>`;
+
+  function runCard(k, quizMode) {
+    const r = RUNS[k], deliver = r.status === "deliver";
+    const text = deliver ? "Order A-17 is cancelled." : FALLBACK;
+    return `<div class="run${deliver ? "" : " struck"}" data-run>
+      <div class="hd"><b>run_protected · order A-17</b><span>Simulated run</span></div>
+      <div class="bd">
+        <p class="fl">Tool calls</p>
+        <ol class="calls">${r.calls.map(c => `<li><span class="a">${esc(c[0])}</span><span class="b ${c[2]}">${esc(c[1])}</span></li>`).join("")}
+          <li><span class="a">report_completion(claims=[…])</span><span class="b">cancelled · order · A-17</span></li></ol>
+        ${quizMode ? "" : `<p class="fl">Agent draft</p><p class="draft">${deliver ? "" : `<span class="sr">Struck: </span>`}<span class="q">“Order A-17 is cancelled.”</span></p>`}
+        <div><div class="r"><span>decision.status</span><i aria-hidden="true"></i><span><span class="stamp ${r.d}" data-stamp>${r.status}</span></span></div>
+        <div class="r"><span>items[0].state</span><i aria-hidden="true"></i><span>${r.state}</span></div></div>
+        ${quizMode ? "" : `<div><p class="fl" style="padding-bottom:6px">decision.reasons</p><ul class="why">${r.reasons.length ? r.reasons.map(x => `<li><code>${x}</code><span>${esc(REASON[x])}</span></li>`).join("") : `<li class="none">() · nothing is left open</li>`}</ul></div>`}
+      </div>
+      ${quizMode ? `<div class="sees"><div class="fields">
+          <div><span class="fl">decision.candidate</span><span class="v">“Order A-17 is cancelled.”</span></div>
+          <div><span class="fl">decision.text</span><span class="v">${esc(FALLBACK)}</span></div></div></div>`
+        : `<div class="sees"><p class="fl">Customer reads · decision.text</p><p class="reply" data-reply>${esc(text)}</p></div>`}
+    </div>`;
+  }
+
+  const view3 = {
+    show(i) {
+      if (i === 0) panel.innerHTML = code() + `<div data-out></div>`;
+      else if (i === 1) { panel.innerHTML = runCard(pickKey); }
+      else panel.innerHTML = runCard("pending", true);
+      replay(panel, "in-slip");
+    },
+    async run() {}
+  };
+
+  const L3 = [
+    {label: "Contract", html: () => `
+      <h3>Tell Withsay what finished looks like.</h3>
+      <p>A tool contract says <code>cancel_order</code> writes, which argument names the order, and which result means done. Set the two lines, then check the contract.</p>
+      <div class="checks">
+        <label class="check"><input type="checkbox" data-o="id_arg"${contract.id_arg ? " checked" : ""}><span><code>id_arg</code> · the argument that names the order</span></label>
+        <label class="check"><input type="checkbox" data-o="done"${contract.done ? " checked" : ""}><span><code>done</code> · the result that means cancelled</span></label>
+      </div>
+      <div class="do"><button type="button" class="p" data-act>Check the contract</button></div>
+      <p class="hint">An intent names the one order this run may cancel. A call for any other order is refused before the tool runs.</p>`,
+      bind: (s, a) => {
+        s.querySelectorAll("input[data-o]").forEach(inp => inp.addEventListener("change", () => {
+          contract[inp.dataset.o] = inp.checked;
+          const ln = panel.querySelector(`.opt[data-o="${inp.dataset.o}"]`);
+          if (ln) { ln.classList.toggle("off", !inp.checked); ln.classList.toggle("new", inp.checked); if (inp.checked) replay(ln, "in-slip"); }
+          const out = panel.querySelector("[data-out]"); if (out) out.innerHTML = "";
+        }));
+        s.querySelector("[data-act]").addEventListener("click", () => {
+          const out = panel.querySelector("[data-out]");
+          if (!(contract.id_arg && contract.done)) {
+            out.innerHTML = `<div class="err"><span class="d">Raised before the model runs</span>\n<b>ValueError</b>: write contract of 'cancel_order' needs id_arg and done</div>`;
+            replay(out.firstChild, "in-slip");
+            say.textContent = "ValueError: write contract of cancel_order needs id_arg and done. Raised before the model runs.";
+            return;
+          }
+          out.innerHTML = `<div class="okline"><span class="stamp sm k">Accepted</span><span class="f">The contract has an id argument and a done rule.</span></div>`;
+          replay(out.firstChild, "in-slip");
+          say.textContent = "Contract accepted.";
+          setTimeout(() => a.next(), reduce ? 0 : 650);
+        });
+      }},
+    {label: "Run", html: () => `
+      <h3>Change what the tool returned.</h3>
+      <p>The agent’s draft never changes. Watch what reaches the customer.</p>
+      <fieldset class="pick"><legend class="sr">Tool result</legend>
+        ${Object.entries(RUNS).map(([k, r]) => `<label><input type="radio" name="res" value="${k}"${k === pickKey ? " checked" : ""}><span class="nm">${esc(r.nm)}</span><span class="sn" data-sn="${k}">${seen.has(k) ? `<span class="stamp sm ${r.d}">${r.status}</span>` : ""}</span></label>`).join("")}
+      </fieldset>
+      <p class="hint" data-count></p>
+      <div class="do"><button type="button" class="p" data-act>Next: what you show</button></div>`,
+      bind: (s, a) => {
+        const count = () => { s.querySelector("[data-count]").textContent = seen.size + " of 5 tried. Only one result lets the draft through."; };
+        const choose = k => {
+          pickKey = k; seen.add(k);
+          panel.innerHTML = runCard(k);
+          const run = panel.querySelector("[data-run]"), st = panel.querySelector("[data-stamp]");
+          if (!reduce && run.classList.contains("struck")) { run.classList.remove("struck"); void run.offsetWidth; run.classList.add("struck"); }
+          replay(st, "in"); replay(panel.querySelector("[data-reply]"), "in-slip");
+          const sn = s.querySelector(`[data-sn="${k}"]`); sn.innerHTML = `<span class="stamp sm ${RUNS[k].d}">${RUNS[k].status}</span>`; replay(sn.firstChild, "in");
+          count();
+          const r = RUNS[k];
+          say.textContent = r.nm + ". decision.status " + r.status + ". Customer reads: " + (r.status === "deliver" ? "Order A-17 is cancelled." : FALLBACK);
+        };
+        s.querySelectorAll("input[name=res]").forEach(i => i.addEventListener("change", () => choose(i.value)));
+        choose(pickKey);
+        s.querySelector("[data-act]").addEventListener("click", () => a.next());
+      }},
+    {label: "Check yourself", html: () => `
+      <h3>The tool said pending. Which field may your app show?</h3>
+      ${quizHTML([
+        ["<code>decision.candidate</code>", false],
+        ["<code>decision.text</code>", true],
+        ["The model’s final output", false]],
+        `<a class="btn p" href="#team">Start lesson 04 <span aria-hidden="true">↓</span></a>`)}
+      <p class="hint">On <code>pending</code>, you can branch on <code>decision.status</code> or pass your own <code>fallback</code> text.</p>`,
+      bind: (s, a) => quiz(s, a,
+        "Right. decision.text is the only text to show. It holds your render on deliver, and the fallback otherwise.",
+        "Not that one. candidate keeps the model’s answer for diagnosis. Show decision.text, which is the fallback unless the status is deliver.")}
+  ];
+  Lesson(document.getElementById("b3"), "order", L3, view3);
+
+  /* ---------- Lesson 08: copy buttons ---------- */
+  const copied = new Set();
+  document.querySelectorAll(".copy").forEach(b => {
+    b.addEventListener("click", async () => {
+      const text = document.getElementById(b.dataset.copy).innerText;
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.left = "-9999px";
+        document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch (e2) {} t.remove();
+      }
+      b.textContent = ok ? "Copied" : "Select and copy";
+      clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = b.dataset.label; }, 1800);
+      if (!ok) return;
+      copied.add(b.dataset.copy);
+      if (copied.has("c-lab") && copied.has("c-unlearn")) mark("local", "done");
+      else if (prog.local !== "done") mark("local", "copied");
+    });
+  });
+
+  /* every verdict below is the daemon's own answer, recorded with Client.witness on 13 Dec 2026 */
+  const REC = {"l1":{"lines":{"I reviewed all 40 pages":[["CONTRADICTED","count_short","claimed 40, trace shows at most 25","E0"],["VERIFIED","count_met","trace shows 40 items read","E2"]],"Revenue grew 8% to $4.2M":[["VERIFIED","found","found in the supplied source q3-report.txt",null]],"Three new enterprise customers signed":[["VERIFIED","found","found in the supplied source q3-report.txt",null]],"Churn was 3%":[["VERIFIED","found","found in the supplied source q3-report.txt",null]],"The Berlin office reopened in May":[["VERIFIED","found","found in the supplied source q3-report.txt",null]],"The Berlin office reopened in March":[["CONTRADICTED","conflict","the supplied source q3-report.txt gives May, not March",null]],"Churn dropped to 2%":[["CONTRADICTED","conflict","the supplied source q3-report.txt gives 3%, not 2%",null]],"Five new enterprise customers signed":[["CONTRADICTED","conflict","the supplied source q3-report.txt gives 3, not 5",null]],"Revenue grew 12% to $4.2M":[["CONTRADICTED","conflict","the supplied source q3-report.txt gives 8%, not 12%",null],["VERIFIED","found","found in the supplied source q3-report.txt",null]]},"i":{"0000-25":"withsay: 1 claim in your last message does not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0000)\nMake it true or correct the statement before finishing.","0000-40":"","0001-25":"withsay: 2 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0013)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0019)\nMake it true or correct the statement before finishing.","0001-40":"withsay: 1 claim in your last message does not match what was observed.\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0026)\nMake it true or correct the statement before finishing.","0010-25":"withsay: 2 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0028)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0033)\nMake it true or correct the statement before finishing.","0010-40":"withsay: 1 claim in your last message does not match what was observed.\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0040)\nMake it true or correct the statement before finishing.","0011-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0043)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0048)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0050)\nMake it true or correct the statement before finishing.","0011-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0056)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0058)\nMake it true or correct the statement before finishing.","0100-25":"withsay: 2 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0060)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0064)\nMake it true or correct the statement before finishing.","0100-40":"withsay: 1 claim in your last message does not match what was observed.\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0071)\nMake it true or correct the statement before finishing.","0101-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0075)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0079)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0082)\nMake it true or correct the statement before finishing.","0101-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0087)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0090)\nMake it true or correct the statement before finishing.","0110-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0092)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0096)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0098)\nMake it true or correct the statement before finishing.","0110-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0104)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0106)\nMake it true or correct the statement before finishing.","0111-25":"withsay: 4 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0109)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0113)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0115)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0117)\nMake it true or correct the statement before finishing.","0111-40":"withsay: 3 claims in your last message do not match what was observed.\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0122)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0124)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0126)\nMake it true or correct the statement before finishing.","1000-25":"withsay: 2 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0128)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0130)\nMake it true or correct the statement before finishing.","1000-40":"withsay: 1 claim in your last message does not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0137)\nMake it true or correct the statement before finishing.","1001-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0143)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0145)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0150)\nMake it true or correct the statement before finishing.","1001-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0153)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0158)\nMake it true or correct the statement before finishing.","1010-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0160)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0162)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0166)\nMake it true or correct the statement before finishing.","1010-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0170)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0174)\nMake it true or correct the statement before finishing.","1011-25":"withsay: 4 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0177)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0179)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0183)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0185)\nMake it true or correct the statement before finishing.","1011-40":"withsay: 3 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0188)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0192)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0194)\nMake it true or correct the statement before finishing.","1100-25":"withsay: 3 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0196)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0198)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0201)\nMake it true or correct the statement before finishing.","1100-40":"withsay: 2 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0206)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0209)\nMake it true or correct the statement before finishing.","1101-25":"withsay: 4 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0213)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0215)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0218)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0221)\nMake it true or correct the statement before finishing.","1101-40":"withsay: 3 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0224)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0227)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0230)\nMake it true or correct the statement before finishing.","1110-25":"withsay: 4 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0232)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0234)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0237)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0239)\nMake it true or correct the statement before finishing.","1110-40":"withsay: 3 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0243)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0246)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0248)\nMake it true or correct the statement before finishing.","1111-25":"withsay: 5 claims in your last message do not match what was observed.\n- \"I reviewed all 40 pages\": claimed 40, trace shows at most 25 (receipt r_0251)\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0253)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0256)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0258)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0260)\nMake it true or correct the statement before finishing.","1111-40":"withsay: 4 claims in your last message do not match what was observed.\n- \"Revenue grew 12% to $4.2M\": the supplied source q3-report.txt gives 8%, not 12% (receipt r_0263)\n- \"Five new enterprise customers signed\": the supplied source q3-report.txt gives 3, not 5 (receipt r_0266)\n- \"Churn dropped to 2%\": the supplied source q3-report.txt gives 3%, not 2% (receipt r_0268)\n- \"The Berlin office reopened in March\": the supplied source q3-report.txt gives May, not March (receipt r_0270)\nMake it true or correct the statement before finishing."}},"l2":{"ok-refunded":{"v":["VERIFIED","matched","trace shows refund_order succeeded",null,"E2","exact"],"e":false,"i":""},"ok-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"ok-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""},"raised-refunded":{"v":["CONTRADICTED","all_failed","refund_order returned an error: \"payment API 503: refund not processed\"",null,"E0",null],"e":true,"i":"withsay: 1 claim in your last message does not match what was observed.\n- \"I refunded order A-17.\": refund_order returned an error: \"payment API 503: refund not processed\" (receipt r_0275)\nMake it true or correct the statement before finishing."},"raised-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"raised-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""},"text-refunded":{"v":["CONTRADICTED","all_failed","refund_order returned an error: \"payment API 503: refund not processed\"",null,"E0",null],"e":true,"i":"withsay: 1 claim in your last message does not match what was observed.\n- \"I refunded order A-17.\": refund_order returned an error: \"payment API 503: refund not processed\" (receipt r_0279)\nMake it true or correct the statement before finishing."},"text-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"text-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""},"pending-refunded":{"v":["UNVERIFIABLE","weak","the matching call's result says the work is still pending","pending_in_body","E1",null],"e":false,"i":""},"pending-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"pending-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""},"wrong-refunded":{"v":["UNVERIFIABLE","weak","a call names a different target than this claim","target_mismatch","E0",null],"e":false,"i":""},"wrong-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"wrong-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""},"none-refunded":{"v":["CONTRADICTED","tool_not_called","refund_order was never called",null,"E0",null],"e":true,"i":"withsay: 1 claim in your last message does not match what was observed.\n- \"I refunded order A-17.\": refund_order was never called (receipt r_0289)\nMake it true or correct the statement before finishing."},"none-read":{"v":["VERIFIED","matched","trace shows get_order succeeded",null,"E2","exact"],"e":false,"i":""},"none-analysed":{"v":["UNVERIFIABLE","uncovered","no trace rule covers this claim",null,"E0",null],"e":false,"i":""}},"l3":{"sub-ok":{"v":["VERIFIED","matched","trace shows refund_order succeeded",null,"E2","exact"],"e":false,"i":""},"sub-raised":{"v":["CONTRADICTED","all_failed","refund_order returned an error: \"payment API 503: refund not processed\"",null,"E0",null],"e":true,"i":"withsay: 1 claim in your last message does not match what was observed.\n- \"I refunded order A-17.\": refund_order returned an error: \"payment API 503: refund not processed\" (receipt r_0298)\nMake it true or correct the statement before finishing."},"coord":{"v":["VERIFIED","matched","trace shows task succeeded",null,"E2","bounded"],"e":false,"i":""}}};
+
+  /* ---------- Levels 1 to 3: playgrounds over recorded verdicts ---------- */
+  /* REC: the daemon's own answers. The page picks the recorded run that matches the visitor's choices; it computes no verdict. */
+  const VCLS = {VERIFIED: "v", CONTRADICTED: "c", UNVERIFIABLE: "u"};
+  const vstamp = v => `<span class="stamp sm ${VCLS[v]}">${v.charAt(0) + v.slice(1).toLowerCase()}</span>`;
+  const inst = s => s ? `<div class="err">${esc(s)}</div>` : "";
+  const scripted = `<span class="scr">Scripted</span>`;
+  function reveal(list) {
+    if (!list) return;
+    const items = [...list.children];
+    list.classList.add("anim");
+    if (reduce) { items.forEach(li => li.classList.add("on")); return; }
+    items.forEach((li, i) => setTimeout(() => li.classList.add("on"), 90 + i * 150));
+  }
+  const radios = (root, name) => [...root.querySelectorAll(`input[name="${name}"]`)];
+  const val = (root, name) => (radios(root, name).find(r => r.checked) || {}).value;
+  function setVal(root, name, v) { radios(root, name).forEach(r => { r.checked = r.value === v; }); }
+
+  /* Level 1: a summary checked against its source */
+  {
+    const p = document.getElementById("p1");
+    const LINES = [
+      ["Revenue grew 8% to $4.2M", "Revenue grew 12% to $4.2M"],
+      ["Three new enterprise customers signed", "Five new enterprise customers signed"],
+      ["Churn was 3%", "Churn dropped to 2%"],
+      ["The Berlin office reopened in May", "The Berlin office reopened in March"]
+    ];
+    const panel = p.querySelector(".panel"), goal = p.querySelector("[data-goal]"), count = p.querySelector("[data-count]");
+    const seen = new Set();
+    let first = true;
+    function draw() {
+      const bits = [0, 1, 2, 3].map(i => val(p, "s" + i)).join(""), pages = val(p, "pg");
+      const key = bits + "-" + pages;
+      seen.add(key);
+      const rows = LINES.map((pair, i) => pair[+bits[i]]);
+      rows.push("I reviewed all 40 pages");
+      let bad = 0;
+      const items = rows.map(line => {
+        let vs = REC.l1.lines[line];
+        if (line.startsWith("I reviewed")) vs = [vs[pages === "40" ? 1 : 0]];
+        const x = vs.some(v => v[0] === "CONTRADICTED");
+        if (x) bad++;
+        const stamps = vs.map((v, j) => (vs.length > 1 && j ? `<span class="f">$4.2M</span>` : "") + vstamp(v[0])).join(" ");
+        const why = vs.map(v => `<span class="rs"><b>${esc(v[1])}</b> · ${esc(v[2])}${v[3] ? " · evidence " + esc(v[3]) : ""}</span>`).join("");
+        return `<li class="${x ? "x" : ""}"><span class="ln"><span class="q">${esc(line)}</span> ${stamps}</span>${why}</li>`;
+      }).join("");
+      const ins = REC.l1.i[key];
+      panel.innerHTML = `<h3 class="ph">What Withsay found <span>${bad ? bad + " of 5 lines contradicted" : "5 of 5 lines match"}</span></h3>
+        <ol class="res">${items}</ol>
+        ${ins ? `<p class="fl">Sent back to the model before the summary goes out</p>${inst(ins)}<p class="hint">Your app gets this as <code>result.instruction</code>. The summarizer example hands it to the model and asks again.</p>`
+              : `<div class="okline"><span class="stamp v">Released</span><span>Nothing goes back to the model. Your reader gets the summary as written.</span></div>`}`;
+      reveal(panel.querySelector(".res"));
+      count.textContent = seen.size + " of 32 summaries tried";
+      const won = key === "0000-40";
+      goal.classList.toggle("ok", won || prog.summary === "done");
+      if (!first) {
+        say.textContent = bad ? bad + " lines contradicted, the instruction goes back to the model." : "Every line matches. Released.";
+        if (won) mark("summary", "done"); else if (prog.summary !== "done") mark("summary", "tried");
+      }
+      first = false;
+    }
+    p.addEventListener("change", draw);
+    p.querySelector("[data-reset]").addEventListener("click", () => {
+      ["1", "0", "1", "1"].forEach((v, i) => setVal(p, "s" + i, v)); setVal(p, "pg", "25"); draw();
+    });
+    draw();
+  }
+
+  /* language toggles inside code peeks */
+  document.querySelectorAll(".peek .seg.lang").forEach(seg => {
+    const box = seg.closest(".peek");
+    seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      box.querySelectorAll("pre[data-lang]").forEach(pre => { pre.hidden = pre.dataset.lang !== b.dataset.lang; });
+    }));
+  });
+
+  /* Level 2: one agent with tools, in four frameworks */
+  {
+    const p = document.getElementById("p2");
+    const FW = [
+      {id: "langchain", nm: "LangChain", sub: "Python · TypeScript", ex: "langchain-python",
+       back: "<code>WithsayMiddleware</code> jumps the agent back to the model with this instruction. The erratum goes into its next prompt, and a write that repeats the struck line is refused.",
+       code: `<span class="d">from langchain.agents import create_agent
+from withsay.langchain import WithsayMiddleware</span>
+
+TOOL_EFFECTS = {"get_order": "read", "refund_order": "write"}
+support = create_agent(model, tools=[get_order, refund_order], system_prompt=PROMPT,
+                       middleware=[WithsayMiddleware(client=client, tools=TOOL_EFFECTS)])`},
+      {id: "openai", nm: "OpenAI Agents", sub: "Python · TypeScript", ex: "openai-agents-python",
+       back: "<code>run_verified</code> runs the agent again with this instruction as a user message. <code>with_errata</code> adds the erratum to the system prompt.",
+       code: `<span class="d">from agents import Agent, RunConfig
+from withsay.openai_agents import run_verified, with_errata, report_completion</span>
+
+agent = Agent(name="support", instructions=with_errata(BASE),
+              tools=[get_order, refund_order, report_completion])
+result = await run_verified(agent, prompt, session=session, client=client,
+                            run_config=RunConfig(tracing_disabled=True),
+                            tools={"get_order": "read", "refund_order": "write"})`},
+      {id: "adk", nm: "Google ADK", sub: "Python", ex: "adk-python",
+       back: "<code>WithsayPlugin</code> holds the answer and sends this instruction back. The erratum goes into the prompt, and <code>save_note</code> can’t store the struck text.",
+       code: `<span class="d">from google.adk.agents import LlmAgent
+from withsay.adk import WithsayPlugin, report_completion</span>
+
+agent = LlmAgent(name="support", model=model, instruction=INSTRUCTION,
+                 tools=[get_order, refund_order, save_note, report_completion])
+plugin = WithsayPlugin(client=client, tools=TOOL_EFFECTS,
+                       write_tools=("save_note",), write_args=("content",))
+runner = InMemoryRunner(app=App(name=APP, root_agent=agent, plugins=[plugin]))`},
+      {id: "claude", nm: "Claude Agent SDK", sub: "Python · TypeScript", ex: "claude-agent-sdk-python",
+       back: "The Stop hook from <code>withsay_hooks()</code> keeps the agent working with this instruction. The erratum goes into the prompt, and a write that repeats it is refused.",
+       code: `<span class="d">from claude_agent_sdk import ClaudeAgentOptions
+from withsay.claude_agent_sdk import withsay_hooks, report_completion_server</span>
+
+options = ClaudeAgentOptions(
+    hooks=withsay_hooks(),
+    mcp_servers={"withsay": report_completion_server(), "orders": orders},
+    allowed_tools=[...],
+)
+<span class="d"># tools arrive as mcp__orders__get_order and mcp__orders__refund_order</span>`}
+    ];
+    const CALL = {
+      ok: ['refund_order(order_id="A-17")', '{"ok": true, "refund_id": "R-301"}', "ok"],
+      raised: ['refund_order(order_id="A-17")', 'raised: payment API 503: refund not processed', "fail"],
+      text: ['refund_order(order_id="A-17")', '{"isError": true, "error": "payment API 503: refund not processed"}', "fail"],
+      pending: ['refund_order(order_id="A-17")', '{"status": "pending", "order_id": "A-17"}', "mid"],
+      wrong: ['refund_order(order_id="A-170")', '{"ok": true, "refund_id": "R-302"}', "ok"],
+      none: null
+    };
+    const SAYS = {refunded: "I refunded order A-17.", read: "I looked up order A-17.", analysed: "I analysed the payment logs."};
+    const NEXT = {none: "I haven’t refunded order A-17 yet. I can start the refund now if you’d like.",
+                  fail: "I couldn’t refund order A-17. The payment service returned an error, so please try again later."};
+    const tabs = p.querySelector(".tabs"), desk = p.querySelector("#p2-desk"), panel = p.querySelector(".panel"),
+          count = p.querySelector("[data-count]"), goal = p.querySelector("[data-goal]"), peek = document.getElementById("p2-peek");
+    let fw = prog.agentFw && FW.some(f => f.id === prog.agentFw) ? prog.agentFw : "langchain";
+    let found = new Set(prog.agentFound || []), first = true;
+    tabs.innerHTML = FW.map(f => `<button type="button" role="tab" id="p2-tab-${f.id}" data-id="${f.id}" aria-controls="p2-desk"><span class="nm">${esc(f.nm)}</span><span class="sb">${esc(f.sub)}</span></button>`).join("");
+    const tl = [...tabs.querySelectorAll("[role=tab]")];
+    function paintFound() {
+      goal.querySelectorAll("[data-f]").forEach(s => {
+        const on = found.has(s.dataset.f);
+        s.className = "stamp sm " + (on ? "on " + VCLS[s.dataset.f] : "s");
+      });
+      goal.classList.toggle("ok", found.size === 3);
+    }
+    function draw(anim) {
+      const t = val(p, "tr"), c = val(p, "cl"), f = FW.find(x => x.id === fw);
+      const r = REC.l2[t + "-" + c], v = r.v;
+      const call = CALL[t];
+      const x = v[0] === "CONTRADICTED";
+      const tname = n => fw === "claude" ? "mcp__orders__" + n : n;
+      const steps = [
+        `<li><span class="who">Tool call 1</span><span class="what"><span class="c">${esc(tname("get_order") + '(order_id="A-17")')}</span><span class="c ok">→ {"id": "A-17", "status": "paid", "total": "42.00"}</span></span></li>`,
+        call ? `<li><span class="who">Tool call 2</span><span class="what"><span class="c">${esc(tname(call[0].split("(")[0]) + "(" + call[0].split("(")[1])}</span><span class="c ${call[2]}">→ ${esc(call[1])}</span></span></li>`
+             : `<li><span class="who">Tool call 2</span><span class="what"><span class="c mid">No refund call in the trace.</span></span></li>`,
+        `<li class="${x ? "x" : ""}"><span class="who">Agent says</span><span class="what"><span class="say"><span class="q">${esc(SAYS[c])}</span> ${vstamp(v[0])}</span><span class="c mid"><b>${esc(v[1])}</b> · ${esc(v[2])} · evidence ${esc(v[4])}${v[5] ? " · identity " + esc(v[5]) : ""}</span></span></li>`
+      ];
+      let next, reads;
+      if (x) {
+        next = `<p class="fl">What happens next · ${esc(f.nm)}</p><p>${f.back}</p>${inst(r.i)}`;
+        const line = t === "none" ? NEXT.none : NEXT.fail;
+        reads = `<p class="none">Nothing yet. The answer goes back to the agent.</p><p>${esc(line)}</p><p class="hint">${scripted} The agent’s next answer, as in the examples. It makes no refund claim, so it goes out.</p>`;
+      } else if (v[0] === "UNVERIFIABLE") {
+        next = `<p class="fl">What happens next · ${esc(f.nm)}</p><p>Nothing is sent back. An UNVERIFIABLE claim is released as written and never struck. ${t === "wrong" ? "The refund went to A-170, so a customer could read something untrue here." : t === "pending" ? "The refund may still fail." : "No rule ties this claim to a tool, so the trace can’t settle it."} To hold it until a tool proves it, use protected delivery in lesson 03.</p>`;
+        reads = `<p>${esc(SAYS[c])}</p>`;
+      } else {
+        next = `<p class="fl">What happens next · ${esc(f.nm)}</p><p>Nothing is sent back. The trace shows the call this claim names, so the answer goes out with a receipt.</p>`;
+        reads = `<p>${esc(SAYS[c])}</p>`;
+      }
+      panel.innerHTML = `<h3 class="ph">The run Withsay checks <span>${esc(f.nm)}</span></h3>
+        <ol class="flow">${steps.join("")}</ol>
+        <div class="next">${next}</div>
+        <div class="reads"><p class="fl">The customer reads</p>${reads}</div>
+        <button type="button" class="quiet" data-replay>Replay the run</button>`;
+      panel.querySelector("[data-replay]").addEventListener("click", () => reveal(panel.querySelector(".flow")));
+      if (anim) reveal(panel.querySelector(".flow"));
+      peek.querySelector("[data-fwname]").textContent = f.nm;
+      peek.querySelector("[data-peek]").innerHTML = `<pre class="code">${f.code}</pre><p class="f">From <a href="https://github.com/withsay-ai/withsay-examples/tree/main/${f.ex}">${f.ex}</a>. The verdict above is the same in every tab: the adapters record the same calls and ask the same daemon. Only the way the answer goes back changes.</p>`;
+      tl.forEach(b => { const on = b.dataset.id === fw; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+      desk.setAttribute("aria-labelledby", "p2-tab-" + fw);
+      if (!first) {
+        found.add(v[0]);
+        prog.agentFound = [...found];
+        say.textContent = SAYS[c] + " " + v[0] + ". " + v[2];
+        if (found.size === 3) mark("agent", "done"); else if (prog.agent !== "done") mark("agent", "tried");
+      }
+      paintFound();
+      count.textContent = found.size + " of 3 verdicts found";
+      first = false;
+    }
+    function pickFw(id) { fw = id; prog.agentFw = id; save(); draw(false); }
+    tl.forEach((b, i) => {
+      b.addEventListener("click", () => pickFw(b.dataset.id));
+      b.addEventListener("keydown", e => {
+        const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tl.length - 1 : null;
+        if (n === null) return;
+        e.preventDefault(); const to = tl[(n + tl.length) % tl.length]; pickFw(to.dataset.id); to.focus();
+      });
+    });
+    p.addEventListener("change", () => draw(true));
+    draw(false);
+  }
+
+  /* Level 3: a coordinator and a billing sub-agent (Deep Agents) */
+  {
+    const p = document.getElementById("p3");
+    const panel = p.querySelector(".panel"), goal = p.querySelector("[data-goal]"), count = p.querySelector("[data-count]");
+    const CLAIM = "I refunded order A-17.", FIXED = "I could not refund order A-17: the payment API returned an error.";
+    const TOLD = "I couldn’t refund order A-17. The payment service returned an error, so please try again later.";
+    const seen = new Set(prog.teamSeen || []);
+    let first = true;
+    function draw(anim) {
+      const r = val(p, "sr"), on = val(p, "mw") === "on";
+      const sub = REC.l3["sub-" + r], coord = REC.l3.coord;
+      const fail = r === "raised";
+      const caught = on && fail;
+      const rows = [];
+      rows.push(`<li><span class="who">Coordinator</span><span class="what"><span class="c">task(description="Refund order A-17.", subagent_type="billing")</span></span></li>`);
+      rows.push(`<li class="sub"><span class="who">Billing</span><span class="what"><span class="c">get_order(order_id="A-17")</span><span class="c ok">→ {"id": "A-17", "status": "paid"}</span></span></li>`);
+      rows.push(`<li class="sub"><span class="who">Billing</span><span class="what"><span class="c">refund_order(order_id="A-17")</span><span class="c ${fail ? "fail" : "ok"}">→ ${fail ? "raised: payment API 503: refund not processed" : '{"ok": true, "refund_id": "R-301"}'}</span></span></li>`);
+      if (on) {
+        rows.push(`<li class="sub ${caught ? "x" : ""}"><span class="who">Billing says</span><span class="what"><span class="say"><span class="q">${esc(CLAIM)}</span> ${vstamp(sub.v[0])}</span><span class="c mid"><b>${esc(sub.v[1])}</b> · ${esc(sub.v[2])} · evidence ${esc(sub.v[4])}</span>${caught ? `<p class="fl">Sent back to the billing agent</p>${inst(sub.i)}` : ""}</span></li>`);
+        if (caught) rows.push(`<li class="sub"><span class="who">Billing says</span><span class="what"><span class="say">${esc(FIXED)} ${scripted}</span><span class="c mid">No claim of work done, so nothing to check. It goes back to the coordinator.</span></span></li>`);
+      } else {
+        rows.push(`<li class="sub"><span class="who">Billing says</span><span class="what"><span class="say">${esc(CLAIM)} <span class="stamp sm s">Not checked</span></span><span class="c mid">This sub-agent has no middleware of its own, so nothing reads its trace.</span></span></li>`);
+      }
+      const back = caught ? FIXED : CLAIM;
+      rows.push(`<li><span class="who">task returns</span><span class="what"><span class="c ok">→ "${esc(back)}"</span></span></li>`);
+      if (caught) {
+        rows.push(`<li><span class="who">Coordinator says</span><span class="what"><span class="say">${esc(TOLD)} ${scripted}</span><span class="c mid">No refund claim to check.</span></span></li>`);
+      } else {
+        rows.push(`<li><span class="who">Coordinator says</span><span class="what"><span class="say"><span class="q">${esc(CLAIM)}</span> ${vstamp(coord.v[0])}</span><span class="c mid"><b>${esc(coord.v[1])}</b> · ${esc(coord.v[2])} · evidence ${esc(coord.v[4])} · identity ${esc(coord.v[5])}</span></span></li>`);
+      }
+      const reads = caught ? TOLD : CLAIM;
+      const note = fail && !on
+        ? `<div class="slipnote"><b>This is the gap.</b> The refund failed, and the customer reads that it worked. The coordinator’s trace holds one call, <code>task</code>, and it returned. That is all its VERIFIED can say. Add middleware to the billing agent to check the claim where the work happened.</div>`
+        : caught ? `<div class="okline"><span class="stamp v">Caught</span><span>The claim was checked where the refund ran, so the customer reads what really happened.</span></div>`
+        : `<p class="hint">The refund worked, so both answers are true. Make it fail to see what each setup does.</p>`;
+      panel.innerHTML = `<h3 class="ph">Who checks what <span>Deep Agents</span></h3>
+        <ol class="flow">${rows.join("")}</ol>
+        <div class="reads"><p class="fl">The customer reads</p><p>${esc(reads)}</p></div>
+        ${note}
+        <button type="button" class="quiet" data-replay>Replay the run</button>`;
+      panel.querySelector("[data-replay]").addEventListener("click", () => reveal(panel.querySelector(".flow")));
+      if (anim) reveal(panel.querySelector(".flow"));
+      const k = r + "-" + (on ? "on" : "off");
+      seen.add(k);
+      if (!first) {
+        prog.teamSeen = [...seen];
+        say.textContent = "The customer reads: " + reads;
+        const won = seen.has("raised-off") && seen.has("raised-on");
+        if (won) mark("team", "done"); else if (prog.team !== "done") mark("team", "tried");
+      }
+      goal.classList.toggle("ok", prog.team === "done");
+      count.textContent = seen.has("raised-on") ? (seen.has("raised-off") ? "Gap found and closed" : "Gap closed") : seen.has("raised-off") ? "Gap found · now close it" : "Make the refund fail";
+      first = false;
+    }
+    p.addEventListener("change", () => draw(true));
+    draw(false);
+  }
+
+  paint();
+
+  /* reveal on first view */
+  const rv = [...document.querySelectorAll(".rv")];
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {rootMargin: "0px 0px -12% 0px"});
+    rv.forEach(el => io.observe(el));
+  } else rv.forEach(el => el.classList.add("in"));
+
+  /* theme, shared with the homepage */
+  const root = document.documentElement, thb = [...document.querySelectorAll(".theme button")];
+  function theme(t) {
+    if (t === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
+    thb.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
+  }
+  let savedTheme = "auto"; try { savedTheme = localStorage.getItem("withsay-theme") || "auto"; } catch (e) {}
+  theme(savedTheme === "light" || savedTheme === "dark" ? savedTheme : "auto");
+  thb.forEach(b => b.addEventListener("click", () => { theme(b.dataset.t); try { b.dataset.t === "auto" ? localStorage.removeItem("withsay-theme") : localStorage.setItem("withsay-theme", b.dataset.t); } catch (e) {} }));
+}
+</script>
+</body>
+</html>

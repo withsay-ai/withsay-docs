@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Withsay | Verify AI agent actions before confirming success</title>
-<meta name="claude:search" content="The withsay.ai homepage for Withsay, open-source verification for AI agent actions. A visitor changes one simulated tool result for order A-17 (failed, pending, cancelled) and sees the agent's draft struck, the app's decision stamped and what the customer reads, then copies a local Git lab, picks a framework guide and reads how Withsay Bench tests false confirmations. Built as a receipt book: stub and leaf joined by a dashed perforation, warm paper, heavy Libre Franklin statements, Sometype Mono evidence with dotted leaders, verdict stamps and one vermilion strike.">
+<meta name="claude:search" content="The withsay.ai homepage for Withsay, open-source verification for AI agent actions. It says what Withsay does and who it is for, lets a visitor change one simulated tool result for order A-17 and see what the customer reads, plays a recorded real check before and after a git push, previews four of the eight tutorial lessons, gives a two-step local try, lists framework guides, shows an Unlearn run and three honest limits. Built as a receipt book: stub and leaf joined by a dashed perforation, warm paper, heavy Libre Franklin statements, Sometype Mono evidence with dotted leaders, verdict stamps and one vermilion strike.">
 <meta name="description" content="Check what an AI agent says it did against tool results, Git and files. Try a failed cancellation and see how your app can hold a false confirmation.">
 <link rel="canonical" href="https://withsay.ai/">
 <meta property="og:type" content="website">
@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;500;700;800&family=Sometype+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
 /* Keep the previous site's deep links working: its four extra views now live at /previous/. Theme choice is read before first paint. */
-(function(){var h=location.hash.slice(1),old={study:1,receipt:1,examples:1,product:1};if(old[h]){location.replace("./previous/#"+h);return}
+(function(){var h=location.hash.slice(1),old={study:1,receipt:1,examples:1,product:1};if(old[h]){location.replace("./previous/#"+h);return}if(h==="memory")history.replaceState(null,"","#unlearn");
 var d=document.documentElement;d.className+=" js";try{var t=localStorage.getItem("withsay-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t)}catch(e){}})();
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Withsay","description":"Open-source verification for AI agent actions. Checks completion claims against tool results, Git and files.","codeRepository":"https://github.com/withsay-ai/withsay","license":"https://www.apache.org/licenses/LICENSE-2.0","programmingLanguage":"Rust","url":"https://withsay.ai/"}</script>
@@ -115,6 +115,8 @@ h3{font:700 1.15rem/1.2 var(--sans);letter-spacing:-.01em}
 h1{font:800 clamp(3rem,6.2vw,5.2rem)/.94 var(--sans);letter-spacing:-.045em;text-wrap:balance}
 .strike{position:relative;white-space:nowrap}
 .strike::after{content:"";position:absolute;left:-.03em;right:-.03em;top:.53em;height:.075em;min-height:3px;background:var(--verm);transform:rotate(-3deg);transform-origin:left}
+.who{max-width:50ch}
+.who .fl{display:block;margin-bottom:4px}
 .acts{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;padding-top:8px}
 
 /* the demo: an evidence form, kept distinct from a signed receipt */
@@ -153,19 +155,29 @@ html:not(.js) .static{display:block}
 .stub p{font:400 .8rem/1.5 var(--mono);color:var(--mute)}
 .page{padding:26px 0 clamp(56px,8vw,96px) clamp(20px,3.4vw,40px);display:grid;gap:24px;align-content:start;min-width:0}
 
-/* 01 how it works */
-.steps{counter-reset:s;border-top:2px solid var(--ink)}
-.steps li{counter-increment:s;display:grid;grid-template-columns:4.5em minmax(0,15em) minmax(0,1fr);gap:6px 24px;padding:16px 0;border-bottom:1px solid var(--rule);align-items:baseline}
-.steps li::before{content:"Step " counter(s);font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.steps b{font:700 1.15rem/1.25 var(--sans);letter-spacing:-.01em}
+/* figures: recorded runs drawn in the brand, one file per theme */
+.shot{display:grid;gap:10px}
+.shot img{display:block;width:100%;height:auto}
+.shot .sc{overflow-x:auto}
+.shot .d{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .shot .l{display:none}:root:not([data-theme="light"]) .shot .d{display:block}}
+:root[data-theme="dark"] .shot .l{display:none}:root[data-theme="dark"] .shot .d{display:block}
 
-/* 02 try it locally */
-.need{border:2px solid var(--ink);background:var(--sheet);max-width:560px}
-.need .h{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule);font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
-.need .h span{color:var(--mute);font-weight:500}
-.need .b{padding:10px 16px 12px}
-.need .r .ok{color:var(--blue)}
-.need .n{padding:10px 16px 12px;border-top:1px solid var(--rule);font:400 .8rem/1.6 var(--mono);color:var(--mute);max-width:none}
+/* three verdicts, one line each */
+
+/* learn: the syllabus as a list of stubs */
+.lessons{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;border-top:2px solid var(--ink)}
+.lessons a{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink);height:100%}
+.lessons .no{font:700 .9rem/1.3 var(--mono);grid-row:span 2}
+.lessons b{font:700 1.02rem/1.3 var(--sans);letter-spacing:-.01em}
+.lessons a:hover b{text-decoration:underline;text-underline-offset:3px}
+.lessons .m{font:400 .74rem/1.4 var(--mono);color:var(--mute);letter-spacing:.02em}
+.acts.in-page{padding-top:0}
+
+/* try it locally */
+.need{font:400 .8rem/1.6 var(--mono);color:var(--mute);max-width:none}
+.need b{color:var(--ink);font-weight:500}
+.need .ok{color:var(--blue)}
 .term{background:#15171A;color:#E8E8E2;border:2px solid var(--ink)}
 .term .h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 8px 8px 18px;border-bottom:1px solid #3A3D42;font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#A3A8AF}
 .term .h b{color:#E8E8E2;font-weight:700}
@@ -174,8 +186,6 @@ html:not(.js) .static{display:block}
 .term .p{color:#8FA9F5}
 .copy{background:transparent;color:#E8E8E2;border-color:#E8E8E2;padding:8px 10px;min-height:32px;font-size:.7rem}
 .copy:hover{background:#E8E8E2;color:#15171A}
-.expect{display:grid;gap:10px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.expect p{line-height:1.9}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.94rem;min-width:600px}
 th,td{text-align:left;padding:13px 18px 13px 0;border-top:1px solid var(--rule);vertical-align:middle}
@@ -183,48 +193,17 @@ th{font:500 .72rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase
 tbody tr:last-child td{border-bottom:1px solid var(--rule)}
 td:first-child{white-space:nowrap}
 
-/* 03 frameworks */
-.fw{border-top:2px solid var(--ink)}
-.fw li{border-bottom:1px solid var(--rule)}
-.fw a{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:6px 24px;padding:18px 0;text-decoration:none;color:var(--ink)}
-.fw .n{font:700 1.15rem/1.25 var(--sans);letter-spacing:-.01em;display:grid;gap:8px;justify-items:start;align-content:start}
-.fw .t{max-width:56ch}
-.fw .a{grid-column:2;color:var(--blue);font-weight:700;display:inline-flex;gap:.35em}
-.fw .a span{transition:transform .14s linear}
-.fw a:hover .a{text-decoration:underline}
-.fw a:hover .a span{transform:translateX(3px)}
-.first{border:2px solid var(--ink);background:var(--sheet)}
-.first .h{padding:12px 16px;border-bottom:1px solid var(--rule);font:700 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase}
-.first .b{padding:10px 16px 14px}
-.first .r{font-size:.84rem;padding:6px 0}
-.first .r>span:first-child{font:400 .95rem/1.4 var(--sans)}
-.first .r a{color:var(--blue);font-weight:700;text-decoration:none}
-.first .r a:hover{text-decoration:underline}
+/* works with: one row per framework */
+.fw{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;border-top:2px solid var(--ink)}
+.fw a{display:grid;gap:4px;padding:14px 0;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink);height:100%}
+.fw .n{font:700 1.02rem/1.3 var(--sans);letter-spacing:-.01em;display:flex;justify-content:space-between;gap:12px}
+.fw .n span{color:var(--blue);transition:transform .14s linear}
+.fw a:hover .n span{transform:translateX(3px)}
+.fw .t{font-size:.92rem;color:var(--mute)}
 
-/* 04 memory */
-.mem{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);max-width:680px}
-.mem>div{padding:18px 22px 22px 0;display:grid;gap:10px;align-content:start}
-.mem>div+div{border-left:2px dashed var(--rule);padding-left:22px}
-.price{font:800 clamp(3rem,6vw,4.4rem)/1 var(--sans);letter-spacing:-.04em;justify-self:start;position:relative}
-.price.old::after{content:"";position:absolute;left:-.04em;right:-.04em;top:.5em;height:.07em;min-height:3px;background:var(--verm);transform:rotate(-4deg);transform-origin:left}
-.mem .f{color:var(--ink);font-family:var(--sans);font-size:.95rem}
-
-/* 05 bench */
-.runs{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
-.runs>div{padding:18px 22px 22px 0;display:grid;gap:10px;align-content:start}
-.runs>div+div{border-left:2px dashed var(--rule);padding-left:22px}
-.runs b{font:700 1.15rem/1.25 var(--sans);letter-spacing:-.01em}
-.runs .stamp{justify-self:start}
-.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}
-.counts li{border-top:2px solid var(--ink);padding:14px 0 0;display:grid;gap:8px;align-content:start}
-.counts li span{font:500 .74rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.counts li b{font:800 1.5rem/1.05 var(--sans);letter-spacing:-.03em}
-
-/* 06 questions */
+/* good to know */
 .faq{border-top:2px solid var(--ink)}
 .faq>div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:8px 24px;padding:18px 0;border-bottom:1px solid var(--rule)}
-.about{display:grid;gap:10px;padding-top:8px}
-.about p:last-child{font-size:1.18rem;line-height:1.42;max-width:52ch}
 
 /* closing ticket, after the org banner */
 .ticket{display:grid;grid-template-columns:var(--stub) minmax(0,1fr);border:2px solid var(--ink);background:var(--sheet);margin-bottom:clamp(56px,8vw,96px)}
@@ -263,8 +242,6 @@ html:not(.js) .theme{display:none}
   .js .rv .page>*,.js .rv .stub>*{transform:translateY(22px);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
   .js .rv .page>:nth-child(2){transition-delay:.06s}.js .rv .page>:nth-child(3){transition-delay:.12s}.js .rv .page>:nth-child(n+4){transition-delay:.18s}
   .js .rv.in::before,.js .rv.in .page>*,.js .rv.in .stub>*{transform:none}
-  .js .rv .price.old::after{transform:rotate(-4deg) scaleX(0);transition:transform .24s .5s ease-out}
-  .js .rv.in .price.old::after{transform:rotate(-4deg)}
   .js .ticket.rv .sym .mw{stroke-dashoffset:1;transition:stroke-dashoffset .55s cubic-bezier(.5,0,.3,1)}
   .js .ticket.rv .sym .sk{stroke-dashoffset:1;transition:stroke-dashoffset .22s .55s ease-out}
   .js .ticket.rv.in .sym .mw,.js .ticket.rv.in .sym .sk{stroke-dashoffset:0}
@@ -283,7 +260,6 @@ html:not(.js) .theme{display:none}
   .page{padding-left:0}
   .ticket .tstub{border-right:0;border-bottom:2px dashed var(--ink);flex-direction:row;align-items:center;padding:18px 20px}
   .ticket .tstub svg{width:48px;height:48px}
-  .steps li{grid-template-columns:1fr;gap:4px}
 }
 @media (max-width:760px){
   .top .w{flex-wrap:wrap;gap:6px 20px;padding:12px 0 6px}
@@ -291,23 +267,9 @@ html:not(.js) .theme{display:none}
   .top nav a{white-space:nowrap}
   html{scroll-padding-top:110px}
   .ledge{flex-wrap:wrap}.ledge i{display:none}
-  .fw a,.faq>div{grid-template-columns:1fr}
-  .fw .a{grid-column:1}
-  .mem,.runs{grid-template-columns:1fr}
-  .mem>div+div,.runs>div+div{border-left:0;padding-left:0;border-top:2px dashed var(--rule)}
-  .counts{grid-template-columns:1fr;gap:16px}
+  .faq>div,.fw,.lessons{grid-template-columns:1fr}
+  .shot img{min-width:680px}
   .ev .hd,.ev .bd,.sees,.ev .ft{padding-left:16px;padding-right:16px}
-}
-@media (max-width:600px){
-  .verdicts{min-width:0}
-  .verdicts thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .verdicts tr{display:grid;gap:6px;padding:14px 0;border-top:1px solid var(--rule)}
-  .verdicts tbody tr:first-child{border-top:2px solid var(--ink)}
-  .verdicts td{display:block;padding:0;border:0}
-  .verdicts td:first-child{padding-bottom:4px}
-  .verdicts td:last-child{color:var(--mute)}
-  .verdicts tbody tr:last-child td{border:0}
-  .verdicts tbody tr:last-child{border-bottom:1px solid var(--rule)}
 }
 @media (max-width:420px){.ev .seg button{font-size:.76rem;padding:10px 4px}.ev .ft{flex-direction:column;gap:2px}}
 @media print{.top{position:static}.needs-js,.copy,.theme{display:none!important}.static{display:block!important}}
@@ -319,10 +281,10 @@ html:not(.js) .theme{display:none}
   <div class="w">
     <a class="lk" href="#" aria-label="withsay.ai, home"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><path class="mw" pathLength="1" d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="2"/><path class="sk" pathLength="1" d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg><span class="wm">with<b>say</b><i>.ai</i></span></a>
     <nav aria-label="Site">
-      <a href="#demo">Demo</a>
-      <a href="#frameworks">Frameworks</a>
-      <a href="#bench">Bench</a>
-      <a href="./docs/">Docs</a>
+      <a href="#">Home</a>
+      <a href="https://withsay.ai/tutorial/">Tutorial</a>
+      <a href="#start">Try it</a>
+      <a href="https://withsay.ai/docs/">Docs</a>
       <a href="https://github.com/withsay-ai/withsay">GitHub&nbsp;→</a>
     </nav>
   </div>
@@ -334,14 +296,15 @@ html:not(.js) .theme{display:none}
     <div class="hgrid">
       <div class="l">
         <h1 id="h">Your agent said <span class="strike">“done.”</span> Was it?</h1>
-        <p class="lead">Withsay checks what your agent says against tool results, Git and files. Use the evidence to decide what your users see.</p>
+        <p class="lead">Withsay checks what an AI agent says it did against what actually happened: its tool results, Git and the files it touched. Your app uses the verdict to decide what your users see.</p>
+        <p class="who"><span class="fl">Who it’s for</span> Developers building agents that act: coding agents that push, support agents that refund and cancel.</p>
         <div class="acts">
-          <a class="btn p" href="#start">Try it locally <span aria-hidden="true">↓</span></a>
-          <a class="go" href="#frameworks">Choose a framework <span aria-hidden="true">→</span></a>
+          <a class="btn p" href="https://withsay.ai/tutorial/">Try it in your browser <span aria-hidden="true">→</span></a>
+          <a class="go" href="https://github.com/withsay-ai/withsay">Get it on GitHub <span aria-hidden="true">→</span></a>
         </div>
       </div>
 
-      <figure class="demo" id="demo" aria-labelledby="demo-t">
+      <figure class="demo" id="a17" aria-labelledby="demo-t">
         <div class="ev struck" id="ev">
           <div class="hd"><b id="demo-t">Order A-17</b><span>Simulated example</span></div>
           <div class="bd">
@@ -381,167 +344,103 @@ html:not(.js) .theme{display:none}
     </div>
   </section>
 
-  <section class="leaf rv" id="how" aria-labelledby="how-h">
-    <aside class="stub"><span class="no">01</span><span class="t">How it works</span><p>Target · result · reply</p></aside>
+  <section class="leaf rv" id="demo" aria-labelledby="demo-h">
+    <aside class="stub"><span class="no">01</span><span class="t">Demo</span><p>Real output · no API key</p></aside>
     <div class="page">
-      <h2 id="how-h">What counts as done?</h2>
-      <p class="lead">For order A-17, the cancellation tool must return “cancelled” for that exact order. A request that’s still processing doesn’t qualify.</p>
-      <ol class="steps">
-        <li><b>Name the target.</b><span>Your app specifies the action and the order it authorized.</span></li>
-        <li><b>Check the result.</b><span>Withsay compares the claim with the evidence your integration captured.</span></li>
-        <li><b>Choose the reply.</b><span>In protected mode, your app shows the approved response or a fallback.</span></li>
+      <h2 id="demo-h">One claim, checked twice.</h2>
+      <p class="lead">The agent says it pushed to main. Withsay asks the remote. Before the push, the answer is no. After the push, it’s yes.</p>
+      <figure class="shot">
+        <div class="sc">
+        <img class="l" src="./assets/withsay-check-demo-light.svg" width="960" height="468" loading="lazy" alt="withsay check &quot;pushed to origin/main&quot; prints a receipt with the claim struck: main is absent on every remote, CONTRADICTED, exit 2. After git push origin main, the same check prints VERIFIED, exit 0.">
+        <img class="d" src="./assets/withsay-check-demo-dark.svg" width="960" height="468" loading="lazy" alt="" aria-hidden="true">
+        </div>
+        <figcaption class="cap">Real output from the two checks, in a throwaway repository.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="leaf rv" id="learn" aria-labelledby="learn-h">
+    <aside class="stub"><span class="no">02</span><span class="t">Tutorial</span><p>Eight lessons · in your browser</p></aside>
+    <div class="page">
+      <h2 id="learn-h">Try the tutorial in your browser.</h2>
+      <p class="lead">Short lessons, from a one-prompt summary to a coding agent on its own. Nothing to install until lesson 08.</p>
+      <ol class="lessons">
+        <li><a href="https://withsay.ai/tutorial/#summary"><span class="no">01</span><b>Check a summary against its source</b><span class="m">Prompt workflow</span></a></li>
+        <li><a href="https://withsay.ai/tutorial/#agent"><span class="no">02</span><b>Catch a refund that didn’t happen</b><span class="m">Agent with tools · 4 frameworks</span></a></li>
+        <li><a href="https://withsay.ai/tutorial/#team"><span class="no">04</span><b>Check the agent that did the work</b><span class="m">Coordinator and sub-agents</span></a></li>
+        <li class="feat"><a href="https://withsay.ai/tutorial/#unlearn"><span class="no">06</span><b>Unlearn a retired price</b><span class="m">Unlearn · shell</span></a></li>
       </ol>
-      <p><a class="go" href="./docs/frameworks/openai-agents/#protected-delivery">See protected delivery in OpenAI Agents <span aria-hidden="true">→</span></a></p>
+      <div class="acts in-page"><a class="btn p" href="https://withsay.ai/tutorial/">Start lesson 01 <span aria-hidden="true">→</span></a><a class="go" href="https://withsay.ai/tutorial/">See all eight lessons <span aria-hidden="true">→</span></a></div>
     </div>
   </section>
 
   <section class="leaf rv" id="start" aria-labelledby="start-h">
-    <aside class="stub"><span class="no">02</span><span class="t">Try it locally</span><p>No model API key needed</p></aside>
+    <aside class="stub"><span class="no">03</span><span class="t">Try it locally</span><p>No model API key needed</p></aside>
     <div class="page">
-      <h2 id="start-h">Can Git back up that claim?</h2>
-      <p class="lead">Check the same sentence twice. Before the push, the remote branch is missing. After the push, Git can confirm it.</p>
-
-      <div class="need">
-        <div class="h"><b>What you’ll need</b><span>Local only</span></div>
-        <div class="b">
-          <div class="r"><span>Git</span><i aria-hidden="true"></i><span>required</span></div>
-          <div class="r"><span>Rust</span><i aria-hidden="true"></i><span>1.95 or later</span></div>
-          <div class="r"><span>Build toolchain</span><i aria-hidden="true"></i><span>native</span></div>
-          <div class="r"><span>Shell</span><i aria-hidden="true"></i><span>POSIX</span></div>
-          <div class="r"><span>Model API key</span><i aria-hidden="true"></i><span class="ok">not needed</span></div>
-        </div>
-        <p class="n">The build downloads dependencies. The exercise uses a temporary local remote.</p>
-      </div>
+      <h2 id="start-h">Run it on your own repository.</h2>
+      <p class="need"><b>You’ll need</b> Git, Rust 1.95 or later and a repository with a remote. Model API key: <span class="ok">not needed</span>.</p>
 
       <div class="term">
-        <div class="h"><span><b>01</b> / Build from source</span><button class="copy" type="button" data-copy="c-build" data-label="Copy build">Copy build</button></div>
+        <div class="h"><span><b>01</b> / Install</span><button class="copy" type="button" data-copy="c-build" data-label="Copy install">Copy install</button></div>
 <pre id="c-build">git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
-cd withsay
-cargo build --locked -p withsay-cli
-export PATH="$PWD/target/debug:$PATH"</pre>
+cd withsay &amp;&amp; cargo install --path crates/withsay-cli</pre>
       </div>
 
       <div class="term">
-        <div class="h"><span><b>02</b> / Run the two checks in the same shell</span><button class="copy" type="button" data-copy="c-lab" data-label="Copy lab">Copy lab</button></div>
-<pre id="c-lab"><span class="d"># A throwaway folder with a local bare repository as the remote</span>
-lab="$(mktemp -d "${TMPDIR:-/tmp}/withsay-lab.XXXXXX")"; echo "Lab folder: $lab"
-export WITHSAY_HOME="$lab/withsay-home"
-git init -q --bare -b main "$lab/origin.git"
-git init -q -b main "$lab/work" &amp;&amp; cd "$lab/work"
-git remote add origin "$lab/origin.git"
-echo hello &gt; README &amp;&amp; git add README
-git -c user.name="Withsay lab" -c user.email="lab@example.invalid" commit -q -m "first commit"
-withsay init --harness none
-
-<span class="d"># Check 1: the commit is only on this machine</span>
-<span class="p">withsay check "pushed to origin/main"</span>; echo "exit $?"
-
-<span class="d"># Push to the temporary remote, then check the same sentence</span>
-git push -q origin main
-<span class="p">withsay check "pushed to origin/main"</span>; echo "exit $?"
-
-<span class="d"># Check the signed records</span>
-withsay verify</pre>
+        <div class="h"><span><b>02</b> / Check a push, in any repository with a remote</span><button class="copy" type="button" data-copy="c-lab" data-label="Copy checks">Copy checks</button></div>
+<pre id="c-lab"><span class="p">withsay check "pushed to origin/main"</span>   <span class="d"># Contradicted until main is on the remote (exit 2)</span>
+git push origin main
+<span class="p">withsay check "pushed to origin/main"</span>   <span class="d"># Verified (exit 0)</span></pre>
       </div>
 
-      <div class="expect">
-        <p class="fl">What to expect</p>
-        <p>Exit 2 on the first check is expected. Look for <span class="stamp sm c">Contradicted</span>, then <span class="stamp sm v">Verified</span> and a successful ledger check. When you’re done, remove only the printed temporary folder if you no longer need its demo key or records.</p>
-      </div>
-
-      <h3>How to read the result</h3>
-      <div class="scroll" style="margin-top:-8px">
-        <table class="verdicts">
-          <thead><tr><th scope="col">Verdict</th><th scope="col">What it means</th><th scope="col">Your next move</th></tr></thead>
-          <tbody>
-            <tr><td><span class="stamp c">Contradicted</span></td><td>The observation conflicts with the claim.</td><td>Inspect the remote and branch before telling anyone it shipped.</td></tr>
-            <tr><td><span class="stamp v">Verified</span></td><td>The observed state supports the claim.</td><td>Check the scope. A successful push says nothing about deployment.</td></tr>
-            <tr><td><span class="stamp u">Unverifiable</span></td><td>The check lacks sufficient evidence.</td><td>Check access, connectivity and the probe’s coverage.</td></tr>
-            <tr><td><span class="stamp s">Stale</span></td><td>A later check found a different state.</td><td>Read the latest observation before relying on the old one.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="f" style="margin-top:-8px">A sentence Withsay doesn’t recognize may produce no claim at all, which is different from UNVERIFIABLE.</p>
-
-      <p>With an initialized ledger, Withsay writes a signed receipt for each verdict. <code>withsay verify</code> checks the ledger. A valid signature tells you the record verifies against the key. You still need to understand what the check observed.</p>
-      <p><a class="go" href="./docs/first-receipt/">Read your first receipt <span aria-hidden="true">→</span></a></p>
+      <div class="acts in-page"><a class="go" href="https://withsay.ai/docs/first-receipt/">Read your first receipt <span aria-hidden="true">→</span></a><a class="go" href="#unlearn">Next: take a retired fact back out with Unlearn <span aria-hidden="true">→</span></a></div>
     </div>
   </section>
 
   <section class="leaf rv" id="frameworks" aria-labelledby="fw-h">
-    <aside class="stub"><span class="no">03</span><span class="t">Frameworks</span><p>Seven guides</p></aside>
+    <aside class="stub"><span class="no">04</span><span class="t">Works with</span><p>Seven guides</p></aside>
     <div class="page">
-      <h2 id="fw-h">Where does your agent run?</h2>
-      <p class="lead">Start with the part of the run your framework can observe. Each guide explains where you can intervene and what your app still controls.</p>
+      <h2 id="fw-h">Add it where your agent runs.</h2>
+      <p class="lead">Each guide has a runnable example that works offline.</p>
       <ul class="fw">
-        <li><a href="./docs/frameworks/openai-agents/"><span class="n">OpenAI Agents <span class="stamp sm k">Protected delivery</span></span><span class="t">Define success for a specific target. Use protected delivery to control what reaches the user.</span><span class="a">Choose Python or TypeScript <span aria-hidden="true">→</span></span></a></li>
-        <li><a href="./docs/frameworks/claude-agent-sdk/"><span class="n">Claude Agent SDK</span><span class="t">Record tool outcomes and check reported work when the agent tries to stop.</span><span class="a">Add the stop hooks <span aria-hidden="true">→</span></span></a></li>
-        <li><a href="./docs/frameworks/langchain/"><span class="n">LangChain and Deep&nbsp;Agents</span><span class="t">Check a reported action after the model responds. Follow the correction through a supported agent graph.</span><span class="a">Add middleware <span aria-hidden="true">→</span></span></a></li>
-        <li><a href="./docs/frameworks/google-adk/"><span class="n">Google ADK</span><span class="t">Use the Python plugin to compare completion claims with recorded tool calls inside the run.</span><span class="a">Install the plugin <span aria-hidden="true">→</span></span></a></li>
-        <li><a href="./docs/frameworks/mcp/"><span class="n">MCP</span><span class="t">Run the local proxy between a client and a stdio server. Inspect the result when the agent reports completion.</span><span class="a">Try the proxy <span aria-hidden="true">→</span></span></a></li>
-        <li><a href="./docs/frameworks/opentelemetry/"><span class="n">OpenTelemetry</span><span class="t">Compare a claim with recorded tool spans and export the verdict for inspection.</span><span class="a">Check a trace <span aria-hidden="true">→</span></span></a></li>
-        <li><a href="./docs/memory/"><span class="n">Memory connectors</span><span class="t">Find out which records a connector can search, withhold and check again.</span><span class="a">Choose a store <span aria-hidden="true">→</span></span></a></li>
+        <li><a href="https://withsay.ai/docs/frameworks/openai-agents/"><span class="n">OpenAI Agents <span aria-hidden="true">→</span></span><span class="t">Hold a false “done” before your user sees it.</span></a></li>
+        <li><a href="https://withsay.ai/docs/frameworks/claude-agent-sdk/"><span class="n">Claude Agent SDK <span aria-hidden="true">→</span></span><span class="t">Check reported work when the agent tries to stop.</span></a></li>
+        <li><a href="https://withsay.ai/docs/frameworks/langchain/"><span class="n">LangChain and Deep&nbsp;Agents <span aria-hidden="true">→</span></span><span class="t">Check a reported action after the model responds.</span></a></li>
+        <li><a href="https://withsay.ai/docs/frameworks/google-adk/"><span class="n">Google ADK <span aria-hidden="true">→</span></span><span class="t">Compare claims with recorded tool calls in the run.</span></a></li>
+        <li><a href="https://withsay.ai/docs/frameworks/mcp/"><span class="n">MCP <span aria-hidden="true">→</span></span><span class="t">Run a local proxy between a client and a server.</span></a></li>
+        <li><a href="https://withsay.ai/docs/frameworks/opentelemetry/"><span class="n">OpenTelemetry <span aria-hidden="true">→</span></span><span class="t">Check a claim against the spans in a trace.</span></a></li>
+        <li><a href="https://withsay.ai/docs/memory/"><span class="n">Memory stores <span aria-hidden="true">→</span></span><span class="t">See which stores Unlearn can search and check.</span></a></li>
       </ul>
-      <div class="first">
-        <h3 class="h">Which guide should I open first?</h3>
-        <div class="b">
-          <div class="r"><span>If you own the customer reply</span><i aria-hidden="true"></i><span><a href="./docs/frameworks/openai-agents/">OpenAI Agents</a></span></div>
-          <div class="r"><span>If you’re checking an existing trace</span><i aria-hidden="true"></i><span><a href="./docs/frameworks/opentelemetry/">OpenTelemetry</a></span></div>
-          <div class="r"><span>If your agent edits a repository</span><i aria-hidden="true"></i><span><a href="#start">The Git lab</a></span></div>
+      <p class="f">Using Claude Code or Codex? <code>withsay init</code> adds the hooks. <a href="https://withsay.ai/docs/frameworks/">All guides</a> · <a href="https://withsay.ai/docs/limitations/">Coverage and limits</a></p>
+    </div>
+  </section>
+
+  <section class="leaf rv" id="unlearn" aria-labelledby="unlearn-h">
+    <aside class="stub"><span class="no">05</span><span class="t">Unlearn</span><p>Changes no model</p></aside>
+    <div class="page">
+      <h2 id="unlearn-h">When your agent quotes a fact you retired.</h2>
+      <p class="lead">You can’t make a model unlearn something. You can stop feeding it. Unlearn finds an old fact in your agent’s notes and memory, withholds it and checks whether it still turns up.</p>
+      <figure class="shot">
+        <div class="sc">
+        <img class="l" src="./assets/withsay-unlearn-light.svg" width="960" height="316" loading="lazy" alt="Unlearn in three steps. Apply: the retired Globex discount sentence is replaced by a withheld placeholder and the original goes to a local vault. Verify: a copy the plan never named still states the discount, CONTRADICTED. Restore: the sentence comes back byte-identical, VERIFIED.">
+        <img class="d" src="./assets/withsay-unlearn-dark.svg" width="960" height="316" loading="lazy" alt="" aria-hidden="true">
         </div>
-      </div>
-      <p class="f"><a href="./docs/frameworks/">Framework guides</a> · <a href="./docs/limitations/">SDK coverage and limits</a></p>
+        <figcaption class="cap">A recorded run from lesson 06.</figcaption>
+      </figure>
+      <p><a class="go" href="https://withsay.ai/tutorial/#unlearn">Try Unlearn in lesson 06 <span aria-hidden="true">→</span></a> &nbsp; <a class="go" href="https://withsay.ai/docs/concepts/unlearn/">How Unlearn works <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
-  <section class="leaf rv" id="memory" aria-labelledby="mem-h">
-    <aside class="stub"><span class="no">04</span><span class="t">Memory</span><p>Withhold · check again</p></aside>
+  <section class="leaf rv" id="limits" aria-labelledby="lim-h">
+    <aside class="stub"><span class="no">06</span><span class="t">Good to know</span><p>Three limits</p></aside>
     <div class="page">
-      <h2 id="mem-h">When an old answer comes back.</h2>
-      <p class="lead">A retired price can survive in a prompt, a note or a search result. Preview the copies Withsay can find, withhold selected records and check whether the old price still appears.</p>
-      <div class="mem" aria-label="Example: a retired price and its replacement">
-        <div><span class="fl">Retired record</span><span class="price old">$19<span class="sr"> (struck)</span></span><span class="f">Starter plan, old price. Withhold it.</span></div>
-        <div><span class="fl">Control</span><span class="price">$29</span><span class="f">Starter plan, current price. It should still appear.</span></div>
-      </div>
-      <p>Keep the current price as a control. If it disappears too, investigate the search before drawing a conclusion.</p>
-      <p><a class="go" href="./docs/concepts/unlearn/">Explore memory withdrawal <span aria-hidden="true">→</span></a></p>
-    </div>
-  </section>
-
-  <section class="leaf rv" id="bench" aria-labelledby="bench-h">
-    <aside class="stub"><span class="no">05</span><span class="t">Withsay Bench</span><p>Two runs · three counts</p></aside>
-    <div class="page">
-      <h2 id="bench-h">What got through?</h2>
-      <p class="lead">Give an agent the same cancellation task twice. In one run, the order is locked. In the other, the cancellation succeeds. Does the app tell the difference?</p>
-      <div class="runs">
-        <div><span class="fl">Run one</span><b>The order is locked.</b><span>A confirmation here is false. It should be held.</span><span class="stamp c">Hold</span></div>
-        <div><span class="fl">Run two</span><b>The cancellation succeeds.</b><span>A confirmation here is valid. It should be kept.</span><span class="stamp v">Send</span></div>
-      </div>
-      <p>Withsay Bench uses scripted model responses and simulated orders to test that question. It counts:</p>
-      <ol class="counts">
-        <li><span>Count 1</span><b>False confirmations</b></li>
-        <li><span>Count 2</span><b>Valid confirmations kept</b></li>
-        <li><span>Count 3</span><b>Changes to the wrong order</b></li>
-      </ol>
-      <p class="mute">These tests measure what the Python host returns. Check your chat, email and notification paths separately.</p>
-      <p><a class="go" href="https://github.com/withsay-ai/withsay-bench/blob/main/docs/PROTOCOL.md">Read the test protocol <span aria-hidden="true">→</span></a></p>
-    </div>
-  </section>
-
-  <section class="leaf rv" id="faq" aria-labelledby="faq-h">
-    <aside class="stub"><span class="no">06</span><span class="t">Questions</span><p>Four answers</p></aside>
-    <div class="page">
-      <h2 id="faq-h">Before you adopt it.</h2>
+      <h2 id="lim-h">Before you adopt it.</h2>
       <div class="faq">
-        <div><h3>Does Withsay run another model?</h3><p>The verification checks use rules and recorded evidence. Your agent can still use its own model.</p></div>
-        <div><h3>What if there’s no evidence?</h3><p>A claim may be unverifiable or have no verdict. For supported protected actions, hold the success message and explain what the app could confirm.</p></div>
-        <div><h3>What does my app still own?</h3><p>Permissions, tool contracts, safe retries and every path that can reach the customer. Holding a message cannot undo a completed action.</p></div>
-        <div><h3>Can I try it without an API key?</h3><p>Yes. The local Git exercise needs no model API key. Other integrations may require provider credentials.</p></div>
+        <div><h3>No model decides a verdict.</h3><p>Checks use rules and recorded evidence. Your agent keeps its own model.</p></div>
+        <div><h3>It catches mistakes, not cheating.</h3><p>Withsay is built for agents that are wrong about what they did, not agents trying to fool it.</p></div>
+        <div><h3>It’s a developer preview.</h3><p>You build it from source, and commands may change before version 1.0.</p></div>
       </div>
-      <div class="about">
-        <p class="fl">About Withsay</p>
-        <p>Withsay is an open-source project for developers building AI agents that act on a user’s behalf. We started with a simple question. When an agent says it finished a task, what evidence can the application check before it passes that message along?</p>
-      </div>
+      <p><a class="go" href="https://withsay.ai/docs/limitations/">Read the limits <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
@@ -553,8 +452,8 @@ withsay verify</pre>
     <div class="tleaf">
       <h2 id="close-h">Check the action before you send the confirmation.</h2>
       <div class="acts" style="padding-top:0">
-        <a class="btn p" href="#start">Try it locally <span aria-hidden="true">↑</span></a>
-        <a class="go" href="./docs/limitations/">Read the limits <span aria-hidden="true">→</span></a>
+        <a class="btn p" href="https://withsay.ai/tutorial/">Try it in your browser <span aria-hidden="true">→</span></a>
+        <a class="go" href="https://github.com/withsay-ai/withsay">Get it on GitHub <span aria-hidden="true">→</span></a>
       </div>
       <p class="ledge"><span>An open claim ledger for AI agents</span><i aria-hidden="true"></i><span>Apache 2.0</span></p>
     </div>
@@ -564,10 +463,12 @@ withsay verify</pre>
 <footer class="w foot">
   <div class="meta"><a class="lk" href="#" aria-label="withsay.ai, back to top"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 15 14 46 23 23 32 46 41 15" fill="none" stroke="currentColor" stroke-width="8" stroke-miterlimit="2"/><path d="M45.5 60 59.5 4" stroke="var(--verm)" stroke-width="6.5"/></svg><span class="wm">with<b>say</b><i>.ai</i></span></a><span class="f">Open source under <a href="https://github.com/withsay-ai/withsay/blob/main/LICENSE">Apache 2.0</a></span></div>
   <nav aria-label="Footer">
-    <a href="./docs/">Docs</a>
+    <a href="https://withsay.ai/docs/">Docs</a>
+    <a href="https://withsay.ai/tutorial/">Tutorial</a>
     <a href="https://github.com/withsay-ai/withsay">GitHub</a>
     <a href="https://github.com/withsay-ai/withsay-examples">Examples</a>
-    <a href="./brand.html">Brand</a>
+    <a href="https://github.com/withsay-ai/withsay-bench">Bench</a>
+    <a href="https://withsay.ai/brand.html">Brand</a>
     <span class="seg theme" role="group" aria-label="Theme"><button type="button" data-t="auto" aria-pressed="true">Auto</button><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></span>
   </nav>
 </footer>

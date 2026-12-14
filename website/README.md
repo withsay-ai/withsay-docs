@@ -2,6 +2,7 @@
 
 - `index.html`: the homepage. One self-contained page built from the December 2026 website and marketing playbook (sections 05 to 15). It opens on a simulated order cancellation (Failed, Pending, Cancelled) and continues with how it works, the local Git lab (`#start`), the framework picker (`#frameworks`), one memory example, the method-only Withsay Bench section (`#bench`), four questions and a short About.
 - `previous/index.html`: the site before December 13, 2026, unchanged apart from a banner, `noindex`, a canonical link to `/` and its relative links pointing one folder up. The homepage sends the old deep links `#study`, `#receipt`, `#examples` and `#product` there, so inbound links keep working. `#demo` now lands on the new demo; the previous walkthrough is still at `/docs/demo/`.
+- `tutorial/index.html`: the Withsay tutorial, interactive, at `/tutorial/` (see "The tutorial page" below). It is labelled Tutorial, not Learn, so it doesn't read as a pair with Unlearn.
 - `share.png`: the 1200 x 630 social preview from the playbook's share image brief.
 - `brand.html`: the brand style guide, copied from `docs/source/brand-style-guide.html` with one bug fix (item 12 below).
 
@@ -13,6 +14,14 @@
 - The Git lab follows `docs/site/content/docs/first-receipt.mdx` with a temporary bare remote. It was run against core a22b4a5 on December 13, 2026: CONTRADICTED with exit 2, VERIFIED with exit 0, then `ok · 4 entries · 2 checkpoints` from `withsay verify`.
 - No analytics. The page loads Libre Franklin and Sometype Mono from Google Fonts, like the previous site.
 - Without JavaScript the demo shows a static three-row comparison in place of the buttons. Theme follows the system; the footer's Auto / Light / Dark control keeps the `withsay-theme` choice from the previous site.
+
+## The tutorial page
+
+- A ladder of playgrounds, one per level of agent: lesson 01 checks a one-prompt summary against its source report; lesson 02 breaks a refund tool in LangChain, OpenAI Agents, Google ADK or Claude Agent SDK tabs; lesson 03 is protected delivery with OpenAI Agents; lesson 04 is a Deep Agents coordinator and billing sub-agent; lesson 05 checks a coding agent's push claim. Unlearn is a featured part after the ladder: why it works at the application level, lesson 06 (a retired price, in a terminal replay) and lesson 07 (Unlearn in eight frameworks, with what each integration supports). Lesson 08 runs both on your machine.
+- Every verdict and instruction on the page is the daemon's own. The 32 summaries in lesson 01, the 18 refund traces in lesson 02 and the sub-agent and coordinator traces in lesson 04 were sent to a real `withsay serve` with `Client.witness` on December 13, 2026, in the shape the adapters record. Lesson 03's results are rows of `spec/conformance/clients/protected.json`, with the order id shown as A-17. Lessons 05 to 07 replay recorded command output. Agent replies after a correction are scripted, as in the examples, and labelled "Scripted".
+- Not covered, because there is no real example yet: OpenAI Agents handoffs, ADK multi-agent, and autonomous agents other than the coding agent. The MCP proxy is left out of lesson 02 because it sees only its own calls.
+- Same tokens, components and motion as the homepage (copied, not shared, because each page stands alone). Progress is kept in this browser only, under `withsay-learn` in `localStorage`. Without JavaScript each lesson shows its full record as a static transcript or table.
+- The homepage links it from the header ("Tutorial"), the footer and the local lab section.
 
 ## View locally
 
