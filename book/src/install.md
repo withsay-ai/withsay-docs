@@ -1,11 +1,20 @@
 <!-- Written by book/sync.py from site/content/docs/install.mdx; edit that file. -->
 # Build and verify a local installation
 
-You end with one `withsay` binary that answers `withsay -V`, and you know which files it will write. Nothing is published yet: there is no crate, package or release binary, so you build from the repository. The build downloads crates; the binary writes no file until you run a command that records.
+You end with one `withsay` binary that answers `withsay -V`, and you know which files it will write. Release [v0.1.0](https://github.com/withsay-ai/withsay/releases/tag/v0.1.0) has binaries for macOS and Linux; Windows and the client libraries build from the repository. Nothing is on crates.io, PyPI or npm. A build downloads crates; the binary writes no file until you run a command that records.
+
+## Install a release binary
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/withsay-ai/withsay/v0.1.0/install.sh
+sh install.sh --version v0.1.0 --prefix ~/.local   # installs ~/.local/bin/withsay
+```
+
+The script checks the archive against `SHA256SUMS`. The release is not signed: the checksums show the archive matches the list, not who built it.
 
 ## The `withsay` binary
 
-You need Rust 1.95 or newer (edition 2024) and `git` on your `PATH`. withsay asks the `git` binary for remote state, so your credential helpers and SSH config apply. The test re-run probe also needs a sandbox:
+To run it you need `git` on your `PATH`; to build it, Rust 1.95 or newer (edition 2024). withsay asks the `git` binary for remote state, so your credential helpers and SSH config apply. The test re-run probe also needs a sandbox:
 
 | System | Sandbox for the test re-run probe |
 | --- | --- |
@@ -94,9 +103,9 @@ npm install ./clients/typescript                   # from your project, with the
 
 Entry points: `withsay`, and under it `claude-agent-sdk`, `langchain`, `openai-agents`, `mem0`, `strike`, `revocation`, `unlearn` and `testing`. The frameworks are optional peer dependencies: install the ones you use.
 
-## Release pipeline (built, not run)
+## Release pipeline
 
-`.github/workflows/release.yml` builds binaries for macOS and Linux, the Python wheel and sdist, and the TypeScript tarball, with `SHA256SUMS` and a manifest. It has not been run: it starts only when the owner pushes a tag beginning with `v`. Signing and each registry publish step stay off until the owner configures them, and the crates job would be refused today because workspace dependencies carry no version. Signing and publishing also wait for a release decision about the built files, read from the repository variable `RELEASE_DECISION`. The gate is a consistency check, not an authorization: anyone who can set repository variables can pass it. `scripts/release/dry_run.sh` builds what it can for your own machine and uploads nothing.
+`.github/workflows/release.yml` builds binaries for macOS and Linux, the Python wheel and sdist, and the TypeScript tarball, with `SHA256SUMS` and a manifest. It runs when a maintainer pushes a tag beginning with `v`, and creates the release page with those files. Signing and each registry publish step stay off until the owner configures them, and the crates job would be refused today because workspace dependencies carry no version. Signing and publishing also wait for a release decision about the built files, read from the repository variable `RELEASE_DECISION`. No decision is recorded for v0.1.0, so its run shows that gate as failed and nothing is signed. The gate is a consistency check, not an authorization: anyone who can set repository variables can pass it. `scripts/release/dry_run.sh` builds what it can for your own machine and uploads nothing.
 
 `install.sh` is for a release you name:
 

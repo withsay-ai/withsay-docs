@@ -3,7 +3,7 @@ title: Choose a compatible release
 description: Tested combinations and the label check.
 ---
 
-There is no published release, package or tag to choose. The combination that is built and tested is one commit of [core](https://github.com/withsay-ai/withsay): it holds the binary and both clients, and pins the docs, examples and bench tools. Use them from the same commit.
+The latest release is [v0.1.0](https://github.com/withsay-ai/withsay/releases/tag/v0.1.0). No package is on a registry. The combination that is built and tested is one commit of [core](https://github.com/withsay-ai/withsay), which a release tag names: it holds the binary and both clients, and pins the docs, examples and bench tools. Use them from the same commit.
 
 ```sh
 git submodule status      # the docs, examples and tools revisions
@@ -32,7 +32,7 @@ Each adapter declares the framework range it supports. CI installs the version i
 
 ## Which number is which
 
-- **Release number:** none yet.
+- **Release number:** the git tag, `v0.1.0`. It equals the binary version.
 - **Package versions:** the binary and the clients are numbered separately.
 - **Milestones** (`v0.N`): rounds of work, not releases.
 - **Protocol generation:** the daemon protocol, `1`.
