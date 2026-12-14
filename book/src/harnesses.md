@@ -66,6 +66,7 @@ Event shapes unconfirmed. The Codex adapter is designed from a secondary source,
 
 Event shapes unconfirmed, including whether an idle handler can read the last assistant message. The intended design:
 
+- `withsay init --harness opencode` writes the plugin into `.opencode/plugins/` (`--scope user`: `~/.config/opencode/plugins/`), and `withsay uninstall` removes it. OpenCode 1.x loads it; 2.x does not run it yet.
 - A TypeScript shim, `plugins/opencode/withsay.ts`, forwards events to `withsay hook opencode event`. On `session.idle` it fetches the last assistant message and Withsay.ai witnesses it.
 - `experimental.session.compacting` adds the output of `withsay errata --inject opencode` to the compaction context.
 - OpenCode cannot be kept working by a hook, so a contradiction is never a block there; the erratum waits for the next injection. The compaction hook is experimental and the idle event is deprecated; both may change.

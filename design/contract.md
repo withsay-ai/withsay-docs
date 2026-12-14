@@ -1075,6 +1075,8 @@ Before coding, confirm event names and input fields against the current OpenAI C
 ### 7.5 OpenCode [v0.3]
 `plugins/opencode/withsay.ts` (≈60 lines, pin a minimum OpenCode version in a comment) forwards every event to `withsay hook opencode event` as one JSON line `{"event": <event>, "cwd": "<dir>", "last_assistant_message": "<text or null>"}`; on `session.idle` the shim fetches the last assistant message through `client` first. `experimental.session.compacting` pushes the stdout of `withsay errata --inject opencode` (plain text) onto `output.context`. The adapter maps `event.type == "session.idle"` to `HookEvent::Stop` (session = `event.properties.sessionID`), everything else to `Noop`. OpenCode cannot be blocked: `render` always returns `{}`; the erratum waits for the next injection.
 
+**Install (0.1.1).** The binary carries a copy of that file, held byte-identical by a test. `withsay init --harness opencode` writes it to `<repo>/.opencode/plugins/withsay.ts`, or with `--scope user` to `$XDG_CONFIG_HOME/opencode/plugins/` (default `~/.config`); a copy already in the older `plugin/` directory is used instead, so it is not loaded twice. A file that differs is never overwritten or removed; `uninstall` takes out only the shipped text, and `--dry-run` prints it. The plugin loads in OpenCode 1.x. OpenCode 2.x has another plugin API and does not run it; porting is not in scope yet.
+
 ## 8. `withsay-trace` [v0.3] (agent D)
 Pure: no network, no database, no git. The CLI supplies text and stores results.
 ```rust
