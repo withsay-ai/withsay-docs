@@ -1,7 +1,7 @@
 <!-- Written by book/sync.py from site/content/docs/limitations.mdx; edit that file. -->
 # Know what remains unverified
 
-withsay is pre-release. Limits are grouped by claim, integration and storage route.
+withsay is an early release (0.x): the CLI, the client APIs and the formats may change before 1.0. Limits are grouped by claim, integration and storage route.
 
 ## Limits by claim
 
