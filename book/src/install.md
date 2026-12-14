@@ -6,7 +6,7 @@ You end with one `withsay` binary that answers `withsay -V`, and you know which 
 ## Install a release binary
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/withsay-ai/withsay/v0.1.0/install.sh
+curl -fsSLO https://github.com/withsay-ai/withsay/raw/v0.1.0/install.sh
 sh install.sh --version v0.1.0 --prefix ~/.local   # installs ~/.local/bin/withsay
 ```
 
