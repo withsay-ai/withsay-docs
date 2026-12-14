@@ -62,7 +62,7 @@ Python names shown; TypeScript uses camelCase in an options object.
 
 ## What holds an answer
 
-*Added 2026-12-12; unreleased.* These settings are separate. Most of them change what one kind of failure does, and only `run_protected` requires positive evidence before an answer is shown.
+*Added in v0.1.0.* These settings are separate. Most of them change what one kind of failure does, and only `run_protected` requires positive evidence before an answer is shown.
 
 | Setting | What it does | What it does not hold |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ When a run calls more than one tool whose contract has a `done` condition, have 
 
 ## Session state is bounded
 
-*Added 2026-12-12; unreleased.* A trace recorder keeps at most 5,000 calls and 6 MiB. Past that it drops its oldest calls, pending ones last, and reports partial coverage. The adapters keep state for at most 1,024 session labels and evict the least recently used, so a label used again after eviction starts with an empty trace and reports partial coverage. Other labels keep full coverage, apart from a few taken for evicted ones once very many have been evicted (see [limitations](/limitations)). `close_session(session)` and `clear_sessions()` (`closeSession`, `clearSessions`) release that state yourself.
+*Added in v0.1.0.* A trace recorder keeps at most 5,000 calls and 6 MiB. Past that it drops its oldest calls, pending ones last, and reports partial coverage. The adapters keep state for at most 1,024 session labels and evict the least recently used, so a label used again after eviction starts with an empty trace and reports partial coverage. Other labels keep full coverage, apart from a few taken for evicted ones once very many have been evicted (see [limitations](/limitations)). `close_session(session)` and `clear_sessions()` (`closeSession`, `clearSessions`) release that state yourself.
 
 ## When the daemon is down
 

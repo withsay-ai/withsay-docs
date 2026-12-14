@@ -61,7 +61,7 @@ Until a run against the real product is recorded for an item, treat it as unsupp
 
 ### Protected delivery
 
-*Added 2026-12-12; unreleased.* [`run_protected`](/frameworks/openai-agents#protected-delivery) (OpenAI Agents adapters) does not cover the cases below.
+*Added in v0.1.0.* [`run_protected`](/frameworks/openai-agents#protected-delivery) (OpenAI Agents adapters) does not cover the cases below.
 
 - A write tool with no contract: it is treated as a read.
 - A write that failed or timed out being issued again. Without `operations` and `idempotency_arg`, a send-back lets the model call the write tool again, up to `max_retries + 1` times. For a tool that is not idempotent use `assurance="high"` or `max_retries=0`.
@@ -82,6 +82,7 @@ Until a run against the real product is recorded for an item, treat it as unsupp
 - **A withdrawn fact comes back in other words.** Only literal copies, tagged items and declared derivatives are reached. Action: Run `verify` on each route; read `not_observed` as unknown. Evidence needed: a matcher of meaning; none is built.
 - **Another writer's edit is lost.** A LangGraph `BaseStore` has no conditional write. Action: Pass `compare_and_set`, or set `require_conditional=True`. Evidence needed: A conditional write in the store.
 - **A correction recorded during a write is missed.** A correction recorded between a write's check and its recheck is found at the next strike or scan, not by the recheck. This is the recheck under `on_incomplete="stop"`. Action: Run `strike(apply=True)` again after concurrent corrections. Evidence needed: A recheck that also reads corrections.
+- **A half-written ledger line stops new receipts.** A daemon or machine stopped in the middle of an append can leave `log/entries.jsonl` ending in an incomplete line. Every later write is then refused with `log/entries.jsonl ends with an incomplete line`. Receipts already written stay in the file and are still checked, but `withsay verify` fails on such a ledger and reports `incomplete last line at byte N`. No command repairs it ([issue #13](https://github.com/withsay-ai/withsay/issues/13)). Action: Keep a copy of the damaged file. For a managed scope, follow "Truncated tail" in the [operator runbook](https://github.com/withsay-ai/withsay-docs/blob/main/ops/RUNBOOK.md). Evidence needed: A repair command that keeps the cut bytes; none is built.
 
 ### Withholding a subject
 
@@ -145,7 +146,7 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 
 ### Version checks, protected delivery, conditional writes and session state
 
-*Added 2026-12-12; unreleased.*
+*Added in v0.1.0.*
 
 #### Source versions
 
@@ -187,7 +188,9 @@ A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial cov
 | A Linux sandbox without `bwrap`; a Windows sandbox | Not implemented; the test re-run refuses unless unsandboxed runs are allowed |
 | A TypeScript adapter for Google ADK | None |
 | Memory connectors for TypeScript stores other than Mem0 | None |
-| Tenants sharing a ledger root; a lost connector write reply; two holds on one text | Use one root per tenant; do not retry; do not restore a text the other hold covers. Each is under manual review until design §21 is built |
+| Tenants sharing a ledger root | Use one root per tenant. A `guard_scope` is declared by the host and not authenticated. |
+| Settling every lost connector write reply without a person | A write that raised at or after the store call reads `unknown`. Run `reconcile`; declare by hand what cannot be read back. Do not release the hold, and do not apply again under a new operation id. |
+| Finding every overlap between two holds | `restore` leaves what another active hold matches by its markers or version tags. Compare by hand a copy they may not match, and before any `restore --from-vault`; do not restore a text another hold covers. |
 
 ## What the December 2026 review covered and did not
 
