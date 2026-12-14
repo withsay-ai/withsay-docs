@@ -1,6 +1,6 @@
 ---
-title: Agent frameworks
-description: Library mode. A local daemon, a Python and a TypeScript client, and adapters that gate an agent's final answer against its own tool calls.
+title: Choose a framework
+description: Compare adapters before wiring one.
 ---
 
 Coding agents have a world withsay can look at: git, files, tests, GitHub. An order-support agent's world is its own tools. So in library mode withsay checks the agent's claims against the tool calls of its run (tier 0, see [Verdicts](/concepts/verdicts#two-tiers)).
@@ -31,6 +31,19 @@ No client starts the daemon for you. (`withsay.testing.Daemon`, used by the exam
 
 For a hand-built LangGraph `StateGraph`, or any other loop, call `Client.witness` yourself with a trace you record with `TraceRecorder`.
 
+## Where each adapter can act
+
+The common [options](#options-every-adapter-takes) set policy; only the extra ones are listed.
+
+| Adapter | Earliest interception | Events it needs | Extra policy options | Not supported |
+| --- | --- | --- | --- | --- |
+| Claude Agent SDK | Before a prompt and before each tool | `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Stop`, `SubagentStop` | `tiers`, `resumed`, `write_tools` (Python); no `on_exhausted="raise"` | Rewriting a live session's context; the slow test re-run through callbacks |
+| LangChain, Deep Agents | Before each model call and tool | `wrap_model_call`, `wrap_tool_call`, `after_model` | `write_tools`, `write_args` | Hand-built graphs, `create_react_agent`; a sub-agent without the middleware |
+| OpenAI Agents SDK | Before each model call (errata). It blocks at the final answer; `run_protected` also refuses a write to an undeclared target before it runs | `report_completion`, output guardrail | `min_evidence`, `run_protected` | Write-back refusal; streaming, structured `output_type`, server-managed conversations; handoffs and hosted tools under `run_protected` |
+| Google ADK | Before each model call and tool | plugin model and tool callbacks | `write_tools`, `write_args`, `gate_agents` | Holding partial text already streamed; TypeScript |
+| MCP proxy | When the agent calls `report_completion` | its `tools/call` traffic | `--read`, `--write`, `--source` | Calls to tools not behind it; an agent that never reports is not checked |
+| OpenTelemetry | After the fact, on `witness` | `execute_tool` or MCP `tools/call` spans | your `coverage` vouch | Blocking or rewriting anything |
+
 ## Options every adapter takes
 
 Python names shown; TypeScript uses camelCase in an options object.
@@ -42,7 +55,7 @@ Python names shown; TypeScript uses camelCase in an options object.
 | `tiers` | `(0,)`; `(0, 1)` for the Claude Agent SDK | `1` also runs the coding probes on text claims. |
 | `max_retries` | `2` | How many times one turn can be sent back. |
 | `on_exhausted` | `"allow"` | After the last retry: `"allow"` releases the answer, `"raise"` raises `WithsayContradicted`. Not supported by the Claude Agent SDK adapter. |
-| `strict` | `False` | Re-raise daemon errors instead of failing open. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`. |
+| `strict` | `False` | Re-raise daemon errors instead of failing open. It does not stop a write after a cut scan; that is `on_incomplete="stop"`. |
 | `on_incomplete` (`onIncomplete`) | `"proceed"`; `"stop"` under the `strict` profile | `"stop"` holds an answer, or refuses a write, when the check of it was cut or did not run in full, and raises `WithsayIncomplete`. See [When a check was cut](#when-a-check-was-cut). Not an option of the MCP proxy or of OpenTelemetry ingest. |
 | `errata_scope` | `"session"` | `"session"` injects this session's errata; `"all"` injects every active erratum of the ledger. |
 | `tools` | none | Tool effects, `{"get_order": "read", "refund_order": "write"}`. See [Coverage](/concepts/coverage#tool-effects). |
@@ -69,7 +82,7 @@ When a run calls more than one tool whose contract has a `done` condition, have 
 
 ## When the daemon is down
 
-By default an adapter does not turn a daemon failure into a blocked answer. If the daemon cannot be reached, the adapter logs one warning per process and behaves as if nothing was contradicted. The exception is [`run_protected`](/frameworks/openai-agents#protected-delivery), which holds the answer. Pass `strict=True` to raise `WithsayUnavailable` instead. `strict` re-raises daemon errors. It does not stop a write after a cut scan; that is `on_incomplete="stop"`.
+By default an adapter does not turn a daemon failure into a blocked answer. If the daemon cannot be reached, the adapter logs one warning per process and behaves as if nothing was contradicted. The exception is [`run_protected`](/frameworks/openai-agents#protected-delivery), which holds the answer. Pass `strict=True` to raise `WithsayUnavailable` instead.
 
 ## When a check was cut
 
@@ -89,7 +102,7 @@ By default a cut check changes nothing: the answer is released, and the write go
 | Google ADK (Python) | The final answer is replaced by the `withsay_check` call; after `max_retries` the plugin raises. |
 | Mem0, LangGraph Store connectors | `add` and `put` raise before the write. See [Memory connectors](/memory#when-the-check-was-cut). |
 
-A streamed answer has already left when its check returns, so `"stop"` cannot hold it. The default stays `"proceed"` because changing it would start failing writes for callers that never asked. Whether it should become the default is an owner decision.
+A streamed answer has already left when its check returns, so `"stop"` cannot hold it.
 
 ## What tier 0 can and cannot tell you
 

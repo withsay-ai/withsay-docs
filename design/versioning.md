@@ -18,7 +18,7 @@ above by `scripts/versions.py`; the policy file `versions.policy.json` records t
 | Receipt format | `https://withsay.ai/receipt/v0.1` | `crates/withsay-core/src/lib.rs`, `spec/schemas/` | the `predicateType` written into every receipt; the schema ids carry `receipt-v0.1` |
 | Receipt specification | `v0.1` and `v1.0 release candidate 1` | `spec/receipt-*.md` | two written documents of the format; both are kept |
 | Lineage document | `withsay-lineage/1` | `crates/withsay-lineage/src/model.rs`, `spec/lineage/graph.schema.json` | the JSON that `withsay lineage --format json` writes |
-| Roadmap rows | `v0.1` to `v0.11` | `README.md` | milestone names in the Status table. They are not release numbers, and `v0.10` has no row |
+| Roadmap rows | `v0.1` to `v0.11` | `REFERENCE.md` (from the next release; before it, `README.md`) | milestone names. They are not release numbers, and `v0.10` has no row |
 
 Not read: the manifests under `examples/` and `docs/site/package.json` (`0.0.0`, private). They are not product labels.
 There is no label for the spec corpus (`spec/conformance`, `spec/vectors`) as a whole; its parts are identified by the
@@ -76,7 +76,8 @@ does not read the meaning of a status, so a status other than `descriptive` chan
 - It reads the files named in section 1 and, when given one, the output of `withsay -V` or a saved `health` reply.
   Without those, the daemon is not asked, and the table shows no `binary.` or `health.` row.
 - It compares each label with the policy file, and compares the labels that name one thing with each other (a manifest
-  with its module constant and with the README table).
+  with its module constant and with the label table). From the next release that table is in `REFERENCE.md`;
+  before it, the table is read from the README.
 - It does not establish that a published package carries the number, that a tag exists, or that two machines built the
   same binary. It does not choose a number.
 - `.github/workflows/versions.yml` runs the check and its tests on the paths that hold labels. Nothing in the workflow

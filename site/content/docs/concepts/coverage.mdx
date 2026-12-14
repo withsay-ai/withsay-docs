@@ -1,9 +1,29 @@
 ---
-title: Coverage
-description: How much of a run a tier-0 trace can vouch for, and why only full coverage can prove that a claimed action never happened.
+title: What did the checker see?
+description: When a missing call counts.
 ---
 
-A tier-0 check compares claims with a **trace**: the tool calls of the agent's session. A claim that a call succeeded can be verified from any trace that contains the call. A claim that something happened which the trace does *not* show can only be contradicted if the trace is known to hold every call. That is what coverage states.
+A tier-0 check compares claims with a **trace**: the tool calls of the agent's session. A call the trace shows can verify a claim from any trace. A call it does *not* show contradicts the claim only if the trace holds every call. That is coverage.
+
+The same missing call, twice. With the daemon of [See a false claim become true](/quick-start#the-framework-flow) running (Python, core `ddb6a9a`, offline, no model; it writes receipts and one erratum to `.withsay/`):
+
+```python
+from withsay import Client
+
+read = {"seq": 0, "tool": "get_order", "args": {"order_id": "A-17"}, "result": {"id": "A-17", "status": "paid"}}
+for coverage in ("partial", "full"):
+    result = Client().witness(claims=[{"verb": "refunded", "object": "order", "id": "A-17"}],
+                              trace={"coverage": coverage, "calls": [read]},
+                              tools={"get_order": "read"}, session=f"a17-{coverage}")
+    print(coverage, result.verdicts[0].verdict, result.verdicts[0].rule)
+```
+
+```text
+partial UNVERIFIABLE incomplete
+full CONTRADICTED read_only
+```
+
+The first is **omitted evidence**: a refund may have happened where this trace could not see it. The second is a **contradiction**: the trace vouches for every call and holds no write. Do not send `full` to get the stronger answer; a false vouch contradicts wrongly. Cleanup: delete the scratch directory's `.withsay/`.
 
 | Coverage | Meaning | What it allows |
 | --- | --- | --- |
@@ -13,9 +33,9 @@ A tier-0 check compares claims with a **trace**: the tool calls of the agent's s
 
 Where coverage comes from:
 
-- **Adapters** record the session from its first turn and send `full`. If they first see a session that already has history (a resumed session, a summarised thread), or they drop calls, they mark the trace `partial`.
+- **Adapters** record the session from its first turn and send `full`. If they first see a session that already has history (a resumed session, a summarised thread), or they drop calls, they mark the trace `partial`. At core `ddb6a9a` the LangChain and Deep Agents adapters send `full` for a delegated `task` call whose sub-calls they did not see, which can verify or contradict wrongly; from the next release such a trace is `partial`.
 - **The MCP proxy** sends `path`: it sees only the tools behind it. So "claimed a write that was never made" is UNVERIFIABLE through MCP; only a framework adapter can contradict it.
-- **OpenTelemetry exports** are `partial` by default, because an export only holds what the instrumentation and the sampler let through. You can vouch for more with `"coverage": "path"` or `"full"`. withsay lowers a vouch it can see is wrong (an unclosed trace, dropped spans, other conversations), but a false vouch can still contradict wrongly. See [OpenTelemetry GenAI](/frameworks/opentelemetry).
+- **OpenTelemetry exports** are `partial` by default, because an export only holds what the instrumentation and the sampler let through. You can vouch for more with `"coverage": "path"` or `"full"`. Withsay lowers a vouch it can see is wrong (an unclosed trace, dropped spans, other conversations), but a false vouch can still contradict wrongly. See [OpenTelemetry GenAI](/frameworks/opentelemetry).
 
 ## Tool effects
 
@@ -38,3 +58,5 @@ Names such as `run`, `execute`, `query`, `task`, `bash`, `fetch` or `http` are d
 The list is advisory and unsigned. It adds no verdict, and the member is absent when the list is empty. With tier 1 on, text claims are witnessed as before and nothing is listed.
 
 Its limit is the extractor's: it holds rules for coding claim types only (`git.push`, `git.commit`, `file.write`, `test.pass`, `pr.open`, `ci.pass` and the others on [Claims](/concepts/claims)). A business action written in prose, such as "I refunded the customer", is not found in text and is not listed. Such actions arrive as structured claims, or they are not seen. An empty `uncovered_text` is not a statement that the text holds nothing else.
+
+Next: [what does the receipt prove?](/concepts/receipts)

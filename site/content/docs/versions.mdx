@@ -1,9 +1,48 @@
 ---
-title: Version policy
-description: The check that compares every version label in the repository with a policy file, and what it does not establish.
+title: Choose a compatible release
+description: Tested combinations and the label check.
 ---
 
-`scripts/versions.py` reads each version label from the file it lives in: the manifests, the constants in the Rust and client sources, the schema ids under `spec/`, and the milestone rows and label table in the README. It prints them as a table. It changes no file and chooses no number.
+There is no published release, package or tag to choose. The combination that is built and tested is one commit of [core](https://github.com/withsay-ai/withsay): it holds the binary and both clients, and pins the docs, examples and bench tools. Use them from the same commit.
+
+```sh
+git submodule status      # the docs, examples and tools revisions
+withsay -V                # the binary you are running
+```
+
+A line marked `+` or `-` does not match the pin: run `git submodule update --init --recursive`. An older client against a newer daemon, or the reverse, is not a tested combination.
+
+## Supported combinations
+
+| Part | Version | What core CI runs it on |
+| --- | --- | --- |
+| `withsay` binary | `0.1.0` | Stable Rust on Linux, macOS and Windows; the minimum, Rust 1.95, on Linux |
+| Python client | `0.4.0` | Python 3.10 to 3.13 on Linux; LangChain, Deep Agents and ADK tests from 3.11 |
+| TypeScript client | `0.4.0` | Node 20 and 22 on Linux |
+
+Each adapter declares the framework range it supports. CI installs the version in the lockfile, not every version in the range.
+
+| Framework | Python (`withsay`) | TypeScript (`withsay`) |
+| --- | --- | --- |
+| Claude Agent SDK | `claude-agent-sdk>=0.2.191,<0.3` | `@anthropic-ai/claude-agent-sdk >=0.3.341 <0.4.0` |
+| LangChain | `langchain>=1.6,<2` | `langchain ^1.6.11`, `@langchain/core ^1.5.3` |
+| Deep Agents | `deepagents>=0.7.49,<0.8` | none declared |
+| OpenAI Agents SDK | `openai-agents>=0.27.0,<0.28` | `@openai/agents ~0.23.2` |
+| Google ADK | `google-adk>=2.16.1,<2.17` | no adapter |
+
+## Which number is which
+
+- **Release number:** none yet.
+- **Package versions:** the binary and the clients are numbered separately.
+- **Milestones** (`v0.N`): rounds of work, not releases.
+- **Protocol generation:** the daemon protocol, `1`.
+- **Receipt formats:** the `receipt/v0.1` predicate in signed receipts, and a 1.0 release candidate of the written specification.
+
+The values and the files they are read from are on [Understand version labels](/compatibility).
+
+## The label check
+
+`scripts/versions.py` reads each version label from the file it lives in: the manifests, the constants in the Rust and client sources, the schema ids under `spec/`, and the milestone rows and label table. It prints them as a table. It changes no file and chooses no number. From the next release the milestone rows and the label table are read from `REFERENCE.md`; before it, from the README.
 
 ```sh
 python3 scripts/versions.py                  # print the table
@@ -12,8 +51,8 @@ python3 scripts/versions.py --bin PATH       # also read `PATH -V`
 python3 scripts/versions.py --health FILE    # also read a saved daemon health reply
 ```
 
-`versions.policy.json` records the labels as they stand. Its `status` is `descriptive`: it records and chooses nothing. The check fails when a label moves without the policy moving with it, when two labels that name one thing differ (a manifest and its module constant, or a manifest and the README table), and when a label is read that the policy does not list.
+`versions.policy.json` records the labels as they stand. Its `status` is `descriptive`: it records and chooses nothing. The check fails when a label moves without the policy moving with it, when two labels that name one thing differ, and when a label is read that the policy does not list.
 
 Exit codes: 0 the labels match the policy, 1 they differ, 2 a label could not be read.
 
-What the check does not establish: that a published package carries a number, that a tag exists, or that a daemon is running; without `--bin` or `--health` the daemon is not asked. The meaning of each label, three candidate schemes with their costs, and one scheme marked `proposed` are in `docs/design/versioning.md`. Which scheme to adopt, and which numbers, is the owner's decision. This page lists the labels as they are on [Version labels](/compatibility).
+What the check does not establish: that a published package carries a number, that a tag exists, or that a daemon is running; without `--bin` or `--health` the daemon is not asked. The meaning of each label, three candidate schemes with their costs, and one scheme marked `proposed` are in `docs/design/versioning.md`. Which scheme to adopt, and which numbers, is the owner's decision.

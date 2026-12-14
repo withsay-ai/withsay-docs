@@ -57,7 +57,9 @@ account, and a dry run that works without one.
   `release-manifest.json` (artifact, size, sha256, git revision, build time). Signing is a separate, optional job
   that runs only if the owner has set a signing identity in repository secrets; the job is written and unused.
   Publishing to crates.io, PyPI and npm is separate, off by default, and each step needs a repository variable the
-  owner sets.
+  owner sets. Signing and publishing also wait for a `gate` job that reads a release decision about the built files
+  from the repository variable `RELEASE_DECISION`. The gate is a consistency check, not an authorization: anyone who
+  can set repository variables can pass it. A signed decision is deferred: it needs real keys.
 - `scripts/release/dry_run.sh`: builds what the workflow builds, locally, into `dist/`, writes the same manifest,
   and checks it with `scripts/release/verify_manifest.py` (re-hashes every file, reports mismatches).
 - `install.sh`: downloads a named release's archive for the host, verifies it against `SHA256SUMS` before use, and

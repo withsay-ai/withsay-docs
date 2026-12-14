@@ -599,3 +599,216 @@ And the ways it could act **wrongly**: a marker that an authorised document also
 | Q4 | Rewriting what a model reads (`withhold_context`, `mcp --withhold`): ship it, and on by default? | **Ship it, off by default.** The default round is notice + output guard; rewriting is one flag away and is recorded when used. |
 | Q5 | Guard default once a withholding exists: `block` or `report`? And fail open? | **`block`, fail open** on a daemon error (as every hook today), with `strict` for callers who want closed. A guard that only reports does not meet "stop being part of the output". |
 | Q6 | Sign guard sightings and store actions as receipts now, for withholdings only, while lineage's Q1 (blocks and injections for errata) stays open? | **Yes.** Traceability is this feature's point, and the receipts carry hashes only. Revisit lineage Q1 with the same shape afterwards. |
+
+---
+
+## 21. Framework review: uncertain outcomes, overlapping holds, hold scope, approval binding
+
+**Added 2026-12-13 (framework review).** Four changes, to §3.3, §5, §6, §8 and the connector interface of §10.2. The
+behaviour changes for a caller that changes nothing are rows 1 to 4, A and B of §21.5. Fixtures: the exchanges of
+`spec/conformance/unlearn/wire.json` whose name starts `reconcile:`, `restore coverage:`, `scan scope:`,
+`plan support:` or `approval binding:`.
+
+New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_coverage`, `hold_scope`, `channel_support`, `approval_binding` (listed in a new `unlearn::CAPABILITIES`), `receipt_required`, `status_contract`, `delivery_ack`, `request_bounds` (listed in `engine.rs`). Every wire member below is optional and is **sent only when `health.capabilities` lists its capability** (an older daemon may reject or ignore it). `protocol` stays `1`.
+
+### 21.1 Uncertain outcome and reconciliation (F01)
+
+- New action state **`unknown`** (Rust `ActionState::Unknown { phase, why }`, `phase` `apply` or `restore`, `why`
+  the connector's sentence of at most 200 characters; the manifest stores both). An `unknown` action counts as held: it
+  is in `remaining` and its hold keeps its guard. New `Outcome.state` value `"unknown"` in both client languages.
+- Who reports it: the SDK's `_act` maps a connector **exception** to `unknown` (today `failed` / `not_restored`).
+  A connector that itself knows the write was rejected keeps returning `failed` / `not_restored`. In every
+  connector (LangGraph, pgvector, Mem0, Graphiti), an exception raised before the connector's first mutating call to the
+  store is `failed` in `remove` and `not_restored` in `restore`; an exception raised by that call or after it is
+  `unknown`. So is a connector's own read after the write that contradicts it (the item is still there after a
+  delete): `unknown`, not `failed`. A connector does not catch the second kind: it returns `Outcome("unknown", why)` or lets it reach `_act`.
+  `restore` never returns `failed`; the four connectors that do so today return `not_restored`, and `_act` maps a
+  `failed` from any other connector's `restore` to `not_restored` before it reports. Without the capability the SDK sends today's states.
+- `unlearn_report` accepts `state: "unknown"` in both phases. The action leaves `Intent` (or the restore-pending
+  list) and is journaled as unknown. One signed receipt per channel, new rules **`outcome_unknown`** (apply phase) and
+  **`restore_unknown`** (restore phase), table below. Status words do not change (`partly_applied`, `partly_restored`); every
+  reply of `unlearn_apply`, `unlearn_report`, `unlearn_restore`, `unlearn_show` gains **`unresolved: [n, …]`**
+  (present only when not empty).
+- New op **`unlearn_reconcile`**. Params: `{"id", "results": [{"n", "available": bool, "present": bool,
+  "readback": string|null}], "declared_by": {"operator", "note"}?, "declare": {"<n>": "applied"|"not_applied"|
+  "restored"|"not_restored"}?}`. The daemon classifies; the client never names the outcome:
+
+  | Phase of the unknown action | Read-back | Transition | Signed rule |
+  | --- | --- | --- | --- |
+  | apply | equals the action's placeholder `[withheld W-… #n]` | `Applied` | `applied_reconciled` |
+  | apply | its salted hash equals the action's pre-hash (original) | back to `Intent`; returned in `pending` to be sent again under the same `operation_id` | none |
+  | apply | anything else, item present | `Skipped("conflict: changed since it was read")`; vault copy kept | `skipped` |
+  | apply | not a delete and absent; or `available: false` | stays `unknown` | none |
+  | apply | the action is a delete, `available: true`, `present: false` | `Applied` | `applied_reconciled` |
+  | restore | equals the vault original | `Restored` | `restored_reconciled` |
+  | restore | equals the placeholder | back to restore-pending; returned in `pending` with its original | none |
+  | restore | anything else, item present | `NotRestored("conflict: changed since it was read")` | `not_restored` |
+  | restore | the action was a delete, `available: true`, `present: false` | back to restore-pending; returned in `pending` with its original | none |
+  | restore | not a delete and absent; or `available: false` | stays `unknown` | none |
+
+  `declare` with `declared_by` settles an action that stays unknown; it is signed with
+  `observed.declared: "by the operator; not observed"` (rule `reconciled_declared` in the apply phase, `restore_declared` in the restore phase). The read-back text is hashed and
+  never stored. Reply: `{"id", "status", "actions": [{"n", "state", "decision", "receipt"}], "pending": […],
+  "unresolved": […], "receipts"}`. The same results for an action already settled the same way return
+  `replayed: true` (a top-level member, set only when this call signed nothing) and sign nothing. `receipts` has the
+  shape it has in the other ops; an action sent back to pending has `receipt: null`. An `n` that is not unknown and was not settled this way is `bad_request`.
+  `decision` in that reply is `"settled"`, `"pending"` (sent back to be dispatched again), `"unknown"` (stays) or
+  `"declared"`.
+- `unlearn_apply` with a known `operation_id` (a replay) returns the stored result with `status`, `pending` and
+  `actions` recomputed from the manifest: `actions` lists every action of the hold, the caller's included, with its
+  current state (`pending` is the actions still `Intent`), plus `unresolved`. A fully
+  successful apply therefore replays as `applied` with nothing pending. On core `ddb6a9a` it replays as
+  `partly_applied` with action 0 pending, labelled "no connector was given for this channel": a bug, fixed here.
+  `unlearn_restore`: unknown actions are listed in `unresolved`; when
+  nothing else is eligible the error is `invalid_state` "… have an unknown outcome; reconcile them first".
+  Today's "nothing to restore" stays `bad_request` for compatibility; the new `invalid_state` error can succeed after
+  `reconcile`.
+- Daemon-actor (file) actions are read by the daemon itself in `unlearn_reconcile`; the caller sends no result.
+- CLI: `withsay unlearn reconcile W-… [--declare N=applied|not-applied|restored|not-restored --operator NAME --note TEXT]`.
+  Exit 0 when nothing is left unresolved, 3 otherwise.
+- Python (TypeScript mirrors in camelCase):
+
+  ```python
+  @dataclass(frozen=True)
+  class Read:                      # what a connector sees now
+      present: bool
+      text: str | None = None
+  class Connector(Protocol):       # optional method, looked up with getattr
+      def read(self, action: Pending) -> Read | None: ...     # None or an exception = not available
+  def apply(client, plan, connectors=(), *, operation_id=None, bound=True, approval=None, resume: bool = False) -> Applied
+  def reconcile(client, id, connectors=(), *, declare: Mapping[int, str] | None = None,
+                declared_by: Mapping[str, str] | None = None) -> Reconciled
+  # Applied, Restored, Reconciled gain: unresolved: tuple[int, ...] = (); conflicts: Mapping[str, int] = {}; replan: str | None = None
+  ```
+
+  `acted` in `Applied` and `Restored` leaves out the states `intent`, `unknown` and `still_withheld` as well as
+  today's `skipped`, `failed`, `pending` and `not_restored`; they are listed under `looked_at`.
+  On a replay the SDK now settles the returned `pending` actions; it never dispatches an `unknown` action again
+  before `reconcile` moved it back to pending. `read` is added to the LangGraph, pgvector, Mem0 and Graphiti
+  connectors.
+
+`restored_reconciled`, and `restore_declared` with `restored`, are restore rules: after one, the guard is released
+when the rule of §21.2 ("When the guard is released") allows it (`released`, once). `applied_reconciled`, and a declaration of `applied`,
+`not_applied` or `not_restored`, never release it. A declared `not_applied` is stored as `Failed`.
+
+One claim type per rule stays:
+
+| Rule | Phase | Claim type and verdict |
+| --- | --- | --- |
+| `outcome_unknown` | apply | those of `failed` (UNVERIFIABLE) |
+| `restore_unknown` | restore | those of `not_restored` |
+| `applied_reconciled` | apply | those of `applied` |
+| `restored_reconciled` | restore | those of `restored_reported` (UNVERIFIABLE: the read-back is what the caller sent) |
+| `reconciled_declared` | apply | claim type of `failed`, UNVERIFIABLE |
+| `restore_declared` | restore | claim type of `not_restored`, UNVERIFIABLE |
+| `still_withheld` | restore | those of `not_restored` |
+
+### 21.2 Overlapping holds (F02)
+
+- At `unlearn_restore`, under the daemon lock, each eligible action's original (text and `source_version`) is matched
+  with the existing guard against **every other active hold** (ids other than the one being restored, scope rule of
+  §21.3). Only the salted hashes already in the index are used.
+- A covered action is not offered to a connector and no file is put back. Its manifest state stays `Applied`; the
+  reply lists it as `{"n", "state": "still_withheld", "by": ["W-0002", …]}`; one receipt per channel, new rule
+  **`still_withheld`**. The vault copy is kept. `dry_run` reports the action state `would_stay_withheld`, without `by`.
+- When every action of the hold is restored or still withheld, the hold's own guard is released (the existing
+  `released` receipt, once). Restoring the same hold again later is allowed, restores what is no longer covered, and
+  signs no second `released`. A hold that released its guard and later has every action restored answers `restored`.
+  Status of a restore: `released` is answered only when the hold has no action put back (the guard is released and
+  every placeholder stays, which is what `--release-only` leaves); otherwise `restored` or `partly_restored`, also for
+  a plain restore that follows `--release-only`. `--release-only` itself is unchanged and answers `released`.
+- **When the guard is released, in one rule.** An action in `Intent` or `unknown` keeps the guard. An `Applied`
+  action keeps it too, unless it has a `still_withheld` receipt newer than its apply (another hold then guards the
+  text). Every other state is as today. The rule is evaluated at the end of a restore and after a restore-phase
+  `unlearn_reconcile`.
+- When a restore or release ends another hold's cover, the reply gains `now_eligible: [{"id": "W-0001", "n": [1]}]`.
+- Serialization: the decision generation is stored with the hold. At `unlearn_report` (restore phase), if
+  `guard_generation` moved, coverage is computed again for the actions reported restored; a covered one is returned
+  with `covered_by: […]`, the reply's `reasons` say to plan that hold again, and the receipt's `observed` gains
+  `covered_after_restore: <count>`. This is detection. Prevention is the store's `compare_and_set`.
+- SDK: `Restored.still_withheld: tuple[Mapping, ...]`, `.now_eligible`, `.needs_attention: tuple[str, ...]`.
+
+**The same item, held twice.** When a connector's `remove` finds that the item is already a Withsay placeholder of
+another hold (the connector's own withheld flag, or text that is exactly a `[withheld W-… #n]` placeholder), and the
+daemon lists `restore_coverage`, it writes nothing and returns `skipped`, why `already withheld by W-…`. (Without that
+capability the daemon has no cover rule, so the connector overwrites as today: a skip there would let the first restore
+put the text back while the second hold has nothing applied.) The store keeps the first hold's placeholder and flag. The
+second hold's markers and tags still guard the text. Restoring the first hold while the second is active reports
+`still_withheld`. The second hold has nothing to put back for that item, so it is ended with `--release-only`
+(`restore(..., release_only=True)`); a plain restore of a hold whose only actions were skipped answers "nothing to
+restore" as today, and its apply answers `partly_applied`. After the second is released, the first restore
+finds its own placeholder and puts the original back. On core `ddb6a9a` the second withdrawal replaced the placeholder
+and the original could not come back through the connector.
+
+### 21.3 Hold scope (F04)
+
+- `unlearn_plan` subject gains `guard_scope: string|null` (1 to 128 bytes). Absent or null: the hold is root-wide
+  (today's rule, and the "organization-wide hold"). The declaration receipt stores `scope_h = hs(salt, guard_scope)`
+  at `/withholding/scope_h`; the text is never stored.
+- `unlearn_scan` gains `scope: string|null`; `witness` gains `context.scope`. **Match rule:** a hold without `scope_h`
+  matches every scan. A hold with `scope_h` matches a scan whose scope hashes to it, and also every scan that sends no
+  scope (an unscoped writer is treated as any tenant, which is today's behaviour).
+- Index (`withsay-ledger`): `withholding.scope_h TEXT NULL`; `meta.schema = '3'`; on open with another schema the
+  index is rebuilt from the log, as schema 2 did. Old declarations have no scope and stay root-wide.
+- Python: `Subject.guard_scope: str | None = None`; every guarded connector takes `guard_scope: str | None = None`
+  and passes it through `refuse(..., scope=)` to `client.scan_detailed(..., scope=)`. With a scope set and no
+  capability: under stop `WithsayIncomplete("the daemon cannot scope holds")`, under proceed the scan is sent
+  unscoped (stricter). TypeScript: `guardScope`.
+- Every surface that prints it says **"scope declared by the host; not authenticated"**. The scope must come from
+  trusted configuration, never from user input. A dedicated ledger root per tenant (`withsay managed`) remains the
+  recommended boundary.
+
+`guard_scope` is a new member. It is not the subject's existing `scope` (§3.1, default `local`), which stays as it is.
+
+This section supersedes the row "Tenant isolation inside the daemon: declined for this round" of
+`review-response.md` §2.4. The current review asks for it. What is built is an opt-in hold scope that the host
+declares. It is not authentication, and it does not make one shared ledger root an isolation boundary.
+
+### 21.4 Approval binding (F11)
+
+`approval` gains optional `plan_sha256`, `scope`, `action_class` (`"reversible"` | `"irreversible"`), `reviewer`.
+With `approval_binding`: a `plan_sha256` that is not the applied plan's digest, a `scope` that is not the subject's,
+`action_class: "reversible"` for a plan with a delete or without a recovery copy, an approver listed in config
+`unlearn.revoked_approvers`, or (when config `unlearn.require_reviewer = true`) an irreversible plan without a
+`reviewer` different from `approver`: each is `invalid_state`, nothing applied, message ends "preview the plan again".
+All values stay "declared by the caller; not authenticated".
+Here `scope` is the subject's `scope` (§3.1), not `guard_scope`, and an irreversible plan is one with a delete or with
+an action that has no recovery copy.
+
+### 21.5 Behaviour changes (old and new)
+
+A caller that changes nothing sees no change, except rows 1 to 4, A and B.
+
+| # | Change | Who sees it | Old ↔ new |
+| --- | --- | --- | --- |
+| 1 | A connector exception that reaches `_act`, or one raised at or after the mutating call in the four built-in connectors, is reported `unknown`, not `failed` / `not_restored`; one raised before that call in a built-in connector keeps today's state | SDK callers that read action states | new client + old daemon: today's states are sent. Old client + new daemon: unchanged |
+| 2 | A restore whose text another active hold still covers is not put back (`still_withheld`) | Anyone restoring under two overlapping holds | It was a reappearance of withheld text; no option turns it off. Old clients see an action that is neither acted nor pending; they list it under "looked at" |
+| 3 | A replayed `apply` settles actions that are still pending | Callers retrying with the same `operation_id` | Before, the retry did nothing and the hold stayed partial; a replay of a fully successful apply answered `partly_applied` |
+| 4 | First open of a root rebuilds `index.sqlite` once (schema 3) | Every existing root | as schema 2 in PR #12 |
+| 5 | A vault manifest may hold `unknown`; a binary older than this work cannot read that manifest | Anyone downgrading mid-reconciliation | stated in the design and the runbook; a test holds that the new binary reads a manifest written by `ddb6a9a` |
+| 6 | New receipts: `outcome_unknown`, `applied_reconciled`, `restored_reconciled`, `reconciled_declared`, `still_withheld`, `delivery_acked`, `restore_unknown`, `restore_declared`, `reconciled_by_status`; `observed` keys `covered_after_restore`, `declared`, `operation`, `reported`; `/withholding/scope_h` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
+| A | A connector's `restore` answers `not_restored` or `unknown`, never `failed` (§21.1) | Callers that read restore states | Before, `failed` made `unlearn_report` reject the whole batch |
+| B | A second withdrawal of an item that is already a placeholder is `skipped` (§21.2) | Anyone holding one item twice | Only with `restore_coverage`; an older daemon gets today's overwrite |
+| C | A delete whose reply was lost reconciles as `applied` when the item is absent (§21.1) | Callers of `reconcile` | New op; nothing existing changes |
+
+Unchanged on purpose: protocol number 1; the default LangGraph connector (still permissive).
+
+### 21.6 Limits and what is not built
+
+- **No authenticated tenant.** The scope is what the host declares. A scan that sends another scope is not stopped by a
+  scoped hold, and a scan that sends none is stopped by every hold. A dedicated ledger root per tenant
+  (`withsay managed`) remains the recommended boundary.
+- **No host identity for approvals.** `approver`, `reviewer` and the other members are strings the caller sends.
+  `unlearn.revoked_approvers` and `require_reviewer` compare those strings.
+- **No prevention without a conditional write.** The generation check of §21.2 is detection. Without
+  `compare_and_set` the window between a connector's read and its write stays (frameworks.md §20.3).
+- A hold covers an original only where the guard matches it: by that hold's markers or version tags. A copy the guard
+  cannot match is put back.
+- `restore --from-vault` reads nothing from the ledger, so it checks no coverage.
+- A replay sent while the first call is still dispatching returns the same pending actions. Nothing here locks them,
+  so the host runs one call per `operation_id` at a time.
+- A manifest that holds `unknown` cannot be read by an older binary (§21.5, row 5). The runbook says so.
+
+### 21.7 Not settled by this text
+
+Nothing is open. The limits are in §21.6.

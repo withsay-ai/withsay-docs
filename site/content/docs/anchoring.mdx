@@ -1,11 +1,34 @@
 ---
-title: Anchoring and Rekor readback
-description: What a Rekor submission sends, how the entry is read back and checked, and what that does and does not establish.
+title: Compare against a trusted head
+description: Keep a head elsewhere and check the log.
 ---
 
-Anchoring keeps a copy of your signed checkpoints somewhere other than the machine that wrote them, so a rewrite or truncation of anchored entries can be seen. This page covers the Rekor side: the command that sends one checkpoint to a transparency log, and the readback that asks the log for the entry again and checks the reply. The git-remote side and `verify --against` are in [Ledger and receipts](/ledger#verification).
+A copy of your checkpoint kept off this machine lets you see that anchored entries were rewritten or cut. Do it in three steps.
 
-**No submission to the public log has been made from this repository.** Every test runs against a stand-in server on `127.0.0.1`. The command is built and tested; the first real submission is the owner's to make and to review.
+1. **Verify locally.** `withsay verify` checks signatures and checkpoints with no network. It cannot see a tail cut off together with its checkpoints.
+2. **Keep a head somewhere else**, held by someone other than the agent, with the public key from a separate route.
+3. **Read it back independently** with a second verifier, or from the anchor: `verify --against` for a git remote ([Ledger and receipts](/ledger#verification)), or Rekor below.
+
+**All Rekor evidence here is simulated.** No submission to the public log has been made from this repository: every test runs against a stand-in server on `127.0.0.1`. The command is built and tested; the first real submission is the owner's to make and to review.
+
+## Check a head you kept
+
+*From the next release.* A head is `INDEX:ROOT`: the index of its last entry, and the root over the entries up to it. In `.withsay/log/checkpoints.txt` the second line of a checkpoint is the number of entries and the third is the root, so `INDEX` is that number minus one. Keep both, then later:
+
+```sh
+withsay verify --expect-head 0:ROOT --key /kept/elsewhere/key.pub
+```
+
+A log that still extends the head exits 0; with `--json`, entries after it are listed in `history.unchecked_suffix`. A log that does not exits 4. This is what a head of six entries says against a log of two:
+
+```text
+signatures: valid
+history: NOT consistent with the expected head 5:3dcf… · observed head 1:ec0e…
+missing: entries 2 to 5
+current state: not established
+```
+
+`node spec/verifier/verify.mjs` takes the same `--expect-head` and is a second implementation. Neither says anything about the current state of a store.
 
 ## What a submission publishes
 

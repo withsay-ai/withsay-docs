@@ -1,39 +1,45 @@
 ---
-title: Receipts and the ledger
-description: Every verdict and erratum action is a signed receipt in a local, append-only ledger that anyone with the public key can verify offline.
+title: What does the receipt prove?
+description: One signed sample, annotated.
 ---
 
-A **receipt** is the signed record of one event: a verdict, an erratum action (create, strike, undo, withdraw) or a key rotation. The **ledger** is the append-only log of receipts in `.withsay/` at the ledger root.
+A **receipt** is the signed record of one event: a verdict, an erratum action (create, strike, undo, withdraw) or a key rotation. The **ledger** is the append-only log of receipts in `.withsay/`. A receipt shows what Withsay observed, under which rule, and that the line has not changed since it was signed. It does not show that a tool told the truth.
 
-```text
-RECEIPT r_0002                                   2026-12-11 13:23Z
-pushed to origin/main
-claimed by ............ main · cli
-git.ls_remote ......... origin has 6c9b9d1          VERIFIED
-ed25519 · leaf 2
+This is the receipt for the [incident](/concepts/coverage)'s second run, decoded from `.withsay/log/entries.jsonl` and cut to the parts that matter (core `ddb6a9a`, offline):
+
+```json
+{"kind": "verdict",
+ "claim": {"excerpt": "refunded order A-17", "source": {"harness": "sdk", "session": "a17-full"}},
+ "probe": {"kind": "trace.consistency", "version": "withsay 0.1.0",
+           "observed": {"rule": "read_only", "coverage": "full", "evidence": "E0", "reads": 1, "writes": 0}},
+ "verdict": "CONTRADICTED",
+ "reason": "no write call in this run: 1 read call, 0 writes",
+ "key_id": "ed25519:cd30224d…", "prev_receipt": "sha256:9ff72c90…", "ledger": {"index": 1}}
 ```
 
-The display id `r_0002` is the entry's 0-based index in the log. A contradicted claim is printed struck through (`~~…~~`).
+| Part | What it tells you |
+| --- | --- |
+| `probe.kind`, `observed.rule` | The evidence rule that decided: tier-0 `read_only` |
+| `probe.version` | The build that judged it |
+| Envelope `signatures`, `key_id` | Ed25519 over the exact bytes; check it with a key you trust |
+| `prev_receipt`, `ledger.index` | Its place in the chain |
+
+The display id `r_0001` is the entry's 0-based index in the log. The signature is in the [DSSE](https://github.com/secure-systems-lab/dsse) envelope around this body. "Recorded" is not a field of the receipt: the witness reply says `recorded` and gives the receipt hash.
+
+**The missing receipt.** With no ledger, or a ledger locked past 1 second, `witness` still returns the verdict with `recorded: false` and no receipt. Treat it as unrecorded: run `withsay init`, or free the lock, and ask again. Nothing needs cleaning up. From the next release, protected delivery can require the receipt: `evidence="receipt_required"` holds with `recording_failed`, `missing_receipt`, `receipt_mismatch` or `stale_evidence` instead of delivering.
 
 ## What a receipt holds
 
-A receipt is an [in-toto Statement v1](https://github.com/in-toto/attestation) inside a DSSE envelope, signed with Ed25519. For a verdict it carries the full claim record, the probe (kind, version, inputs, observed state, start time, duration), the verdict and a one-line reason. It also carries the signing `key_id`, the hash of the previous entry (`prev_receipt`) and the ledger's origin and index.
-
-It never holds file contents, PR bodies or transcripts: only their hashes, plus a short excerpt of the claim and observed text capped at 200 characters.
+An [in-toto Statement v1](https://github.com/in-toto/attestation): for a verdict, the claim record, the probe (kind, version, inputs, observed state, start time, duration), the verdict, a one-line reason, the signing `key_id`, the previous entry's hash and the ledger's origin and index. It never holds file contents, PR bodies or transcripts: only their hashes, plus a claim excerpt and observed text capped at 200 characters.
 
 ## Why it can be trusted
 
-- **Signed.** Every entry is signed with the ledger's Ed25519 key.
-- **Chained.** Each entry names the hash of the one before it.
-- **Checkpointed.** The log is an RFC 6962 Merkle tree. At the end of every run that appended, withsay writes a signed checkpoint (a C2SP tlog-checkpoint) with the tree size, the root hash and a hash of the effective configuration.
-- **Verifiable offline.** `withsay verify` needs only the log and the public key. It exits 0 when every signature, root, consistency proof and chain link holds, and 4 otherwise. Change one byte and it fails.
-
-The ledger is local. Against an agent that can run any shell command as you, signatures make tampering leave evidence rather than prevent it; see [Privacy and security](/privacy-security).
-
-The file layout, the verification steps and the receipt format are in [Ledger and receipts](/ledger).
+Every entry is **signed**, **chained** to the one before it and covered by a signed **checkpoint**; [Verify recorded history](/ledger) has the steps. The ledger is local: against an agent that runs shell commands as you, signatures make tampering leave evidence rather than prevent it; see [Privacy and security](/privacy-security).
 
 ## Who checked, and with which key
 
-*Amended 2026-12-12.* `withsay verify` trusts the key you point it at (by default the local one). An evidence bundle brings its own keys, and a check that trusts them cannot tell who signed. So `withsay lineage --check-bundle` reports its trust root: with `--key` the result can be `holds`, and with the bundle's own keys it is `signer_unconfirmed`. `--require-key` makes the command refuse to run without a supplied key. The result states, step by step, what ran and what was skipped (`--json`). A second, small verifier in another language is planned and is not in this tree yet; it would be written by the same project and is not an independent audit, which has not been done. See [Evidence bundle](/concepts/lineage#evidence-bundle).
+*Amended 2026-12-12.* `withsay verify` trusts the key you point it at (by default the local one). An evidence bundle brings its own keys, and a check that trusts them cannot tell who signed: see [who the check trusted](/concepts/lineage#who-the-check-trusted). A second verifier written in Node is in `spec/verifier/`; the same project wrote it, so it is not an independent audit, and none has been done.
 
-Whether a host acted on a decision is not recorded in any receipt: the lineage page draws it as "not recorded". See [What a lineage does not show](/concepts/lineage#what-a-lineage-does-not-show).
+Whether a host acted on a decision is not recorded by a verdict receipt: see [what a lineage does not show](/concepts/lineage#what-a-lineage-does-not-show).
+
+Next: [how do I correct a claim?](/concepts/errata)

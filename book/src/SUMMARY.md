@@ -2,13 +2,13 @@
 
 [Introduction](introduction.md)
 
-- [Install](install.md)
+- [Build and verify a local installation](install.md)
 - [Quick start](quick-start.md)
 - [Concepts](concepts.md)
 - [Harnesses](harnesses.md)
-- [CLI reference](cli.md)
+- [Choose a command by task](cli.md)
 - [Configuration](configuration.md)
 - [Ledger and verification](ledger.md)
 - [Lineage](lineage.md)
-- [Privacy and security](privacy-security.md)
-- [Limitations and flagged risks](limitations.md)
+- [Decide what to retain](privacy-security.md)
+- [Know what remains unverified](limitations.md)

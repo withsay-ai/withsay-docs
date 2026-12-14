@@ -1,23 +1,9 @@
 ---
-title: Introduction
-description: withsay checks what an AI agent says it did against what actually happened, keeps a signed record of every verdict, and strikes the claims that were false.
+title: What can Withsay check?
+description: Check an agent's claim against evidence.
 ---
 
-Compare an agent's completion claim with the tool evidence your application records. Inspect the receipt and decide whether to release the answer.
-
-| Verdict | What it means | With [`run_protected`](/frameworks/openai-agents#protected-delivery) (unreleased) |
-| --- | --- | --- |
-| <Stamp>VERIFIED</Stamp> | The evidence named in the receipt matched the claim. | Delivered, as text your code renders, only when every intended operation has one, at evidence level E3 or higher, with an exact id match. |
-| <Stamp>CONTRADICTED</Stamp> | The evidence shows otherwise. | Not delivered. The agent is asked to correct itself, and the answer is held if it does not. |
-| <Stamp>UNVERIFIABLE</Stamp> | Nothing that was checked settles the claim. | Not delivered: held with a reason, or reported as pending. |
-
-## The problem
-
-Agents end their work with a report: "Pushed to origin/main." "All tests pass." "Refunded order A-17." People and other agents act on those sentences. Most of the time they are true. Sometimes the push was rejected, a test was skipped, or the refund call returned an error and the model wrote "Done" anyway.
-
-Nothing in the usual stack checks the report against the work. The false sentence then lives on: in the chat, in a commit message, in the agent's memory file, in the next run's context.
-
-withsay is that check. It reads the claim, looks at state the agent did not write, and records a verdict.
+Compare what an agent says it did with evidence the agent did not write. Get a signed verdict, then decide whether to release the answer. [What each evidence level supports](/concepts/verdicts#evidence-levels).
 
 ## A short story
 
@@ -33,9 +19,30 @@ withsay: 1 claim in your last message does not match what was observed.
 Make it true or correct the statement before finishing.
 ```
 
-The verdict is written to a local, append-only ledger as a signed receipt. An **erratum** is attached to the claim, so the next session starts with a note that "pushed to origin/main" was false. When the agent does push and says so again, the new claim is <Stamp>VERIFIED</Stamp> and the erratum is withdrawn by another receipt.
+The same claim checked by hand leaves a receipt like this one:
 
-The same idea works outside coding agents. In an order-support agent built with LangChain, the OpenAI Agents SDK or Google ADK, "refunded order A-17" is checked against the run's own tool calls: no successful `refund_order` call means the claim is <Stamp>CONTRADICTED</Stamp> and the agent is sent back.
+```text
+RECEIPT r_0000                                   2026-12-12 17:23Z
+~~pushed to origin/main~~
+claimed by ............ main · cli
+git.ls_remote ......... main is absent on every re… CONTRADICTED
+ed25519 · leaf 0
+```
+
+Receipts go to a local, append-only ledger. An **erratum** is attached to the claim, so the next session starts with a note that "pushed to origin/main" was false. When the agent does push and says so again, the new claim is <Stamp>VERIFIED</Stamp> and the erratum is withdrawn by another receipt.
+
+The same idea works for an order-support agent: "refunded order A-17" is checked against the run's own tool calls. No successful `refund_order` call means the claim is <Stamp>CONTRADICTED</Stamp> and the agent is sent back.
+
+## Choose a goal
+
+- **Did my tool actually finish?** [Protected delivery](/frameworks/openai-agents#protected-delivery): a confident cancellation with no call behind it is held.
+- **Was this pushed?** [See a false claim become true](/quick-start), on a local remote.
+- **Where can an old fact come back?** [Withdraw selected records](/concepts/unlearn), then rehearse the restore.
+- **Which combinations can I operate?** [What was run live](/live-matrix) and [what remains unverified](/limitations).
+
+## The problem
+
+People and other agents act on an agent's report. A rejected push or a failed refund that was reported as done lives on: in a commit message, a memory file, the next run's context.
 
 ## What withsay does
 
@@ -58,12 +65,12 @@ withsay has three verbs:
 
 ## Two ways to run it
 
-- **Coding agents.** The `withsay` binary runs as a short-lived process from Claude Code hooks or from your shell. Probes look at git, the file system, a sandboxed test re-run and GitHub. Start with the [Quick start](/quick-start).
-- **Agent frameworks.** `withsay serve` runs a local daemon. The Python and TypeScript clients and their adapters check the agent's final answer against its own tool calls (tier 0). See [Agent frameworks](/frameworks).
+- **Coding agents.** The `withsay` binary runs as a short-lived process from Claude Code hooks or from your shell. Probes look at git, the file system, a sandboxed test re-run and GitHub. Start with [See a false claim become true](/quick-start).
+- **Agent frameworks.** `withsay serve` runs a local daemon. The Python and TypeScript clients and their adapters check the agent's final answer against its own tool calls (tier 0). [Choose a framework](/frameworks).
 
 ## Status
 
-withsay is pre-release software. Nothing is published to crates.io, PyPI or npm yet, and packaged binaries are not published: you build the binary and install the clients from the repository. The name, the withsay.ai domain and the crates.io name are not yet cleared. Minor versions before v1.0 may change the CLI. See [Limitations](/limitations) for what does not exist yet.
+withsay is pre-release software. Nothing is published to crates.io, PyPI or npm yet, and packaged binaries are not published: you build the binary and install the clients from the repository. The name, the withsay.ai domain and the crates.io name are not yet cleared. Minor versions before v1.0 may change the CLI. [Know what remains unverified](/limitations) lists what does not exist yet.
 
 ## Words used in these docs
 

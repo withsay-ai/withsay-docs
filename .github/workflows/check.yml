@@ -37,7 +37,13 @@ jobs:
       - working-directory: workspace/docs/site
         run: |
           pnpm install --frozen-lockfile
+          python3 ../book/sync.py --check
           pnpm run check:recordings
           pnpm run test:demo
+          pnpm run check:lessons
           DOCS_BASE_PATH=/docs pnpm build
+          pnpm run check:links
           pnpm run check:budget
+          pnpm run check:states
+          pnpm build
+          pnpm run check:links

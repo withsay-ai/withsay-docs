@@ -1,9 +1,14 @@
 ---
-title: Graphiti
-description: Strike false facts on Graphiti edges in place, re-embed them with your embedder, and refuse new episodes that repeat them.
+title: Follow an edge to its source
+description: Strike or withdraw one edge, and what still says it.
+capability: withdraw
+tested: fakes read from graphiti-core 0.32.1, 2026-12-12
+evidence: fixture
 ---
 
-`GraphitiConnector` finds the Graphiti facts (`EntityEdge.fact`) that repeat an active erratum and strikes them in place, on the same edge. It is async, like Graphiti, and takes a `withsay.AsyncClient`. Read from `graphiti-core` 0.32.1.
+`GraphitiConnector` finds the Graphiti facts (`EntityEdge.fact`) that repeat an active erratum and strikes them in place, on the same edge. It is async, like Graphiti, takes a `withsay.AsyncClient`, needs `withsay serve` and writes to your graph. Read from `graphiti-core` 0.32.1.
+
+**It assumes one writer.** Graphiti has no conditional write, so do not add episodes to the same groups while you strike, withdraw or restore. From the next release `single_writer=False` makes `strike`, `undo`, `remove` and `restore` write nothing and say so.
 
 ```python
 from withsay import AsyncClient
@@ -20,9 +25,9 @@ Each write is `edge.generate_embedding(graphiti.embedder)` then `edge.save(graph
 
 ## Limits
 
-It follows the same rules as the Mem0 and LangGraph Store connectors on [Memory connectors](/memory): a strike records every correction the daemon names, `undo` takes back one correction and re-renders the item under the rest, `restore` keeps the item's current metadata, and `on_incomplete` guards the write calls. `strict` re-raises daemon errors; it does not stop a write after a cut scan, which is `on_incomplete="stop"`. The connector stores `withsay_corrections` as a JSON string, because Graphiti attribute values must be primitive, and decodes it on read. Its recheck route carries the `source_version` attribute of the edge. Shown on in-memory doubles; not run against the live provider (no graph database was used).
+It follows the same rules as the Mem0 and LangGraph Store connectors on [Memory connectors](/memory): a strike records every correction the daemon names, `undo` takes back one correction and re-renders the item under the rest, `restore` keeps the item's current metadata, and `on_incomplete` guards the write calls. `strict` re-raises daemon errors; it does not stop a write after a cut scan, which is `on_incomplete="stop"`. Its recheck route carries the `source_version` attribute of the edge. Shown on in-memory doubles; no graph database was used.
 
-1. Episodes and entity or community summaries are not struck: an episode has no slot to keep the original in, so `retrieve_episodes` and episode search still return the claim.
+1. Only edges change: an episode has no slot to keep an original in. See [What still says it](#what-still-says-it).
 2. `add_episode` lets an LLM rewrite text into facts, so a stored fact is often a paraphrase that does not match. The strike catches facts that kept the claim's wording, such as those given to `add_triplet`.
 3. Every struck or restored edge costs one call to **your** embedder; withsay itself calls no model. The restored embedding equals the old one only if the embedder is deterministic.
 4. A later `add_episode` may resolve against a struck edge and rewrite it or drop its attributes: re-run `strike`. An edge whose flags were dropped is no longer seen by `undo`.
@@ -45,15 +50,21 @@ applied = await U.aapply(client, plan, [graph])
 
 `reprobe` runs your search and never sets `complete`: the connector's own top-k search reads `incomplete`, and only a scope you vouch for as whole, searched with a control fact, can read `not_observed`. [`examples/unlearn-graphiti-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-graphiti-python) runs on a fake that saves edges as Neo4j does (the whole property map is replaced); `graphiti-core` is never installed. The restored embedding equals the old one there because the fake embedder is deterministic. The example has no output guard line: nothing in it sends an answer back.
 
-<Callout title="Not reachable here">
+## What still says it
 
-- The episode that states the fact, and entity or community summaries that restate it: the example finds the episode once a route over episodes is given to `verify`.
-- Other edges that restate the fact.
-- The database's own history.
-- The edge stays valid and retrievable, as the placeholder: a "current facts" query returns it.
+Follow the edge's `episodes` list back to its sources. The connector rewrites one edge and its fact embedding, and leaves these:
 
-</Callout>
+| Survives | Why it matters |
+| --- | --- |
+| Each episode in the edge's `episodes` list | It states the fact; `retrieve_episodes` and episode search return it |
+| Summaries of the two entities, and of their community | They can restate the fact, with their own embeddings |
+| Other edges from the same episode, or with the same fact in other words | Changed only if their own text matches |
+| The database's history and backups | Outside the connector |
+
+A struck or withdrawn edge stays valid and retrievable: a "current facts" query returns the marker or placeholder. To check episodes, give `verify` a route over them.
 
 ## Example
 
 [`examples/graphiti-python`](https://github.com/withsay-ai/withsay-examples/tree/main/graphiti-python) runs on an in-file fake of a Graphiti graph: no database, no model, no network.
+
+Next: [Test an atomic SQL change](/memory/pgvector).

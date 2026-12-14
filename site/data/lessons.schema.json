@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Learn Withsay lesson catalog",
+  "description": "A list of lesson records. Rules that depend on status or on other records are in checks/.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id", "code", "title", "question", "track", "level", "requires", "features", "framework", "language",
+      "enforcement", "example", "source", "core", "backend", "network", "model_cost", "runtime",
+      "duration_min", "status", "expected", "variants", "route", "exclusions", "owner"
+    ],
+    "properties": {
+      "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)+$"},
+      "code": {"type": "string", "pattern": "^(B0[1-7]|I(0[1-9]|1[0-9]|2[0-6])|A(0[1-9]|1[0-7]))$"},
+      "title": {"type": "string", "minLength": 1},
+      "question": {"type": "string", "minLength": 1},
+      "track": {
+        "enum": [
+          "first-evidence", "adapters", "orchestration", "memory", "withdrawal", "application-flows", "operate"
+        ]
+      },
+      "level": {"enum": ["beginner", "intermediate", "advanced"]},
+      "requires": {"type": "array", "items": {"type": "string"}},
+      "features": {"type": "array", "items": {"type": "string"}},
+      "framework": {"type": "string", "minLength": 1},
+      "language": {"enum": ["shell", "python", "typescript"]},
+      "enforcement": {"type": "string", "minLength": 1},
+      "example": {"type": ["string", "null"], "pattern": "^[a-z0-9][a-z0-9-]*$"},
+      "source": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repo", "path"],
+          "properties": {
+            "repo": {"enum": ["core", "docs", "examples", "bench"]},
+            "path": {"type": "string", "pattern": "^(?!/)(?!(.*/)?\\.\\.(/|$)).+$"}
+          }
+        }
+      },
+      "core": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+      "backend": {"enum": ["scripted-local", "fixture", "live"]},
+      "network": {"enum": ["none", "setup-only", "live"]},
+      "model_cost": {"type": "string"},
+      "runtime": {"enum": ["seconds", "under-a-minute", "minutes"]},
+      "duration_min": {"type": "integer", "minimum": 1},
+      "status": {"enum": ["runnable", "recorded-only", "known-defect", "unsupported", "planned"]},
+      "run": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cmd", "cwd"],
+        "properties": {"cmd": {"type": "string", "minLength": 1}, "cwd": {"type": "string", "minLength": 1}}
+      },
+      "expected": {"type": "object"},
+      "variants": {
+        "type": "array",
+        "items": {"type": "object", "required": ["expected"], "properties": {
+          "expected": {"type": "object"}, "needs": {"type": "string", "minLength": 1}}}
+      },
+      "cleanup": {"type": "string", "minLength": 1},
+      "next": {"type": "string"},
+      "switch": {"type": "object", "additionalProperties": {"type": "string"}},
+      "route": {"type": "string", "minLength": 1},
+      "affected_versions": {"type": "string", "minLength": 1},
+      "safe_alternative": {"type": "string", "minLength": 1},
+      "nearest_alternative": {"type": "string", "minLength": 1},
+      "exclusions": {"type": "array", "items": {"type": "string"}},
+      "owner": {"type": "string", "minLength": 1},
+      "last_run": {"type": "string"}
+    }
+  }
+}

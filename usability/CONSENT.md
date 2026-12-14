@@ -22,13 +22,17 @@ when you start and when a receipt appears on the screen.
 Study 2: you will read two printed pages, one receipt and one lineage page, and answer ten multiple-choice questions
 about what they say.
 
+In both studies you will also be asked a few open questions at the end, in your own words.
+
 You take part in one study, not both, unless you agree to both before the session.
 
 ## What we record
 
 - Times you start and finish each task.
 - The number of errors you meet and whether you ask for help.
-- Your answers to the questions in Study 2.
+- Your answers to the multiple-choice questions in Study 2.
+- Your answers to the open questions, what you expected to see, the first step you found confusing, and, in study 1,
+  which programming language you use. These are stored with your participant code.
 - One short quotation of your words, if you say something we want to keep. It is stored with your participant code.
 
 We do not record your name in the sheet. We do not record your screen, your voice or your face unless a separate line

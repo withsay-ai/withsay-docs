@@ -1,9 +1,12 @@
 ---
-title: pgvector
-description: Strike false claims in the text column of a pgvector table with three fixed, parameterised statements, and refuse inserting them again.
+title: Test an atomic SQL change
+description: A conditional UPDATE on your pgvector table.
+capability: withdraw
+tested: PostgreSQL 16.11, pgvector 0.7.0, psycopg 3.3.10, 2026-12-13
+evidence: fixture
 ---
 
-`PgvectorConnector` finds the rows of a table whose text repeats an active erratum and strikes them in place. It takes any PEP 249 connection with `%s` placeholders and sequence rows (psycopg 3 or psycopg2).
+`PgvectorConnector` finds the rows of a table whose text repeats an active erratum and strikes them in place. It takes any PEP 249 connection with `%s` placeholders and sequence rows (psycopg 3 or psycopg2), needs `withsay serve` and writes to your table.
 
 ```python
 from withsay import Client
@@ -24,24 +27,46 @@ guard.undo()                         # restore rows whose erratum has since been
 `where` is required. A dict means equality on those columns; `None` means the whole table. No SQL fragment can be given. The only SQL sent, built from allow-listed (`[A-Za-z_][A-Za-z0-9_]{0,62}`), always double-quoted identifiers and `%s` parameters:
 
 ```sql
-SELECT "id", "text", "meta" FROM T [WHERE "k" = %s AND … AND "id" > %s] ORDER BY "id" LIMIT %s
+SELECT "id", "text", "meta", "meta" IS NULL FROM T [WHERE "k" = %s AND … AND "id" > %s] ORDER BY "id" LIMIT %s
 UPDATE T SET "text" = %s, "meta" = %s WHERE "id" = %s AND "text" = %s AND CAST("meta" AS jsonb) = CAST(%s AS jsonb) [AND "k" = %s …]
 INSERT INTO T ("c1", …) VALUES (%s, …)
 ```
 
-The `UPDATE` is a compare-and-set on the text and on the metadata as it was read. Withdrawing and restoring a withheld record use the same predicates, on `DELETE` too, and add `CAST("embedding" AS text) = %s` (your `vector_column`) when one is set. `to_json` (default `json.dumps` with `allow_nan=False`) builds the metadata parameter; pass `psycopg.types.json.Jsonb` or `psycopg2.extras.Json` if your driver refuses a string for a `jsonb` column. On a database where `CAST(x AS jsonb)` is not a JSON cast (plain sqlite turns both sides into a number), the metadata predicate compares nothing; the text predicate still applies.
+The `UPDATE` is a compare-and-set on the text and on the metadata as it was read (`"meta" IS NULL` when the column held SQL NULL, which the fourth column of the `SELECT` tells from JSON `null`). Withdrawing and restoring a withheld record use the same predicates, on `DELETE` too, and add `CAST("embedding" AS text) = %s` (your `vector_column`) when one is set. `to_json` (default `json.dumps` with `allow_nan=False`) builds the metadata parameter; pass `psycopg.types.json.Jsonb` or `psycopg2.extras.Json` if your driver refuses a string for a `jsonb` column. On a database where `CAST(x AS jsonb)` is not a JSON cast (plain sqlite turns both sides into a number), the metadata predicate compares nothing; the text predicate still applies.
+
+## Supported columns
+
+| Column | Supported |
+| --- | --- |
+| Id | Unique and `NOT NULL`, orderable, such as an integer or `uuid` primary key |
+| Text | A text column |
+| Metadata | `jsonb`, `json` or text holding a JSON object. Without one: `ALTER TABLE … ADD COLUMN withsay jsonb` |
+| Vector | Optional `vector_column`, compared as text |
+
+The PostgreSQL types in this table are shown by the suite below; the other pgvector tests run these statements on `sqlite3`.
+
+NULL metadata: the released connector matches SQL NULL with `IS NULL` but writes it back as `{}`, and it never writes a row whose metadata is JSON `null`. From the next release SQL NULL, JSON `null` and `{}` are told apart, and `remove` and `restore` write back the kind they read. A row whose metadata is JSON `null` is matched: a delete withholds it and restores the same kind. A placeholder and a strike need an object to carry their keys, so they report `skipped: metadata` as before.
+
+## Two connections
+
+The repository holds a suite that runs the connector on a real PostgreSQL while a second connection edits the same rows. One case changes only the metadata between the scan and the write: the connector reports `changed`, and the second writer's value stays. Run it from `clients/python`, with `initdb` on your `PATH` or `WITHSAY_PG_DSN` set:
+
+```sh
+uv run --with 'psycopg[binary]' --all-extras pytest tests/pgvector/test_postgres_real.py
+```
+
+It uses a throwaway schema and a stand-in daemon. It is not a hosted or production database. The vector cases need the pgvector extension and are skipped without it.
 
 ## Limits
 
-It follows the same rules as the Mem0 and LangGraph Store connectors on [Memory connectors](/memory): a strike records every correction the daemon names, `undo` takes back one correction and re-renders the item under the rest, `restore` keeps the item's current metadata, and `on_incomplete` guards the write calls. `strict` re-raises daemon errors; it does not stop a write after a cut scan, which is `on_incomplete="stop"`. Its recheck route carries a string `source_version` read from the metadata a search returns (the metadata column, a `meta` key, or a third element of the row); when the search returns none, the route carries no tag. Shown on in-memory doubles (`sqlite3` stands in for the database); not run against the live provider (PostgreSQL).
+It follows the same rules as the Mem0 and LangGraph Store connectors on [Memory connectors](/memory): a strike records every correction the daemon names, `undo` takes back one correction and re-renders the item under the rest, `restore` keeps the item's current metadata, and `on_incomplete` guards the write calls. `strict` re-raises daemon errors; it does not stop a write after a cut scan, which is `on_incomplete="stop"`. Its recheck route carries a string `source_version` read from the metadata a search returns (the metadata column, a `meta` key, or a third element of the row), and none when the search returns none. `examples/pgvector-python` and the older tests use `sqlite3`, which does not check PostgreSQL typing.
 
-1. **Nothing here was run against PostgreSQL.** The tests and the example run the SQL on `sqlite3`, which proves the statement shapes and parameter binding, not PostgreSQL typing (`jsonb` coercion of a string, a `uuid` id, `rowcount` under a given driver).
-2. **The id column must be unique and NOT NULL**, such as a primary key. The scan pages by `"id" > <last id>`. A NULL id, or two equal ids within one page, raise `ValueError` before anything is written; a repeat split exactly at a page boundary cannot be seen.
-3. The vector column is never read or written. Similarity search still finds a struck row, and the model then reads the marker. Re-embed struck rows yourself if search should follow the new text.
-4. The metadata column is written whole. A row whose metadata (or, with `vector_column`, vector) changed between the scan and the write is skipped as `changed` by strike, remove and restore, so run it again. The predicate casts to `jsonb`, so it is written for a `jsonb` column.
-5. Rows written by any other path, or without `check`, are not guarded.
-6. `asyncpg` and other non-`%s` drivers, dict row factories, composite keys, non-orderable id types and tables without a JSON metadata column are not supported. To add a metadata column: `ALTER TABLE … ADD COLUMN withsay jsonb`.
-7. Metadata is round-tripped through Python's `json`: floats beyond double precision lose digits, and a row with `NaN`, `Infinity` or an out-of-range number is skipped, never written.
+1. **The id column must be unique and NOT NULL.** A NULL id, or two equal ids within one page, raise `ValueError` before anything is written; a repeat split exactly at a page boundary cannot be seen.
+2. The vector column is not read or written by `strike`. Similarity search still finds a struck row, and the model then reads the marker. Re-embed struck rows yourself if search should follow the new text.
+3. A row whose metadata (or, with `vector_column`, vector) changed between the scan and the write is skipped as `changed`: run it again.
+4. Rows written by any other path, or without `check`, are not guarded.
+5. `asyncpg` and other non-`%s` drivers, dict row factories and composite keys are not supported.
+6. Metadata is round-tripped through Python's `json`: floats beyond double precision lose digits, and a row with `NaN`, `Infinity` or an out-of-range number is skipped, never written.
 
 ## Withholding a subject
 
@@ -57,7 +82,7 @@ draft = plan(client, subject, [chunks], paths=["docs/*.md"], scope_file="whole")
 applied = apply(client, draft, [chunks])
 ```
 
-The shipped connector reads a string `source_version` in a row's metadata as the item's tag, so a chunk tagged with the subject's version id is found by tag as well as by marker, and `insert` refuses such a chunk while the withholding is active ([what this needs](/memory#writes-that-carry-a-source-version)). The example's table is `sqlite3` behind a PEP 249 shim: nothing here ran against PostgreSQL. A chunk that restates the memo in other words has no marker, no tag and no link, so it is not found, and the example prints that line as expected.
+The shipped connector reads a string `source_version` in a row's metadata as the item's tag, so a chunk tagged with the subject's version id is found by tag as well as by marker, and `insert` refuses such a chunk while the withholding is active ([what this needs](/memory#writes-that-carry-a-source-version)). A chunk that restates the memo in other words has no marker, no tag and no link, so it is not found, and the example prints that line as expected.
 
 <Callout title="Not reachable here">
 
@@ -72,3 +97,5 @@ The shipped connector reads a string `source_version` in a row's metadata as the
 ## Example
 
 [`examples/pgvector-python`](https://github.com/withsay-ai/withsay-examples/tree/main/pgvector-python) runs on an in-file PEP 249 fake backed by `sqlite3`, on a table shaped like LangChain's `langchain_pg_embedding`.
+
+Next: [Compare against a trusted head](/anchoring).

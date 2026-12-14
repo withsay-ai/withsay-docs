@@ -1,9 +1,14 @@
 ---
-title: OpenTelemetry GenAI
-description: Witness claims against OpenTelemetry GenAI tool spans without an adapter, and export verdicts as spans.
+title: Read a tool trace
+description: Check claims against OpenTelemetry GenAI spans.
+capability: observe
+tested: withsay 0.1.0 (unreleased), GenAI conventions v0.1.0, 2026-12-13
+evidence: fixture
 ---
 
-A framework already instrumented with OpenTelemetry GenAI spans can be checked without an adapter. Both directions run inside `withsay serve`, with no OpenTelemetry SDK and no new client method. The mapping is pinned to the GenAI semantic conventions `v0.1.0`, which are still in Development.
+**Capability: observe.** Tested with hand-built spans and a pydantic-ai export on 2026-12-13, which is not production evidence.
+
+Ingest reads spans after the calls ran, so every verdict is retrospective: it can hold an answer you have not shown, never stop or undo a call. Both directions run inside `withsay serve`, with no OpenTelemetry SDK.
 
 ## Ingest: an OTLP/JSON document as the trace
 
@@ -34,6 +39,32 @@ An export only holds what the instrumentation and the sampler let through, so it
 
 withsay lowers a vouch it can see is wrong (no root span, an unclosed trace, dropped spans or attributes, other conversations). A vouched `"full"` that is false, for example a sampled-out span, can still contradict wrongly.
 
+### Read the result
+
+One failed call, as a span:
+
+```json
+{"traceId": "4bf92f3577b34da6a3ce929d0e0e4736", "spanId": "00f067aa0ba902b7", "parentSpanId": "53ce929d0e0e4736",
+ "startTimeUnixNano": "1700000000000000000", "endTimeUnixNano": "1700000001000000000",
+ "status": {"code": 2}, "attributes": [
+  {"key": "gen_ai.operation.name", "value": {"stringValue": "execute_tool"}},
+  {"key": "gen_ai.tool.name", "value": {"stringValue": "refund_order"}},
+  {"key": "gen_ai.tool.call.arguments", "value": {"stringValue": "{\"order_id\":\"A-19\"}"}},
+  {"key": "gen_ai.tool.call.result", "value": {"stringValue": "{\"error\":\"card closed\"}"}},
+  {"key": "gen_ai.conversation.id", "value": {"stringValue": "thread-1"}}]}
+```
+
+With its root span present and `coverage: "full"`, the claim "refunded order A-19" reads:
+
+| The document holds | Verdict |
+| --- | --- |
+| that span | CONTRADICTED `all_failed` |
+| the same span with no error status and the result `{"ok":true}` | VERIFIED `matched` |
+| no tool span at all | UNVERIFIABLE `incomplete` (note `no_calls`) |
+| that span, but its parent chain reaches no root | UNVERIFIABLE `incomplete`: note `no_root` lowers coverage to partial |
+
+A span missing among other tool spans leaves no mark: a full vouch then speaks for calls it cannot see.
+
 ## Export verdicts as spans
 
 `withsay serve` and `withsay mcp` can export one `withsay.witness` span per witness call, with one span event per verdict, modelled on `gen_ai.evaluation.result`. The spec defines that as a log event, so this is not conformant. Export is off unless you ask for it:
@@ -56,13 +87,11 @@ An OpenTelemetry export is a record of what already happened, so a withholding d
 [`examples/unlearn-mcp-otel-python`](https://github.com/withsay-ai/withsay-examples/tree/main/unlearn-mcp-otel-python) starts `withsay serve --otel-file otel.jsonl`, plans a withholding through that daemon, and shows the export reported as a `log` channel and the ledger as a `ledger` channel, both found and not reached. After `apply` the export's bytes are unchanged, and after `restore` they are still its first bytes plus what was appended since. Verify reads `needs_attention`, not `not_observed`, because a channel that holds the subject was not reached.
 
 <Callout title="Not reachable here">
-
-- Everything in an export or a log written before the withholding.
-- A posted `--otel-endpoint`.
-- The ledger's stored excerpts: found, listed, never edited.
-
+Anything written to an export or a log before the withholding, a posted `--otel-endpoint`, and the ledger's stored excerpts.
 </Callout>
 
 ## Example
 
 [`examples/otel-python`](https://github.com/withsay-ai/withsay-examples/tree/main/otel-python) checks claims against spans built in code and against a real pydantic-ai export, then checks the spans `serve --otel-file` wrote.
+
+Next: [what the checker saw](/concepts/coverage).

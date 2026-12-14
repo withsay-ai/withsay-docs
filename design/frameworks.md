@@ -1148,9 +1148,9 @@ What undo restores: the text byte-identical; flags per F35 (they stay in the val
 Limits: (0) F39 (d): while an item is struck its value carries the original claim under `withsay_original`; and on a store with an index, each connector `put` re-embeds the item through the **store's own** embedder (the parallel of F38; withsay calls no model); (1) F39 (c): only `connector.put` is guarded; `aput`, `batch` and the store handed to a graph are not; (2) F39 (b): an item first stored with its own `index` argument is re-indexed with the connector's `index`, and on a store with a default TTL the re-`put` (which never passes `ttl`) gives the item that default, so an item stored with `ttl=None` may later be deleted by the store: do not strike on a TTL-configured store until this is checked (u); every write is preceded by `store.get` and skipped as `"changed"` when the value differs from the scan (§15.2), and that get-then-put is not atomic; (3) sync only: `asearch` / `aput` are not used, and calling this from inside a running event loop on an async-only store is (u); (4) the flags are ordinary value keys: they show up in `filter` matches and to anything that reads the value; (5) one `text_key` per connector; make one connector per value shape; (6) §14.5 limits 3, 5, 6, 7 apply as written; (7) with `index=False`, `InMemoryStore` keeps the item's previous vectors (read in its source, not run), so a semantic `search` matching the claim still returns the struck item, now carrying the marker; use `index=None` (the store's fields) for the vectors to follow the struck text.
 
 ### 15.6 pgvector (agent PG)
-`clients/python/src/withsay/pgvector.py`; imports `._strike`, the client core and the standard library only; `conn` is typed `Any`. Works with a PEP 249 connection whose placeholder is `%s` and whose rows are sequences: psycopg 3 and psycopg2 by their docs' examples ✔, not run (u).
+`clients/python/src/withsay/pgvector.py`; imports `._strike`, the client core and the standard library only; `conn` is typed `Any`. Works with a PEP 249 connection whose placeholder is `%s` and whose rows are sequences: psycopg 3 and psycopg2 by their docs' examples ✔, not run (u). *Amended 2026-12-13:* `tests/pgvector/test_postgres_real.py` now runs it on a local PostgreSQL 16 through psycopg 3; psycopg2 has not been run. The `TESTED_WITH` string below is still the one in the source.
 ```python
-TESTED_WITH = "DB-API 2.0, %s placeholders (psycopg 3, psycopg2); not run against PostgreSQL"
+TESTED_WITH = "DB-API 2.0, %s placeholders (psycopg 3, psycopg2); PostgreSQL 16 run with psycopg 3"
 class PgvectorConnector:
     def __init__(self, conn: Any, *, table: str, id_column: str, text_column: str, metadata_column: str,
                  where: dict[str, Any] | None, session: str | None, client: Client | None = None, schema: str | None = None,
@@ -1169,11 +1169,11 @@ The only SQL, built from quoted identifiers and `%s`; T = `"schema"."table"` or 
 
 | | Statement | Parameters |
 | --- | --- | --- |
-| Scan | `SELECT "id", "text", "meta" FROM T` + `W` + ` ORDER BY "id" LIMIT %s`, where the conditions are one `"k" = %s` per `where` key in the dict's order, then `"id" > %s` on every page after the first, and `W` is empty with no condition, else ` WHERE ` + the conditions joined by ` AND ` | `where` values, then the last id of the previous page, then n = `min(500, limit - seen)` |
+| Scan | `SELECT "id", "text", "meta", "meta" IS NULL FROM T` + `W` + ` ORDER BY "id" LIMIT %s`, where the conditions are one `"k" = %s` per `where` key in the dict's order, then `"id" > %s` on every page after the first, and `W` is empty with no condition, else ` WHERE ` + the conditions joined by ` AND ` | `where` values, then the last id of the previous page, then n = `min(500, limit - seen)` |
 | Write | `UPDATE T SET "text" = %s, "meta" = %s WHERE "id" = %s AND "text" = %s` + one ` AND "k" = %s` per `where` key | new text, `to_json(meta)`, id, **the text that was read**, `where` values |
 | Insert | `INSERT INTO T ("c1", "c2", …) VALUES (%s, %s, …)` | `values`, in the dict's order |
 
-- **Scan:** keyset pages by id; `cursor.fetchall()`; then `conn.commit()` to end the read transaction. Row: `Change.id` = `str(id)` (the raw id is what goes back as a parameter); text skipped unless a non-empty `str`; metadata `None` → `{}`, a `dict` as is, a `str` → `json.loads`; anything that is not an object afterwards → the row can only be reported, `skipped: "metadata"`.
+- **Scan:** keyset pages by id; `cursor.fetchall()`; then `conn.commit()` to end the read transaction. Row: `Change.id` = `str(id)` (the raw id is what goes back as a parameter); text skipped unless a non-empty `str`; metadata `None` → `{}`, a `dict` as is, a `str` → `json.loads`; anything that is not an object afterwards → the row can only be reported, `skipped: "metadata"`. (Amended, §21.1: the fourth column, `"meta" IS NULL`, tells SQL NULL, read as `{}` and written back as NULL, from JSON `null`, which is not an object.)
 - **Write:** compare-and-set on the old text. `cursor.rowcount == 1` → `conn.commit()`, applied. `0` → `skipped: "changed"` (edited, deleted or moved out of scope since the scan). An exception → `conn.rollback()`, `skipped` = its message. One commit per row, because a failed statement poisons a PostgreSQL transaction (u).
 - **The connector owns the connection's transaction state.** Give it a dedicated connection with nothing uncommitted on it. Stated first in the docstring.
 - **`check(text)`** = `refuse(client, [text], session, strict=…)`: for write paths the connector does not own (an ORM, `PGVector.add_texts`). **`insert(values)`** = `check(values[text_column])` when that is a `str`, then the insert statement and `conn.commit()`. The vector value is whatever the caller's driver adapts; the connector does not look at it.
@@ -1794,7 +1794,7 @@ Connector rules:
 - Without it and with `require_conditional=False` (default): the behaviour before this section, and the module docstring keeps limit 7.
 - `SUPPORT: Mapping[str, str]` on the connector instance: keys `discovery`, `conditional_mutation`, `recovery_fidelity`, `version_propagation`, `write_interception`, `retrieval_coverage`; values `"enforced"`, `"fixture-only"`, `"unsupported"`. `conditional_mutation` is `"enforced"` only when `compare_and_set` is set.
 
-pgvector: the UPDATE and DELETE predicates add `AND CAST(<meta> AS jsonb) = CAST(%s AS jsonb)` with the metadata read at locate, and `AND CAST(<vec> AS text) = %s` when `vector_column` is set. `rowcount == 0` stays `"changed"`. On a database where `CAST(x AS jsonb)` is not a JSON cast (plain sqlite makes both sides a number) the metadata predicate compares nothing. Behaviour change: remove, restore and strike skip a row whose metadata (or vector) changed since the scan.
+pgvector: the UPDATE and DELETE predicates add `AND CAST(<meta> AS jsonb) = CAST(%s AS jsonb)` with the metadata read at locate (`<meta> IS NULL` when the column held SQL NULL, which the reads tell from a JSON `null` with an extra `<meta> IS NULL` column), and `AND CAST(<vec> AS text) = %s` when `vector_column` is set. `rowcount == 0` stays `"changed"`. On a database where `CAST(x AS jsonb)` is not a JSON cast (plain sqlite makes both sides a number) the metadata predicate compares nothing. Behaviour change: remove, restore and strike skip a row whose metadata (or vector) changed since the scan.
 
 Barrier fixture for the tests:
 
@@ -1827,3 +1827,292 @@ Behaviour change: a recorder past 5,000 calls or 6 MiB drops its oldest calls as
 - The existing `sdk` cohort, `sdk.py`, `reference.json` and the 24 gates are not edited. The raw strict-SDK gate therefore stays as it was.
 
 A `/1` run directory verifies with the bench revision that made it.
+
+---
+
+## 21. Framework review: conditional writes, evidence, protected actions, session budget, service bounds
+
+**Added 2026-12-13 (framework review).** Five additions on top of §20. Each is opt-in or additive except where §21.6
+says otherwise. Fixtures: `spec/conformance/clients/protected.json` and the exchanges of
+`spec/conformance/unlearn/wire.json` whose name starts `plan support:`. The withdrawal changes of the same review are
+`unlearn.md` §21.
+
+New `health.capabilities` entries of this round: `unlearn_reconcile`, `restore_coverage`, `hold_scope`, `channel_support`, `approval_binding` (listed in a new `unlearn::CAPABILITIES`), `receipt_required`, `status_contract`, `delivery_ack`, `request_bounds` (listed in `engine.rs`). Every wire member below is optional and is **sent only when `health.capabilities` lists its capability** (an older daemon may reject or ignore it). `protocol` stays `1`.
+
+### 21.1 Conditional factory and plan disclosure (F03)
+
+```python
+@classmethod
+def enforced(cls, store, *, compare_and_set: CompareAndSet, **kwargs) -> "LangGraphStoreConnector"
+# ValueError("an enforced connector needs compare_and_set") when it is None. Sets require_conditional=True,
+# strict=True, on_incomplete="stop". SUPPORT["writers"] = "conditional".
+```
+
+- `SUPPORT` gains key `writers`: `"conditional"` | `"single-writer-assumed"` | `"refused"`.
+- `unlearn_plan` channel params gain `support: {string: string}` (at most 16 entries, sent with `channel_support`).
+  The plan result echoes it as `channels[].support` and the plan text prints
+  `writers: …   conditional mutation: …` under the channel, before any approval.
+- `Applied.conflicts`, `Restored.conflicts`: `{"remove": n}` / `{"restore": n}` counted from outcomes whose `why`
+  starts `conflict:` or `changed`; `Report.conflicts` counts the `changed` results of `strike` and `undo`; `replan` is
+  `"<n> item(s) changed since they were read; plan again"` when any count is not zero.
+- Mem0 and Graphiti connectors (Python; Mem0 in TypeScript): `single_writer: bool = True`. `False` makes `remove`
+  return `skipped` and `restore` `not_restored`, why
+  `"this store offers no atomic precondition; use a controlled writer"`, and `SUPPORT["writers"] = "refused"`.
+- Every connector carries `SUPPORT["writers"]`; Mem0 and Graphiti gain a `SUPPORT` with that key only. Values:
+  LangGraph `conditional` when `compare_and_set` is given (with or without `enforced`), `refused` when
+  `require_conditional=True` is set without one, else `single-writer-assumed`; pgvector `conditional` (its update carries the
+  §20.3 predicate); Mem0 and Graphiti `single-writer-assumed` with `single_writer=True`, `refused` with `False`. With
+  `single_writer=False`, `strike` and `undo` also answer `skipped` with the same sentence; `add` is unchanged (a new
+  write needs no precondition).
+- The pgvector connector tells JSON `null`, SQL NULL and `{}` apart when it reads the metadata, and `remove` and
+  `restore` write back the kind they read: SQL NULL stays SQL NULL. A row whose metadata is JSON `null` is matched: a
+  delete withholds it and restores the same kind. A placeholder and a strike need an object to carry their keys, so
+  they report `skipped: metadata` as before.
+- A read after a delete that still finds the item (LangGraph, pgvector, Mem0 answer `failed` today). When the delete
+  was conditional and the store reported that it applied (LangGraph with `compare_and_set`, pgvector's matched row),
+  the outcome is `applied`, and `why` notes `recreated by another writer after the delete`. In every other case,
+  the default LangGraph connector included, it is `unknown` (unlearn.md §21.1); without `unlearn_reconcile` it stays
+  `failed`.
+- Under `on_incomplete="stop"`, an `unlearn_scan` reply without its `generation` member (§20.1) raises
+  `WithsayIncomplete("the daemon reports no hold generation; the write cannot be rechecked")` before the write; under
+  proceed the connector warns once per process.
+
+### 21.2 Evidence requirement (F05)
+
+- `decide(..., evidence: Literal["observational", "receipt_required"] = "observational",
+  receipts: Mapping[str, Mapping[str, Any]] | None = None, started_at: str | None = None,
+  session: str | None = None)` (TypeScript `session`). `session` is this run's, the one `receipt_mismatch` checks a
+  receipt against; with `receipt_required` and no `session` the hold is `receipt_mismatch`.
+  New reasons: **`recording_failed`** (`result.recorded` is false), **`missing_receipt`** (a matched verdict has no
+  receipt, or `receipts` has no entry for it), **`receipt_mismatch`** (the entry's `session` or `operation` is not this run's; the claim is not
+  compared, because the verdict names its receipt by hash and `decide` holds no claim hash: `claim_sha256` in the
+  entry is information), **`stale_evidence`** (its `trace_sha256` is not `result.trace_sha256`, or
+  `recorded_at` is before `started_at`). Each one holds; `text` is the fallback. These reasons are about the run:
+  item states do not move, and every reason that applies is listed. `Decision` gains
+  `evidence: str` and `trace: Mapping | None` (restricted diagnostics, never shown).
+- `run_protected` passes `decide` the label it sends to `witness` (with `session=None`, the label it generates for the
+  run). `Decision` gains `session: str | None` and `started_at: str | None`. `reconcile_evidence` and `resolve_pending`
+  take both from the decision they are given; a decision without a session holds `receipt_mismatch` under
+  `receipt_required`.
+- Daemon: `witness` `context.evidence: "receipt_required"` and `context.operation` (1 to 64 of `A-Za-z0-9._-`).
+  A result that could not be recorded carries `recorded: false` and `record_error: "<kind>"`. The same
+  `(session, operation, claim hash, trace_sha256)` recorded before returns that receipt with `replayed: true` on the
+  verdict and signs nothing. The same three with another `trace_sha256` is a new observation: it is recorded and signed,
+  and the new verdict carries the new receipt's hash, which is the one `decide` looks up in `receipts`. New op **`receipt_get`** `{"receipts": [hash, … ≤ 64]}` →
+  `{"receipts": {hash: {"index", "claim_sha256", "session", "operation", "trace_sha256", "recorded_at", "verdict",
+  "evidence"}}, "missing": [hash]}`.
+- `run_protected(..., evidence="observational")` / `runProtected({evidence})`: with `"receipt_required"` a daemon
+  without the capability is a hold `capability_missing` before the model runs; `context.operation` is the first 32
+  hex of sha256 over the sorted intent digests joined with no separator; after the gate it calls `receipt_get` and passes the result to
+  `decide`.
+- `reconcile_evidence(client, decision, *, intents, contracts, render, fallback=FALLBACK) -> Decision`: sends the
+  kept trace again with the same operation and decides again. It never calls a tool or the model.
+- Fixture rows added to `spec/conformance/clients/protected.json` (new optional row keys `evidence`, `receipts`,
+  `started_at`, `session`; `session` is passed to `decide`): recorded with receipt (deliver), unrecorded (hold `recording_failed`), recorded flag without receipt
+  (hold `missing_receipt`), mixed batch (one item without receipt: hold, `partial` not added, `missing_receipt`),
+  delayed acknowledgment (first unrecorded, then the reconciled result delivers), stale evidence, mismatched operation,
+  and `receipt_required` with matching receipts and no `session` (hold `receipt_mismatch`). The must-deliver rows carry
+  the same `session` in the row and in each receipt entry. The existing rows carry no `evidence` key and keep their expectations.
+
+### 21.3 Protected action (F06)
+
+Every option is opt-in. `Decision.policy` stays `verified-action/1` unless one of them is used, then
+`verified-action/2`.
+
+```python
+@dataclass(frozen=True)
+class Intent:
+    operation_id: str; tool: str; target: str; scope: str | None = None
+    params: Mapping[str, Any] | None = None      # approved arguments other than id_arg and idempotency_arg
+    # digest: unchanged when params is None; else the JSON list gains a fifth member,
+    #         json.dumps(params, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+class OperationStore(Protocol):
+    def begin(self, operation_id: str, digest: str) -> Literal["new", "done", "in_flight", "conflict"]: ...
+    def finish(self, operation_id: str, digest: str, decision_json: str) -> None: ...
+    def get(self, operation_id: str) -> str | None: ...
+class MemoryOperations: ...            # thread-safe, in process
+class FileOperations:                  # one file per operation, created with O_EXCL, fsynced
+    def __init__(self, directory: str | os.PathLike[str]) -> None: ...
+
+async def run_protected(agent, input, *, intents, contracts, render, fallback=FALLBACK, session=None, client=None,
+                        max_retries=2, run_config=None, hooks=None,
+                        evidence="observational", classify: Literal["declared", "all"] = "declared",
+                        operations: OperationStore | None = None,
+                        assurance: Literal["standard", "high"] = "standard", **runner_kwargs) -> Decision
+async def resolve_pending(client, decision, *, intents, contracts, render, observe: Callable[[Intent], Awaitable[str]],
+                          deadline_s: float, interval_s: float = 1.0, fallback=FALLBACK) -> Decision
+async def ack_delivery(client, decision, *, sink: str, delivered_sha256: str, outcome: Literal["delivered", "failed"]) -> Mapping[str, Any]
+```
+
+- The operation store is in `withsay.protected` (TypeScript `protected.ts`): `MemoryOperations` lives there.
+- Pre-dispatch guard: for an intent with `params`, the parsed arguments without `id_arg` and `idempotency_arg` must
+  equal `params` (JSON equality, numbers as parsed). Otherwise the tool is not called and the reason is
+  **`params_not_authorized`**.
+- Contract key `idempotency_arg` (SDK only, removed before the contract goes to the daemon): the guard sets that
+  argument to `intent.operation_id`, whatever the model sent.
+- `classify="all"`: every tool of the agent must be in `contracts` with `effect` `"read"` or `"write"`; otherwise
+  `ValueError` before the run.
+- `operations`: `begin` per intent before the model runs. `conflict` (same id, other digest) → hold
+  **`operation_conflict`**. `in_flight` → status `pending`, reason **`operation_in_flight`**. All `done` → the stored
+  decision is returned with `replayed=True` and no tool runs. A run that ends in `deliver`, `corrected` or a hold
+  with no item `pending` or `unknown` calls `finish`; anything else stays in flight.
+- A write call that ended in a timeout is recorded in the trace with `ambiguous: true`; `decide` gives that item
+  state `unknown`, reason **`outcome_unknown`** (not `call_rejected`).
+- Daemon contract key **`status`**: `{"tool", "id_arg", "done"}`. When the claim's write call is pending or
+  ambiguous and a later call of `status.tool` with the same id satisfies `status.done`, the verdict is VERIFIED at
+  **E4**, rule `reconciled_by_status`. Without a `status` key nothing changes (the pinned corpus must not move).
+  `resolve_pending` calls the host's `observe` (a read, never the mutation), records it as a call of `status.tool`,
+  asks `witness` again with the trace that now holds the `observe` call; under `receipt_required` it then calls
+  `receipt_get` and decides with the new receipt. It returns `deliver` on E4, else `pending` with
+  **`deadline_exceeded`** at the deadline.
+- `ack_delivery` → daemon op **`delivery_ack`** `{"operation", "response_sha256", "sink", "outcome"}`: a signed
+  receipt, rule `delivery_acked`. `delivered_sha256` unlike `decision.response_sha256` is recorded as
+  `outcome: "mismatch"` and raised. The same `(operation, sink, response_sha256, outcome)` again is `replayed`.
+  `delivery_ack` needs at least one receipt recorded for `operation`; otherwise `invalid_state`. Receipts carry an
+  operation only under `receipt_required` (§21.2), so `ack_delivery` raises `ValueError` before any daemon call for a
+  decision whose `evidence` is not `receipt_required`. The `delivery_acked` receipt takes the claim type of the
+  earliest receipt recorded for the operation and verdict UNVERIFIABLE (`observed.reported: "by the host; not
+  observed"`).
+- `assurance="high"` requires `classify="all"`, `evidence="receipt_required"`, an `operations` store and `params`
+  on every intent; a missing one is `ValueError`.
+- Direct `decide`: when the trace holds a call of the intent's tool whose `id_arg` is byte-equal to the target
+  **and** another call of that tool whose `id_arg` equals the target ignoring case, or in letters and digits only,
+  and is not byte-equal, that item gains **`target_ambiguous`** and is not `succeeded`. A look-alike call with no
+  byte-equal call is `no_matching_call` as today (the existing "short id" row keeps its expectation). Look-alikes that differ only in punctuation deliver today, so the "letters and
+  digits only" half is a fix, not a pin.
+- **Evidence and identity from the same calls** (daemon, `withsay-tier0`, rows 5 and 6 of §4.6). Over the good calls,
+  `identity` is the strongest of them, and `evidence` is the strongest among the good calls with that identity. Today
+  the two maxima are taken apart, so a look-alike call's E3 joins another call's `exact`: for a claim about `A-17`,
+  where the `A-17` call returned open and an `A17` call returned cancelled, the verdict is VERIFIED, E3,
+  `exact`. A call for `a-17` is not changed by this rule: §4.6 reads ids without regard to case, so it is `exact`
+  for the daemon and the verdict stays VERIFIED, E3. That case is closed in protected delivery by
+  `target_ambiguous` above, which compares bytes; `witness` and `run_verified` keep it as a limit (§21.7). This is a verdict rule for every caller, not an option. No pinned corpus scenario may change.
+- New closed-list reasons in all: `recording_failed`, `missing_receipt`, `receipt_mismatch`, `stale_evidence`,
+  `params_not_authorized`, `operation_conflict`, `operation_in_flight`, `outcome_unknown`, `deadline_exceeded`,
+  `target_ambiguous`. TypeScript uses the same strings.
+
+### 21.4 Process budget for session state (F07)
+
+`withsay.sessions.configure(max_sessions: int = 1024, max_bytes: int | None = None)` (TypeScript
+`configureSessions`). With `max_bytes`, the map sums `TraceRecorder.bytes` across recorders; over budget it evicts
+the least recently used recorder that is not in flight; when only in-flight ones remain it drops the oldest calls
+of the largest and marks it partial. A run marks its recorder in flight for its duration. Adapters take
+`scope: str | None = None`; the map key is `scope + "\x1f" + session` when it is set. The evicted-label filter is
+never emptied and grows from 2^20 to 2^22 bits (512 KiB for each registry, one filter per registry as in §20.4): under 1% of new labels start partial up to
+200,000 evictions, about 14% at 1,000,000. An evicted label always starts partial, as today. Defaults keep today's
+behaviour.
+
+An adapter obtains a label's recorder with the map's `setdefault` under its lock, so two threads get the same
+recorder.
+
+`TraceRecorder.bytes` is new; today the running total is private.
+
+### 21.5 Service bounds and verifier report (F09, F10)
+
+- The `busy` error gains `data.retry_after_ms`. Config `serve.request_timeout_ms` (default 30000): a request past
+  it returns error `timeout` with `data.retry_after_ms`. The SDKs keep both on the raised error;
+  `run_protected` holds with `witness_unavailable` and `Decision.retry_after_ms`.
+- `health` gains `load: {"connections", "pending", "unresolved": {"count", "oldest_age_s"}}` (counts only).
+- `witness` `context.timing: true` → `timing: {"queue_ms", "check_ms", "record_ms", "encode_ms"}`.
+- `cargo xtask load --clients 1,10,50 --requests N --out FILE` drives a release daemon and writes the percentiles.
+- `withsay verify --expect-head <index>:<root hash> [--key FILE] --json` reports `signatures`,
+  `history: {"expected_head", "observed_head", "consistent", "unchecked_suffix", "missing"}` and
+  `current_state: "not_established"`. `spec/verifier/verify.mjs` prints the same three parts.
+
+### 21.6 Behaviour changes (old and new)
+
+A caller that opts into nothing sees no change from this section, except rows 9, E, F, G, H and I. The changes to withdrawal that every
+caller sees are `unlearn.md` §21.5.
+
+| # | Change | Who sees it | Old ↔ new |
+| --- | --- | --- | --- |
+| 6 | New receipts: `delivery_acked`, `reconciled_by_status`; `observed` keys `operation`, `reported` | Receipt readers | additive; they are added to `spec/receipt-v1.0-rc1.md`; an older reader shows an unknown rule by name |
+| 7 | `Intent.digest` | none | unchanged when `params` is None (a test pins one known digest) |
+| 8 | Everything else in §21.1 to §21.5 | none unless opted in | defaults are today's |
+| 9 | `evidence` comes only from calls with the reported `identity` (§21.3) | Every caller, when the good calls of a claim differ in identity | Before, the strongest evidence of any good call was reported beside the strongest identity of any |
+| D | A second receipt for one claim when the trace differs (§21.2) | Receipt readers under `receipt_required` | Opt-in only; default mode signs as today |
+| E | pgvector: a row whose metadata is JSON `null` is matched: a delete withholds it and restores the same kind; a placeholder and a strike report `skipped: metadata` as before; SQL NULL stays NULL (§21.1) | pgvector users | Before, such a row was never matched and NULL came back as `{}` |
+| F | An item found after a delete: `applied` when a conditional delete reported success, else `unknown` (§21.1) | LangGraph (default connector included), pgvector and Mem0 users, with `unlearn_reconcile` | Before, `failed`, also when the delete had happened |
+| G | Under stop, an `unlearn_scan` reply without `generation` refuses the write (§21.1) | New client with a daemon older than §20.1 | Before, the write went through unchecked |
+| H | A Deep Agents `task` call is recorded as pending and its trace as `partial` (§21.9) | Deep Agents users whose lead agent claims delegated work | Before, VERIFIED `matched` when the task description named the id, or CONTRADICTED `tool_not_called` when the claim named the sub-agent's tool |
+| I | A `write_tools` call whose text holds withheld content is refused (§21.10) | ADK, Claude Agent SDK and LangChain users with an active hold | Before, only a struck claim was refused there; `withheld="off"` keeps that |
+
+Unchanged on purpose: `run_verified` / `runVerified`; `decide` with no new argument (every existing `protected.json`
+row keeps its expectation); protocol number 1; the default LangGraph connector (still permissive, now pinned by a test
+and labelled); bench protocol `withsay-bench/2`, its gates, cohorts, reference and seed; the raw strict-SDK gate (stays
+red, by design); release signing and registry jobs (stay off).
+
+### 21.7 Limits and what is not built
+
+- **No authenticated tenant and no host identity for approvals** (`unlearn.md` §21.6). `Intent.scope`, the adapters'
+  `scope` and `guard_scope` are all declared by the host.
+- **No prevention without a conditional write.** `single_writer=True` is an assumption, not a check, and
+  `compare_and_set` is only as good as the caller's: a writer that goes around it is not excluded.
+- Delegation in the other adapters (OpenAI Agents hand-offs and agents as tools, ADK agent tools, the Claude Agent
+  SDK's sub-agent tool) is not changed by §21.9. Each is probed first and gets the same rule only if it reproduces.
+- **A tool declared without `id_arg`.** The claim's id may be named by the call's result as well as its arguments
+  (§4.6), so a refund of `A-170` whose result mentions `A-17` verifies a claim about `A-17` (`bounded`, at most E2).
+  This is kept: creation tools return the id only in the result. A contract with `id_arg` reads that argument alone,
+  and protected delivery needs `exact` and E3. A wrong target that shares no characters with the claimed one
+  (`A-18`) is `weak` without a reason code; `target_mismatch` is given only when the old concatenated test finds the id.
+- Two ids that differ only in case are one id for the daemon (§4.6). Only protected delivery tells them apart.
+- `delivery_acked` records what the host reports. It does not show that a person received the text.
+- `MemoryOperations` is in one process and forgets on restart.
+- A process that evicts millions of sessions marks a growing share of new labels partial (the safe direction); restart
+  it or raise `max_sessions`.
+- An item deleted and recreated with exactly the hold's placeholder is treated as that placeholder at restore.
+- A correction recorded between a write's check and its recheck is found at the next strike or scan, not by the
+  recheck.
+- The digest of an intent with `params` is not promised to be equal in Python and TypeScript: the two write some
+  numbers differently (`1.0` and `1`).
+- A `timeout` error is not a statement that the request did nothing.
+- `withsay verify --expect-head` compares the log with a head the caller kept. It says nothing about the current state
+  of any store (`current_state: "not_established"`).
+
+### 21.9 Delegated work (Deep Agents `task`)
+
+Found at core `ddb6a9a`: a lead agent delegates a refund through `task`, the sub-agent's refund fails, and the lead's
+claim "refunded order A-19" is VERIFIED `matched`, because the `task` call has unknown effect (§4.3), names the id in
+its `description` and returned without error (§4.6 row 5). When the claim names `refund_order`, the verdict is
+CONTRADICTED `tool_not_called` (row 10) even when the delegated refund worked, because the trace is sent as `full`
+although the sub-agent's calls are not in it.
+
+- The LangChain and Deep Agents adapters (Python and TypeScript) record a call of Deep Agents' `task` tool with
+  `pending: true`: its result says the sub-agent returned, not that the claimed effect happened (§4.1 already lists
+  a task under `pending`). A trace that holds such a call is sent with coverage `partial`.
+- Result: a claim about delegated work is UNVERIFIABLE (`incomplete`), never VERIFIED from the `task` call and never
+  CONTRADICTED for a call the lead could not see. A call the lead made itself still verifies as before. The daemon
+  rules do not change, and no conformance scenario changes.
+- To check the effect, check the agent that made the call: give the sub-agent its own middleware, or record its
+  calls under the lead's session.
+
+### 21.10 Tool writes and withheld content
+
+Found at core `ddb6a9a`: the `write_tools` refusal of the ADK, Claude Agent SDK and LangChain adapters (Python and
+TypeScript) asks the daemon `reasserts` only, which compares struck claims. Text that holds a withheld subject is
+written through such a tool, while a guarded connector refuses the same text.
+
+- After `reasserts` finds nothing, the adapter sends the text to `unlearn_scan` with site `write_back`, as the
+  connectors' shared `refuse` does (§20.1). A hit refuses the call the way a struck claim does, and the tool result
+  is the notice text, never the withheld text.
+- The adapter's `withheld` option decides: `"block"` (and `None`) refuses, `"report"` lets the write through and
+  records the hit, `"off"` sends no scan. A scan that is incomplete, or a daemon without the op, follows
+  `on_incomplete` as the answer gate does.
+- A tool that is not in `write_tools`, and a write the adapter does not see, stay unchecked (`unlearn.md` §8).
+
+### 21.11 Choices fixed while building (daemon)
+
+- **Replay key.** A receipt is replayed for the same `(session, operation, claim hash, trace_sha256)` only when the
+  verdict, reason and observation are the same too. `tools` and `min_evidence` are not in the key, so a changed
+  contract that changes the verdict signs a new receipt.
+- **An ambiguous write without a `status` contract** is `weak` (UNVERIFIABLE), E1. A timeout is not a failure, so it
+  is never `all_failed`.
+- **`delivery_ack`** replies `{"receipt", "index", "display", "replayed"?}`. It is keyed by the operation, not the
+  session: two sessions that run the same intents share its acknowledgements.
+- **`receipt_get`** returns a claim's newest verdict receipt. The hash of an older receipt of a claim that was
+  recorded again reads as `missing`, which holds under `receipt_required`.
+
+### 21.8 Not settled by this text
+
+Nothing is open. The limits are in §21.7.

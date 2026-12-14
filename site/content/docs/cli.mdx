@@ -1,28 +1,30 @@
 ---
-title: CLI reference
-description: Every withsay command, flag, configuration key and exit code, as printed by withsay --help.
+title: Choose a command by task
+description: Commands, exit codes and side effects.
 ---
 
 ```text
 withsay [OPTIONS] <COMMAND>
 ```
 
-| Command | What it does |
-| --- | --- |
-| [`init`](#withsay-init) | Generate the key, create `.withsay/`, install hooks (`--harness none`: no hooks) |
-| [`uninstall`](#withsay-uninstall) | Take out the hook entries `init` wrote (Claude Code and Codex); the ledger, key and vault stay |
-| [`check`](#withsay-check) | Witness the claims in TEXT (`-` = stdin), or show the last recorded session |
-| [`verify`](#withsay-verify) | Verify the ledger offline |
-| [`hook`](#withsay-hook) | Internal entry point for harness hooks |
-| [`errata`](#withsay-errata) | List, inject or withdraw errata |
-| [`trace`](#withsay-trace) | List every occurrence of a claim |
-| [`strike`](#withsay-strike) | Plan, show and apply strikes |
-| [`serve`](#withsay-serve) | Run the local witness daemon (newline JSON over a Unix socket or loopback TCP) |
-| [`mcp`](#withsay-mcp) | Stdio MCP proxy that answers `report_completion` itself |
-| [`watch`](#withsay-watch) | Print one session's receipts as they are recorded |
-| [`export`](#withsay-export) | Write the receipts and errata as JSON lines, optionally redacted |
-| [`unlearn`](#withsay-unlearn) | Withhold a subject from named channels, check answers for it, record it, and put it back: `plan`, `apply`, `verify`, `restore`, `show`, `list`, `lineage` |
-| [`lineage`](#withsay-lineage) | Draw what the ledger recorded about one claim, source or file; write or re-check an evidence bundle |
+Every command also exits 1 on an internal error and 64 on a usage error, except hooks. The full list is under [Exit codes](#exit-codes-1).
+
+| Task | Command | What it changes | Other exit codes |
+| --- | --- | --- | --- |
+| Set up a repository | [`init`](#withsay-init) | Ledger, key and hook settings; `--dry-run` writes nothing | |
+| Take the hooks out | [`uninstall`](#withsay-uninstall) | Hook settings only | |
+| Check a claim | [`check`](#withsay-check) | Appends signed receipts once initialised. May run your test command and reach the network | 0, 2, 3 |
+| Verify the ledger | [`verify`](#withsay-verify) | Nothing. `--against` reads the anchored copy | 0, 4 |
+| Publish a checkpoint | [`anchor`](#withsay-anchor) | Pushes to your git remote; `anchor submit` sends to Rekor | |
+| Read or withdraw corrections | [`errata`](#withsay-errata) | `--withdraw` undoes strikes and appends a receipt | |
+| Find and update stored copies | [`trace`](#withsay-trace), [`strike`](#withsay-strike) | `strike --apply` edits copies, adds git notes or PR comments | |
+| Serve a client library or an MCP client | [`serve`](#withsay-serve), [`mcp`](#withsay-mcp) | Appends receipts | |
+| Run as a harness hook | [`hook`](#withsay-hook) | Appends receipts. Exits 0, except `stop --slow` | |
+| Follow or copy the record | [`watch`](#withsay-watch), [`export`](#withsay-export) | `export` writes one new file | |
+| Check a withdrawn source | [`revocation-check`](#withsay-revocation-check) | Appends signed receipts | 2, 3 (never 0) |
+| Withdraw a fact from selected application records | [`unlearn`](#withsay-unlearn) | `apply` and `restore` change the channels you named | [per step](#exit-codes) |
+| Draw what was recorded | [`lineage`](#withsay-lineage) | Writes one document or bundle | 0, 4 |
+| Run several customer scopes | [`managed`](#withsay-managed) | Writes scopes, keys and receipts under the scope root | 3 |
 
 ## Global options
 
@@ -38,6 +40,17 @@ Every command accepts these.
 | `--root <DIR>` | Ledger root (sets `WITHSAY_ROOT`); works outside git |
 | `-h`, `--help` | Print help |
 | `-V`, `--version` | Print the version |
+
+## Machine-readable output
+
+`--json` changes the output, not the exit code. `check`, `verify`, `errata --list`, `watch`, the `export` summary and `unlearn list` print JSON. `init` and `uninstall` print text either way.
+
+```sh
+withsay --json --no-banner verify
+# {"checkpoints":1,"entries":1,"failures":[],"ok":true,"unchecked_tail":0}
+```
+
+`lineage` chooses its document with `--format json`, and `export` writes JSON lines to its file.
 
 ## `withsay init`
 
@@ -228,6 +241,7 @@ withsay unlearn apply   DRAFT [--yes] [--dry-run] [--resume] [--allow-empty] [--
 withsay unlearn verify  ID [--request PATH|-] [--marker-file PATH]
 withsay unlearn restore ID [--channel NAME]... [--dry-run] [--force] [--release-only]
 withsay unlearn restore ID --from-vault --yes [--channel NAME]...
+withsay unlearn reconcile ID [--declare N=OUTCOME]... [--operator NAME] [--note TEXT]
 withsay unlearn show    ID [--content [--out PATH]]
 withsay unlearn list    [--state STATE] [--drafts [--prune]]
 withsay unlearn lineage ID [FLAGS]
@@ -296,6 +310,10 @@ Puts back what a withholding replaced. A file placeholder is put back where it s
 - `--force` also puts back a placeholder that was edited but still starts as written (`[withheld W-0042 #3`); it never writes where no placeholder stands.
 - `--release-only` stops the guard and the notice and leaves every channel as it is. For a `--no-recovery` withholding it is the only way to stop the guard. It works for a declaration whose manifest the vault lacks.
 - `--from-vault --yes` is the recovery path for a ledger that no longer holds the declaration. It finds `W-id` in the vault by id (the vault of this ledger, else the one directory that holds it; more than one is refused), puts the files back under the same compare-and-set, reads nothing from the ledger and signs nothing. Store items need a connector and the declaration, and are listed as not restored here. It exits 64 without `--yes`.
+
+### `reconcile`
+
+*From the next release.* Settles actions of [unknown outcome](/concepts/unlearn#when-the-outcome-is-unknown). `--declare N=applied|not-applied|restored|not-restored` records your own statement and needs `--operator`. It exits 0 when nothing is left unknown and 3 otherwise.
 
 ### `show`, `list` and `lineage`
 
