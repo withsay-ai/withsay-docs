@@ -3,7 +3,7 @@ title: Choose a compatible release
 description: Tested combinations and the label check.
 ---
 
-The latest release is [v0.1.0](https://github.com/withsay-ai/withsay/releases/tag/v0.1.0). No package is on a registry. The combination that is built and tested is one commit of [core](https://github.com/withsay-ai/withsay), which a release tag names: it holds the binary and both clients, and pins the docs, examples and bench tools. Use them from the same commit.
+The latest release is [v0.1.1](https://github.com/withsay-ai/withsay/releases/tag/v0.1.1). The CLI is on crates.io, the Python client on PyPI and the TypeScript client on npm, all as `withsay`, with the same version number. The combination that is built and tested is one commit of [core](https://github.com/withsay-ai/withsay), which a release tag names: it holds the binary and both clients, and pins the docs, examples and bench tools. Use them from the same commit.
 
 ```sh
 git submodule status      # the docs, examples and tools revisions
@@ -17,8 +17,8 @@ A line marked `+` or `-` does not match the pin: run `git submodule update --ini
 | Part | Version | What core CI runs it on |
 | --- | --- | --- |
 | `withsay` binary | `0.1.0` | Stable Rust on Linux, macOS and Windows; the minimum, Rust 1.95, on Linux |
-| Python client | `0.4.0` | Python 3.10 to 3.13 on Linux; LangChain, Deep Agents and ADK tests from 3.11 |
-| TypeScript client | `0.4.0` | Node 20 and 22 on Linux |
+| Python client | `0.1.1` | Python 3.10 to 3.13 on Linux; LangChain, Deep Agents and ADK tests from 3.11 |
+| TypeScript client | `0.1.1` | Node 20 and 22 on Linux |
 
 Each adapter declares the framework range it supports. CI installs the version in the lockfile, not every version in the range.
 
@@ -32,8 +32,8 @@ Each adapter declares the framework range it supports. CI installs the version i
 
 ## Which number is which
 
-- **Release number:** the git tag, `v0.1.0`. It equals the binary version.
-- **Package versions:** the binary and the clients are numbered separately.
+- **Release number:** the git tag, `v0.1.1`. It equals the binary version.
+- **Package versions:** the binary, the Rust crates and both clients carry that one number.
 - **Milestones** (`v0.N`): rounds of work, not releases.
 - **Protocol generation:** the daemon protocol, `1`.
 - **Receipt formats:** the `receipt/v0.1` predicate in signed receipts, and a 1.0 release candidate of the written specification.

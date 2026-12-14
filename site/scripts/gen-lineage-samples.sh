@@ -18,7 +18,7 @@ HERE=$(cd "$(dirname "$0")" && pwd -P)
 REPO=$(cd "$HERE/../../.." && pwd -P)
 OUT="$REPO/docs/site/public/lineage"
 
-(cd "$REPO" && cargo build --offline -q -p withsay-cli)
+(cd "$REPO" && cargo build --offline -q --bin withsay)
 BIN="$REPO/target/debug/withsay"
 
 T=$(cd "$(mktemp -d)" && pwd -P)

@@ -169,7 +169,7 @@ A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial cov
 
 | Item | State |
 | --- | --- |
-| PyPI and npm packages | None. Build the clients from the repository. |
+| Signed release files and Windows binaries | None. |
 | Signed release files, Windows release binary | None. Release files have checksums only. |
 | `withsay watch` on Windows | Ctrl-C ends it with the console's exit code, not 0; signal handling is Unix only |
 | Revocation checks (v0.9 pilot) | Look for a withdrawn source in what the caller supplied for the routes it tests. Literal copies and version-tagged items only: no paraphrases, embeddings, store reads, caches, logs, backups or model weights. A not-observed answer is UNVERIFIABLE, never a pass, and lists the routes not tested. Known scanner misses are listed in the spec §6.5. Duplicate request keys are refused only by the CLI command, not by the daemon op. |

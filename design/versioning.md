@@ -60,7 +60,7 @@ become release names.
 
 ## 3. Proposed
 
-Status: `proposed`. Not adopted.
+Status: `adopted` by the owner on 2026-12-13. The starting number is `0.1.1`; the clients moved from `0.4.0`, which no registry had published.
 
 Scheme B. The reasons are limited to what the costs above show: it gives one quotable number for the parts that are
 built and shipped together, and it leaves the contracts that other software reads on labels of their own. It does not
