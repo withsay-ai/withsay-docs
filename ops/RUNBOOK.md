@@ -77,11 +77,11 @@ For an external signer, rotate on the signer's side. withsay does not rotate an 
 
 ## Integration checklist: operations under manual review
 
-This is not a drill. Three paths are not supported today (`site/content/docs/limitations.mdx`). A person handles each one until the changes in section 21 of `design/unlearn.md` are built.
+This is not a drill. The first item is a rule to keep. v0.1.0 handles the other two in part (section 21 of `design/unlearn.md`), and a person handles the rest.
 
 - [ ] **One ledger root per tenant.** A hold matches every scan on its root, and no scope is compared. Do not point two tenants at one root, and choose the root from trusted configuration, never from a label a user supplies. With `withsay managed`, give each tenant its own scope. Keep identities, keys and backups separate per tenant.
-- [ ] **A connector write whose reply was lost** (the connector raised or timed out). The SDK records `failed` on apply and `not_restored` on restore, although the store may have changed; today the hold stays partial. Do not retry, and do not release the hold. `withsay --json unlearn show W-0001` gives each action's channel, locator and state; read that item in the store and record what it holds. If a `failed` item holds `[withheld W-0001 #n]`, the write landed and `restore` will not offer that action. `withsay unlearn show --content W-0001` prints the original on a terminal, if a recovery copy was kept. `withsay managed incomplete --scope NAME` lists `partly_applied` holds only, not `partly_restored` ones.
-- [ ] **Overlapping holds.** A restore does not check the other holds: it can put the text back while another one covers it. Before a restore, run `withsay unlearn list` and compare what each hold still in force withheld (`withsay unlearn show --content W-0002`). Do not restore while another hold covers the same text.
+- [ ] **A connector write whose reply was lost** (the connector raised or timed out). From v0.1.0 an exception from the write, or after it, is reported `unknown`, not `failed` or `not_restored`, and the hold keeps its guard. Follow [A write whose reply was lost](#a-write-whose-reply-was-lost-from-v010). A person is still needed while an action stays `unknown`, for example with a connector of your own that has no `read`, a store that cannot be read, or an item that is gone after anything but a delete: read the store yourself and record it with `--declare`. `withsay managed incomplete --scope NAME` lists `partly_applied` holds only, not `partly_restored` ones.
+- [ ] **Overlapping holds.** From v0.1.0 a restore does not put back what it finds another active hold covers: see [Overlapping holds](#overlapping-holds-from-v010). It finds cover only by the other hold's markers and version tags, within its `guard_scope`, so a copy they do not match is put back. Before a restore that another hold may concern, still run `withsay unlearn list` and compare what each hold still in force withheld (`withsay unlearn show --content W-0002`). `restore --from-vault` checks no other hold. The shipped connectors leave another hold's placeholder alone; make a connector of your own do the same. A hold declared while a store item is being restored is named in the reply's `reasons`, not stopped: plan that hold again.
 
 ## After restoring a store from a backup
 
@@ -124,8 +124,6 @@ The action reads `unknown` and counts as held. Do not release the hold, and do n
 - `restore` does not put back text that another active hold covers. It lists the action as `still_withheld` with that hold's id and exits 3; `--dry-run` shows `would_stay_withheld`. Restore or release the other hold, then restore the first one again.
 - A second hold on an item that already held a placeholder has nothing to put back: its action is `skipped`. End it with `withsay unlearn restore W --release-only`. That stops the hold's guard, so use it only when the hold wrote nothing of its own.
 - `restore --from-vault` reads nothing from the ledger, so it checks no coverage by other holds. It says so before it writes. Compare the holds yourself first: `withsay unlearn list`, then `show --content` for each.
-
-The manual checklist above describes core `ddb6a9a`, from before v0.1.0.
 
 ## Undoing a strike
 
