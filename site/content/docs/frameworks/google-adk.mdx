@@ -51,7 +51,7 @@ runner = InMemoryRunner(app=App(name="support_app", root_agent=agent, plugins=[p
 
 A run that raises or pauses before its check leaves the earlier result in place. With `gate_agents`, the final answer of an agent outside the list is not checked, so the value is from an earlier check. Run one turn at a time per session.
 
-From the same release, `state["withsay_contradicted"]` and `state["withsay_instruction"]` are `None` after a check that did not complete, in default mode. Under `strict=True` the run raises and that update is not saved: the stored session keeps the earlier values, so do not read them after an exception.
+From the same release, `state["withsay_contradicted"]` and `state["withsay_instruction"]` are `None` after a check that did not complete, in default mode. When the plugin raises (a failed check under `strict=True`, `WithsayContradicted` under `on_exhausted="raise"`, or `WithsayIncomplete`), that update is not saved: the stored session keeps the earlier values, so do not read them after an exception.
 
 ## Options
 
