@@ -94,7 +94,7 @@ Two limits remain, and the next sections say how to close them. Without a [tool 
 
 When only a joined-up reading of the leaves would match (`A-170` for `A-17`), the verdict is UNVERIFIABLE with `reason_code: "target_mismatch"`. With a tool contract's `id_arg`, only that argument is read and it must equal the id.
 
-From the next release, `evidence` comes only from calls with the reported `identity`, so one call's `E3` no longer joins another call's `exact` match. A look-alike that differs only in case stays one id to the daemon.
+From v0.1.0, `evidence` comes only from calls with the reported `identity`, so one call's `E3` no longer joins another call's `exact` match. A look-alike that differs only in case stays one id to the daemon.
 
 ## Evidence levels
 
@@ -108,7 +108,7 @@ From the next release, `evidence` comes only from calls with the reported `ident
 | `E3` | confirmed by the system of record | the system of record shows it |
 | `E4` | reconciled against a second record | two records agree |
 
-No probe produces E4. From the next release, a contract key `status` (`{tool, id_arg, done}`) lets a later status read of the same id settle a pending or timed-out write: VERIFIED, `E4`, rule `reconciled_by_status`. A level is `E0` when nothing supports the claim.
+No probe produces E4. From v0.1.0, a contract key `status` (`{tool, id_arg, done}`) lets a later status read of the same id settle a pending or timed-out write: VERIFIED, `E4`, rule `reconciled_by_status`. A level is `E0` when nothing supports the claim.
 
 At tier 0, a matching call whose result is null, empty or hollow all the way down (`{"items": []}`, `[null]`, an MCP `content` of blank text) is `E1`, and a matching call with a result that is not failure-shaped is `E2`. A read that meets its count is `E2`, or `E1` when every counted item is hollow. A matching call whose body says the work is pending is `E1`. Without a tool contract a trace gives at most `E2`; with a contract whose `done` condition holds on the result it gives `E3`. A write call that returned nothing is still VERIFIED (`matched`), because many tools return nothing on success, and the verdict says `E1`. That case is pinned by the conformance corpus and is not changed.
 

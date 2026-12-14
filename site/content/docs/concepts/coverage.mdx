@@ -33,7 +33,7 @@ The first is **omitted evidence**: a refund may have happened where this trace c
 
 Where coverage comes from:
 
-- **Adapters** record the session from its first turn and send `full`. If they first see a session that already has history (a resumed session, a summarised thread), or they drop calls, they mark the trace `partial`. At core `ddb6a9a` the LangChain and Deep Agents adapters send `full` for a delegated `task` call whose sub-calls they did not see, which can verify or contradict wrongly; from the next release such a trace is `partial`.
+- **Adapters** record the session from its first turn and send `full`. If they first see a session that already has history (a resumed session, a summarised thread), or they drop calls, they mark the trace `partial`. At core `ddb6a9a` the LangChain and Deep Agents adapters send `full` for a delegated `task` call whose sub-calls they did not see, which can verify or contradict wrongly; from v0.1.0 such a trace is `partial`.
 - **The MCP proxy** sends `path`: it sees only the tools behind it. So "claimed a write that was never made" is UNVERIFIABLE through MCP; only a framework adapter can contradict it.
 - **OpenTelemetry exports** are `partial` by default, because an export only holds what the instrumentation and the sampler let through. You can vouch for more with `"coverage": "path"` or `"full"`. Withsay lowers a vouch it can see is wrong (an unclosed trace, dropped spans, other conversations), but a false vouch can still contradict wrongly. See [OpenTelemetry GenAI](/frameworks/opentelemetry).
 
