@@ -1,7 +1,7 @@
 <!-- Written by book/sync.py from site/content/docs/install.mdx; edit that file. -->
 # Build and verify a local installation
 
-You end with one `withsay` binary that answers `withsay -V`, and you know which files it will write. Release [v0.1.0](https://github.com/withsay-ai/withsay/releases/tag/v0.1.0) has binaries for macOS and Linux; Windows and the client libraries build from the repository. The Rust crates are on crates.io: `cargo install withsay --locked` builds the binary. Nothing is on PyPI or npm. A build downloads crates; the binary writes no file until you run a command that records.
+You end with one `withsay` binary that answers `withsay -V`, and you know which files it will write. Release [v0.1.0](https://github.com/withsay-ai/withsay/releases/tag/v0.1.0) has binaries for macOS and Linux; Windows and the client libraries build from the repository. `cargo install withsay --locked` installs the binary from crates.io. Nothing is on PyPI or npm. A build downloads crates; the binary writes no file until you run a command that records.
 
 ## Install a release binary
 
@@ -21,6 +21,14 @@ To run it you need `git` on your `PATH`; to build it, Rust 1.95 or newer (editio
 | macOS | `sandbox-exec`, present by default |
 | Linux | `bwrap` (bubblewrap). Ubuntu 24.04 also needs `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`, which loosens a system protection |
 | Windows | None. The probe refuses to run unless you allow unsandboxed runs |
+
+```sh
+cargo install withsay --locked
+```
+
+That is the whole install: one command, one `withsay` binary, no clone. The Python and TypeScript client libraries are separate and build from the repository.
+
+To build the current source instead:
 
 ```sh
 git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
