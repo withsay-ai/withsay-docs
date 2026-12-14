@@ -16,7 +16,7 @@ Use a scratch build directory so nothing is written beside other work:
 
 ```
 export CARGO_TARGET_DIR="$PWD/target" CARGO_PROFILE_DEV_DEBUG=0
-cargo build --offline -p withsay-cli          # makes target/debug/withsay
+cargo build --offline -p withsay          # makes target/debug/withsay
 W="$PWD/target/debug/withsay"
 KEY="$(cat spec/vectors/ledger/trusted.pub)"
 ```
@@ -66,20 +66,20 @@ for d in own-key before-rotation after-rotation retired-key redacted changed-byt
   args=(); while IFS= read -r k; do args+=(--key "$k"); done < spec/lineage/bundles/$d/keys.txt
   (cd spec/lineage/bundles/$d && "$W" lineage --check-bundle bundle "${args[@]}" --json)
 done
-cargo test --offline -p withsay-cli --test bundle_check
+cargo test --offline -p withsay --test bundle_check
 ```
 
 Run it with bash or zsh. The output of each run, apart from `verified_at`, equals `expected.json` in the same directory. The keys of a fixture
 are the lines of its `keys.txt`; an empty file means no `--key`, and the result is then `signer_unconfirmed`.
 Fixtures are written by the binary over a throwaway ledger with fresh keys, so regenerating them gives different bytes
-(`WITHSAY_WRITE_BUNDLE_FIXTURES=1 cargo test --offline -p withsay-cli --test bundle_check fixtures_are_regenerated`).
+(`WITHSAY_WRITE_BUNDLE_FIXTURES=1 cargo test --offline -p withsay --test bundle_check fixtures_are_regenerated`).
 The committed bytes are what the pack hashes.
 
 ## 5. Run the parser mutation suites
 
 ```
 cargo test --offline -p withsay-ledger --test mutation_ledger -- --nocapture
-cargo test --offline -p withsay-cli    --test mutation_bundle -- --nocapture
+cargo test --offline -p withsay    --test mutation_bundle -- --nocapture
 ```
 
 Both are deterministic. `SEED` (default 1) and `ROUNDS` change the random part:

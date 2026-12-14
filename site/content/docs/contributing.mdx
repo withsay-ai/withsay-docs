@@ -32,7 +32,7 @@ Run these from the workspace root. They are a first check, not all of what CI ru
 | examples | `python3 examples/record.py --manifest` |
 | bench | `cd tools && python3 -m unittest discover -s tests` |
 
-The client tests need `cargo build -p withsay-cli` and `WITHSAY_BIN` set to the absolute path of that binary. When you run the binary by hand, set `HOME`, `WITHSAY_HOME` and `WITHSAY_ROOT` to a temporary directory so nothing touches your real keys or settings.
+The client tests need `cargo build --bin withsay` and `WITHSAY_BIN` set to the absolute path of that binary. When you run the binary by hand, set `HOME`, `WITHSAY_HOME` and `WITHSAY_ROOT` to a temporary directory so nothing touches your real keys or settings.
 
 ## Change a companion repository
 

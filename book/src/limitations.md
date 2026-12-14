@@ -169,7 +169,7 @@ A trace past 5,000 calls or 6 MiB drops its oldest calls and reports partial cov
 
 | Item | State |
 | --- | --- |
-| `cargo install withsay`, PyPI and npm packages | None. Install the binary from a [release](https://github.com/withsay-ai/withsay/releases/tag/v0.1.0) or from source. |
+| PyPI and npm packages | None. Build the clients from the repository. |
 | Signed release files, Windows release binary | None. Release files have checksums only. |
 | `withsay watch` on Windows | Ctrl-C ends it with the console's exit code, not 0; signal handling is Unix only |
 | Revocation checks (v0.9 pilot) | Look for a withdrawn source in what the caller supplied for the routes it tests. Literal copies and version-tagged items only: no paraphrases, embeddings, store reads, caches, logs, backups or model weights. A not-observed answer is UNVERIFIABLE, never a pass, and lists the routes not tested. Known scanner misses are listed in the spec §6.5. Duplicate request keys are refused only by the CLI command, not by the daemon op. |
@@ -211,4 +211,4 @@ An engineering review of 12 December 2026 raised 36 findings. This repository's 
 - **Struck text may be ignored or lost.** It has not been shown that models treat Markdown strikethrough as negation, which is why every strike carries a plain-language erratum. Injected errata can still be compacted away.
 - **Unmeasured premise.** How often false claims reach files in real sessions is not yet known.
 - **Rule-based extraction misses claims.** Sentences the rules do not match are not witnessed. A miss is preferred to a wrongful contradiction.
-- **The name is not cleared.** The withsay.ai domain, the crates.io name and trademarks have not been confirmed, and the receipt format's `predicateType` URL depends on the domain.
+- **The name is not cleared.** The withsay.ai domain and trademarks have not been confirmed, and the receipt format's `predicateType` URL depends on the domain.

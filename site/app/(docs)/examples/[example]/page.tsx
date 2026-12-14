@@ -144,7 +144,7 @@ export default async function Page(props: PageProps<'/examples/[example]'>) {
           </a>
           . Nothing uses the network, an API key or a real model.
         </p>
-        <pre className="wx-cmd big">{`cargo build -p withsay-cli
+        <pre className="wx-cmd big">{`cargo build --bin withsay
 export WITHSAY_BIN=$PWD/target/debug/withsay
 cd examples/${rec.example}
 ${rec.command}`}</pre>

@@ -77,7 +77,7 @@ withsay uninstall [--scope user|project] [--dry-run]
 
 Takes out the hook entries `init` wrote: the Claude Code handlers in `.claude/settings.json` (project scope, the default) or `~/.claude/settings.json` (user scope), and the Codex handlers in `.codex/hooks.json` or `~/.codex/hooks.json`. Only handlers equal to the ones `init` writes are taken out. Every other setting and every other hook in the file is kept; a file that held nothing else is deleted. A settings file that does not parse is left untouched and the command exits 1. With `--scope project` it must run inside a git repository, else exit 64.
 
-`--dry-run` prints `would take out N handler(s) in <file>` and writes nothing. The command ends by listing what it left in place and did not touch: the ledger (`.withsay/`), the signing key, and the vault. They stay on disk. To keep a copy, run `withsay export` first. Deleting them is by hand; deleting the key means new receipts cannot be signed with it, and old receipts can be verified only with `key.pub`, so keep that file. It does not remove the binary (`cargo uninstall withsay-cli` does), the Python or TypeScript client, or a `withsay serve` already running.
+`--dry-run` prints `would take out N handler(s) in <file>` and writes nothing. The command ends by listing what it left in place and did not touch: the ledger (`.withsay/`), the signing key, and the vault. They stay on disk. To keep a copy, run `withsay export` first. Deleting them is by hand; deleting the key means new receipts cannot be signed with it, and old receipts can be verified only with `key.pub`, so keep that file. It does not remove the binary (`cargo uninstall withsay` does), the Python or TypeScript client, or a `withsay serve` already running.
 
 ## `withsay check`
 

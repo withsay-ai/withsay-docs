@@ -1,7 +1,7 @@
 <!-- Written by book/sync.py from site/content/docs/install.mdx; edit that file. -->
 # Build and verify a local installation
 
-You end with one `withsay` binary that answers `withsay -V`, and you know which files it will write. Release [v0.1.0](https://github.com/withsay-ai/withsay/releases/tag/v0.1.0) has binaries for macOS and Linux; Windows and the client libraries build from the repository. Nothing is on crates.io, PyPI or npm. A build downloads crates; the binary writes no file until you run a command that records.
+You end with one `withsay` binary that answers `withsay -V`, and you know which files it will write. Release [v0.1.0](https://github.com/withsay-ai/withsay/releases/tag/v0.1.0) has binaries for macOS and Linux; Windows and the client libraries build from the repository. The Rust crates are on crates.io: `cargo install withsay --locked` builds the binary. Nothing is on PyPI or npm. A build downloads crates; the binary writes no file until you run a command that records.
 
 ## Install a release binary
 
@@ -65,7 +65,7 @@ withsay init --dry-run
 ```sh
 withsay uninstall --dry-run     # what would be taken out; writes nothing
 withsay uninstall               # take out the hook entries init wrote
-cargo uninstall withsay-cli     # the binary, if you installed it with cargo
+cargo uninstall withsay         # the binary, if you installed it with cargo
 ```
 
 `uninstall` takes out the handlers that `init` wrote into the Claude Code settings file and the Codex hooks file, at project scope by default and at user scope with `--scope user`. Every other setting and hook in the file is kept, and a file that held nothing else is deleted. It then lists what it left in place.

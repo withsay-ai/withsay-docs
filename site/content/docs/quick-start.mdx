@@ -14,7 +14,7 @@ This is not a timed path: no first-time user has been timed on it, and nothing h
 ```sh
 git clone --recurse-submodules https://github.com/withsay-ai/withsay.git
 cd withsay
-cargo build --locked -p withsay-cli
+cargo build --locked --bin withsay
 export PATH="$PWD/target/debug:$PATH"
 ```
 

@@ -24,7 +24,7 @@ When an agent ends a turn with "Pushed to origin/main" or "All tests pass", With
 
 ## Status
 
-This is an early release (0.x). v0.1, v0.2 and v0.3 are in progress; v0.4 and later have not started. The name, the withsay.ai domain and the crates.io name are not yet cleared, and the receipt format's `predicateType` URL (`https://withsay.ai/receipt/v0.1`) assumes the domain. Minor versions before v1.0 may change the CLI.
+This is an early release (0.x). v0.1, v0.2 and v0.3 are in progress; v0.4 and later have not started. The name and the withsay.ai domain are not yet cleared, and the receipt format's `predicateType` URL (`https://withsay.ai/receipt/v0.1`) assumes the domain. Minor versions before v1.0 may change the CLI.
 
 Throughout this guide, a tag such as **[v0.2]** marks the milestone that introduces a feature. Untagged features belong to v0.1.
 
