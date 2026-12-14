@@ -92,7 +92,7 @@ With `TEXT` (or `-` to read it from stdin): extracts the claims, runs every cove
 - Fast probes have 5 s; slow probes have `probes.test.timeout_s` plus 30 s.
 - Claims from the shell have no session, so `file.write` and `git.commit` without a SHA are UNVERIFIABLE (no session-start snapshot).
 
-Without `TEXT`: prints the stored receipts of the last session and derives the exit code from them. It also re-probes each VERIFIED or CONTRADICTED claim; if the observed state changed, it records a STALE receipt and then the new verdict.
+Without `TEXT`: prints the stored receipts of the last session and derives the exit code from them. It also re-probes each VERIFIED or CONTRADICTED claim, and from v0.1.0 each STALE one. If the observed state changed, it records a STALE receipt and then the new verdict when the observation decides one; a claim already STALE is signed again only then.
 
 `--json` prints one object:
 
