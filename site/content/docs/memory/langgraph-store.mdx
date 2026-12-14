@@ -20,11 +20,11 @@ guard.put(namespace, key, value)      # store.put, or WithsayStruck: erratum or 
 guard.undo()                          # restore items whose erratum has since been withdrawn
 ```
 
-An item's value is your own dict, so you name where the text is: `text_key="text"`, or a dotted path such as `"content.content"` (LangMem's shape). `namespace` is a non-empty prefix and bounds what a strike can touch. It does not bound a hold: a hold matches every scan on its ledger root, unless it carries `guard_scope` (from v0.1.0; declared by the host, not authenticated). The connector takes the same `guard_scope`, from trusted configuration.
+An item's value is your own dict, so you name where the text is: `text_key="text"`, or a dotted path such as `"content.content"` (LangMem's shape). `namespace` is a non-empty prefix and bounds what a strike can touch. It does not bound a hold: a hold matches every scan on its ledger root, unless it carries `guard_scope` (from v0.1.1; declared by the host, not authenticated). The connector takes the same `guard_scope`, from trusted configuration.
 
 ## Overlapping writers
 
-*Added in v0.1.0.* A LangGraph `BaseStore` has no conditional write. There are two ways to run.
+*Added in v0.1.1.* A LangGraph `BaseStore` has no conditional write. There are two ways to run.
 
 **One writer (default).** The connector reads an item and then writes it. An edit made by another writer between the two can be lost. Use this only where nothing else writes the namespace.
 
@@ -37,7 +37,7 @@ guard = LangGraphStoreConnector(store, namespace=("memories", "u1"), text_key="t
                                 require_conditional=True)             # never fall back to read-then-write
 ```
 
-From v0.1.0 `LangGraphStoreConnector.enforced(store, compare_and_set=..., ...)` sets `require_conditional=True`, `strict=True` and `on_incomplete="stop"` together.
+From v0.1.1 `LangGraphStoreConnector.enforced(store, compare_and_set=..., ...)` sets `require_conditional=True`, `strict=True` and `on_incomplete="stop"` together.
 
 `compare_and_set(namespace, key, expected, value, index) -> bool` is for a store that can do it atomically against every writer:
 
@@ -60,12 +60,12 @@ With `require_conditional=True` and no `compare_and_set`, `strike(apply=True)`, 
 
 ## Source versions
 
-*Added in v0.1.0.* `guard.put` refuses a value whose `source_version` is a tag of an active withholding. Under `on_incomplete="stop"` it also checks again after writing: if a withholding became active in between, it raises `WithsayIncomplete` naming the namespace and key, and that record needs review. Under `"proceed"` this window is not seen. See [Writes that carry a source version](/memory#writes-that-carry-a-source-version).
+*Added in v0.1.1.* `guard.put` refuses a value whose `source_version` is a tag of an active withholding. Under `on_incomplete="stop"` it also checks again after writing: if a withholding became active in between, it raises `WithsayIncomplete` naming the namespace and key, and that record needs review. Under `"proceed"` this window is not seen. See [Writes that carry a source version](/memory#writes-that-carry-a-source-version).
 
 ## Limits
 
-- From v0.1.0: an item deleted and recreated with exactly the hold's placeholder is treated as that placeholder at restore.
-- From v0.1.0: a conditional delete that applied is `applied` even when another writer recreates the key, and `why` says so. Without `compare_and_set`, an item found after a delete is `unknown`: see [lost replies](/memory#unknown-outcomes-and-overlapping-holds).
+- From v0.1.1: an item deleted and recreated with exactly the hold's placeholder is treated as that placeholder at restore.
+- From v0.1.1: a conditional delete that applied is `applied` even when another writer recreates the key, and `why` says so. Without `compare_and_set`, an item found after a delete is `unknown`: see [lost replies](/memory#unknown-outcomes-and-overlapping-holds).
 - **While an item is struck, its value holds the original claim under `withsay_original`.** An item has nothing but its value. Render `text_key` to the model, not the whole value. On a store with an index, give the index an explicit field list so the flags are not embedded.
 - The `withsay_*` flags are ordinary value keys (`withsay_struck`, `withsay_erratum`, `withsay_receipt`, `withsay_original`, and `withsay_digest` and `withsay_corrections` from the [several-corrections change](/memory#several-corrections-on-one-item)): they show up in `filter` matches and to anything that reads the value.
 - An item that restates two errata is struck under both, and `undo` takes back one correction at a time. A daemon that sends one correction per item strikes under one, and the report line says so.

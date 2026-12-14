@@ -115,7 +115,7 @@ No probe produces E4 today. Without a tool contract a trace gives at most `E2`. 
 
 ## What holds an answer
 
-*Added in v0.1.0.* These settings are separate, and only `run_protected` requires positive evidence before an answer is shown.
+*Added in v0.1.1.* These settings are separate, and only `run_protected` requires positive evidence before an answer is shown.
 
 | Setting | What it does | What it does not hold |
 | --- | --- | --- |

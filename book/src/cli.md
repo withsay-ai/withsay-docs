@@ -311,7 +311,7 @@ Puts back what a withholding replaced. A file placeholder is put back where it s
 
 ### `reconcile`
 
-*From v0.1.0.* Settles actions of [unknown outcome](https://withsay.ai/docs/concepts/unlearn/#when-the-outcome-is-unknown). `--declare N=applied|not-applied|restored|not-restored` records your own statement and needs `--operator`. It exits 0 when nothing is left unknown and 3 otherwise.
+*From v0.1.1.* Settles actions of [unknown outcome](https://withsay.ai/docs/concepts/unlearn/#when-the-outcome-is-unknown). `--declare N=applied|not-applied|restored|not-restored` records your own statement and needs `--operator`. It exits 0 when nothing is left unknown and 3 otherwise.
 
 ### `show`, `list` and `lineage`
 

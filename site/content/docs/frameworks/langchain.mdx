@@ -25,7 +25,7 @@ The middleware adds `report_completion` itself. The thread id is the withsay ses
 | A Deep Agents lead | its own calls, filesystem tools included | checked |
 | A sub-agent, through `task` | the `task` call only | see below |
 
-A sub-agent has your middleware only if its spec uses `mode: "fork"` or lists it in `middleware`; then its own answer is checked. **From v0.1.0** a `task` call is recorded as pending and the lead's trace as partial, so the lead's claim is UNVERIFIABLE `incomplete`. Without that change it can be VERIFIED because the task description names the id, or CONTRADICTED `tool_not_called` when the delegated call worked. Check delegated work where it was done.
+A sub-agent has your middleware only if its spec uses `mode: "fork"` or lists it in `middleware`; then its own answer is checked. **From v0.1.1** a `task` call is recorded as pending and the lead's trace as partial, so the lead's claim is UNVERIFIABLE `incomplete`. Without that change it can be VERIFIED because the task description names the id, or CONTRADICTED `tool_not_called` when the delegated call worked. Check delegated work where it was done.
 
 `tools` takes `read` or `write` here, not a [contract](/concepts/verdicts#tool-contracts), so nothing pins which argument is the id: a result that mentions the id can also match. Where the record matters, compare it in your own code.
 
@@ -101,7 +101,7 @@ await deep.invoke({ messages: [new HumanMessage('Refund order A-19.')] },
 
 **A contradicted answer is released once `max_retries` runs out**, unless `on_exhausted="raise"` (`onExhausted`). There is no protected delivery for LangChain or Deep Agents: check in your own code before you show a confirmation.
 
-The [common options](/frameworks#options-every-adapter-takes), plus `write_tools` (default `("write_file", "edit_file")`) and `write_args` (default `("content", "new_string")`): which tools get write-back refusal, and which argument holds the text. In TypeScript: `writeTools`, `writeArgs`. From v0.1.0 such a write is also refused when it holds an active withholding's marker (`withheld="report"` lets it through, `"off"` sends no scan). `on_incomplete` (`onIncomplete`) is described under [When a check was cut](/frameworks#when-a-check-was-cut); after `max_retries` the middleware raises `WithsayIncomplete`, whatever `on_exhausted` says.
+The [common options](/frameworks#options-every-adapter-takes), plus `write_tools` (default `("write_file", "edit_file")`) and `write_args` (default `("content", "new_string")`): which tools get write-back refusal, and which argument holds the text. In TypeScript: `writeTools`, `writeArgs`. From v0.1.1 such a write is also refused when it holds an active withholding's marker (`withheld="report"` lets it through, `"off"` sends no scan). `on_incomplete` (`onIncomplete`) is described under [When a check was cut](/frameworks#when-a-check-was-cut); after `max_retries` the middleware raises `WithsayIncomplete`, whatever `on_exhausted` says.
 
 ## Notes
 

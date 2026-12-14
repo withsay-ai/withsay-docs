@@ -13,7 +13,7 @@ A copy of your checkpoint kept off this machine lets you see that anchored entri
 
 ## Check a head you kept
 
-*From v0.1.0.* A head is `INDEX:ROOT`: the index of its last entry, and the root over the entries up to it. In `.withsay/log/checkpoints.txt` the second line of a checkpoint is the number of entries and the third is the root, so `INDEX` is that number minus one. Keep both, then later:
+*From v0.1.1.* A head is `INDEX:ROOT`: the index of its last entry, and the root over the entries up to it. In `.withsay/log/checkpoints.txt` the second line of a checkpoint is the number of entries and the third is the root, so `INDEX` is that number minus one. Keep both, then later:
 
 ```sh
 withsay verify --expect-head 0:ROOT --key /kept/elsewhere/key.pub

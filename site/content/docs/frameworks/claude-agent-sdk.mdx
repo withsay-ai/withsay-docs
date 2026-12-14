@@ -22,7 +22,7 @@ The check runs after the refund. It can correct the sentence, not undo the refun
 
 `tools` takes `read` or `write` here, not a [contract](/concepts/verdicts#tool-contracts), so nothing pins which argument is the id: a result that mentions the id can also match. Where the record matters, compare it in your own code.
 
-**Refused writes.** A `Write` or `Edit` that repeats a struck claim is denied before it runs. In Python, `write_tools` names the tools; in TypeScript, every tool you mark `"write"` in `tools` is covered. From v0.1.0, text that holds an active withholding's marker is refused too; `withheld="report"` lets it through and `"off"` sends no scan.
+**Refused writes.** A `Write` or `Edit` that repeats a struck claim is denied before it runs. In Python, `write_tools` names the tools; in TypeScript, every tool you mark `"write"` in `tools` is covered. From v0.1.1, text that holds an active withholding's marker is refused too; `withheld="report"` lets it through and `"off"` sends no scan.
 
 ## Install
 
@@ -104,7 +104,7 @@ for await (const msg of query({ prompt: 'Refund order A-17.', options })) {
 ## Limits
 
 - No protected delivery: only the [OpenAI Agents adapter](/frameworks/openai-agents#protected-delivery) has it.
-- From v0.1.0, an `Agent` or `Task` call is recorded as pending: a sub-agent's return is not proof of its work.
+- From v0.1.1, an `Agent` or `Task` call is recorded as pending: a sub-agent's return is not proof of its work.
 - The slow test re-run probe is not available through callbacks (there is no background rewake). To get it, load withsay's Claude Code hooks file, `plugins/claude-code/hooks/hooks.json`, through the SDK's settings.
 - Python has no `SessionStart` event, so errata are injected at the first `UserPromptSubmit`.
 - On newer Claude Code versions a subagent's last message may hold only its closing text, so `SubagentStop` may see fewer claims.

@@ -59,7 +59,7 @@ Until a run against the real product is recorded for an item, treat it as unsupp
 
 ### Protected delivery
 
-*Added in v0.1.0.* [`run_protected`](https://withsay.ai/docs/frameworks/openai-agents/#protected-delivery) (OpenAI Agents adapters) does not cover the cases below.
+*Added in v0.1.1.* [`run_protected`](https://withsay.ai/docs/frameworks/openai-agents/#protected-delivery) (OpenAI Agents adapters) does not cover the cases below.
 
 - A write tool with no contract: it is treated as a read.
 - A write that failed or timed out being issued again. Without `operations` and `idempotency_arg`, a send-back lets the model call the write tool again, up to `max_retries + 1` times. For a tool that is not idempotent use `assurance="high"` or `max_retries=0`.
@@ -144,7 +144,7 @@ Where the guard looks is also limited. It sees the answer sent to the gate, the 
 
 ### Version checks, protected delivery, conditional writes and session state
 
-*Added in v0.1.0.*
+*Added in v0.1.1.*
 
 #### Source versions
 
